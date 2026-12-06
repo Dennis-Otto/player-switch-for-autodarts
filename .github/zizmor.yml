@@ -77,10 +77,18 @@ rules:
       - commands.yml
       - findings.yml
       - issue-lifecycle.yml
+<<<<<<< before updating
       # The Chrome Web Store delivery starts after the Release workflow, because the
       # release bot publishes a release with the GITHUB_TOKEN, whose events start no
       # workflow; it checks out the tag of a published release only.
       - publish-store.yml
+=======
+      # The bot of the fixes without a release starts after a run of Issue lifecycle; it
+      # checks out only the default branch, whose blueprint.py reads the labeled issues
+      # and the pull requests that fix them from the API, and closes an issue with one
+      # comment.
+      - unreleased-fixes.yml
+>>>>>>> after updating
   self-repository:
     ignore:
       # The test run of the action uses it the way its documentation shows, ./
