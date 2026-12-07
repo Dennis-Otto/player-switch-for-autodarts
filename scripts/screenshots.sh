@@ -45,7 +45,7 @@ npm run --silent build
 # The browser and the Python of Playwright, at the version of playwright in
 # test/harness/requirements.in: Renovate moves both in its group Playwright for Python,
 # and test/playwright.test.ts fails while they differ.
-image="mcr.microsoft.com/playwright/python:v1.65.2-noble@sha256:38dd67fc654b56b3cba611e4c8eb71cd33750e1cd29eea2a5dc00b484817a75f"
+image="mcr.microsoft.com/playwright/python:v1.65.3-noble@sha256:480ed4660a817474a498c4d4f8cd58871a6d4354e57aa048d8ed53c3f2cc17f6"
 # Git Bash on Windows: keep the container's paths and mount the Windows path.
 export MSYS_NO_PATHCONV=1
 root="$(pwd -W 2>/dev/null || pwd)"
