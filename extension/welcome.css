@@ -143,12 +143,6 @@ figure {
   filter: brightness(1.08);
 }
 
-.button:focus-visible,
-a:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-
 @media (prefers-color-scheme: dark) {
   .step::before,
   .button {
@@ -250,6 +244,14 @@ footer a {
   min-width: 44px;
   min-height: 44px;
   color: var(--muted);
+}
+
+/* The ring of the keyboard's focus on the button and on every link, those of the
+   footer too. */
+.button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 
 footer a:hover {

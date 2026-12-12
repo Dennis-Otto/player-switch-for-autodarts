@@ -121,7 +121,7 @@ suite("Playwright", () => {
     assert.deepEqual(
       {
         image: group["mcr.microsoft.com/playwright/python"],
-        driver: group["playwright"],
+        driver: group.playwright,
         test: group["@playwright/test"],
         core: group["playwright-core"],
       },

@@ -252,16 +252,10 @@ ul {
   background: var(--accent-soft);
 }
 
-/* In "Manage accounts" the frame wraps the tile and its menu together, so the tile
-   keeps its own height there: the menus of a row stay right below their tiles and
-   don't move when the form of a remembered password opens in another card. */
-body.managing .tile {
-  flex-grow: 0;
-  cursor: default;
-}
-
-body.managing .tile:hover {
-  background: transparent;
+/* A tile fills its card, which clips what lies outside: its ring goes inside. */
+.tile:focus-visible {
+  outline-offset: -3px;
+  border-radius: inherit;
 }
 
 .avatar {
@@ -299,6 +293,18 @@ body.popup .tile {
 
 body.popup .names {
   flex-basis: 8em;
+}
+
+/* In "Manage accounts" the frame wraps the tile and its menu together, so the tile
+   keeps its own height there: the menus of a row stay right below their tiles and
+   don't move when the form of a remembered password opens in another card. */
+body.managing .tile {
+  flex-grow: 0;
+  cursor: default;
+}
+
+body.managing .tile:hover {
+  background: transparent;
 }
 
 /* A long name wraps between its words, and a long user name, such as an email
@@ -791,12 +797,6 @@ dialog.pin .form-actions {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-}
-
-/* A tile fills its card, which clips what lies outside: its ring goes inside. */
-.tile:focus-visible {
-  outline-offset: -3px;
-  border-radius: inherit;
 }
 
 /* Without motion, as the system asks: every change shows at once. */
