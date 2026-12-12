@@ -127,6 +127,19 @@ test("no locked version of a tool of the checks has an advisory with a fix", () 
   }
 });
 
+/** The start of a reason, the package and its version, as osv-scanner.toml asks. */
+const REASON = /^reason = """\S+ \d[^:]*: /m;
+
+test("a reason starts with the package and its version", () => {
+  assert.match('reason = """@scope/pkg 1.2.3: no fixed version yet', REASON);
+  assert.match('reason = """deepmerge 4.3.1 (dev): why', REASON);
+  assert.doesNotMatch('reason = """deepmerge: no version', REASON);
+  assert.doesNotMatch(
+    'reason = """No fixed version of deepmerge 4.3.1: why',
+    REASON,
+  );
+});
+
 test("osv-scanner.toml and the dependency review accept the same advisories", () => {
   const scanner = text("osv-scanner.toml").replace(/\r\n/g, "\n");
   const review = text(".github/dependency-review.yml").replace(/\r\n/g, "\n");
@@ -139,8 +152,7 @@ test("osv-scanner.toml and the dependency review accept the same advisories", ()
   );
   for (const block of scanner.split("[[IgnoredVulns]]").slice(1)) {
     assert.match(block, /^ignoreUntil = \d{4}-\d{2}-\d{2}$/m);
-    // The reason starts with the package and its version, as osv-scanner.toml asks.
-    assert.match(block, /^reason = """\S+ \d[^:]*: /m);
+    assert.match(block, REASON);
   }
 });
 
