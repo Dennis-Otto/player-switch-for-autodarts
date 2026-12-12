@@ -61,7 +61,10 @@ const FIXED: Record<string, Range[]> = {
   ],
 };
 
-/** Compares two versions by their major, minor and patch numbers. */
+/**
+ * Compares two versions by their major, minor and patch numbers; with equal
+ * numbers, a prerelease comes before its release, as semver and OSV rank it.
+ */
 function compare(left: string, right: string): number {
   const parts = (version: string) =>
     version.split("-")[0]?.split(".").map(Number) ?? [];
@@ -70,7 +73,7 @@ function compare(left: string, right: string): number {
     const difference = (a[i] ?? 0) - (b[i] ?? 0);
     if (difference !== 0) return difference;
   }
-  return 0;
+  return Number(right.includes("-")) - Number(left.includes("-"));
 }
 
 /** The advisories of FIXED that a version of a package has. */
@@ -104,6 +107,8 @@ test("the ranges of the advisories hold their first version and leave out their 
   assert.equal(advisories("css-what", "6.2.2").length, 3);
   assert.equal(advisories("css-what", "8.0.9").length, 3);
   assert.ok(!has("css-what", "8.1.0"));
+  assert.ok(has("css-what", "8.1.0-rc.1"), "a prerelease of the fix");
+  assert.ok(has("minimatch", "11.0.10-beta"), "a prerelease of the fix");
   assert.ok(!has("css-what", "9.0.0"));
   assert.ok(!has("minimatch", "3.1.5"));
   assert.ok(!has("minimatch", "6.2.0"));
