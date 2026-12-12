@@ -8,33 +8,22 @@ import { fileURLToPath } from "node:url";
 
 // The advisories of the tools that only the checks run. They reach
 // scripts/check-firefox.mjs through web-ext and its addons-linter, which pin their
-// dependencies exactly:
-//
-// - cross-spawn, css-what and minimatch: a fixed version exists for each advisory of
-//   FIXED. cross-spawn comes in with a refresh of the lock, as the range of eslint
-//   allows it. css-what and minimatch come in through `overrides` in package.json:
-//   the newest cheerio-select and css-select of addons-linter's cheerio ask for
-//   css-what 6, and web-ext's multimatch 8 asks for minimatch 10. These tests show
-//   that no locked version, nested ones included, is one that an advisory names, and
-//   that the rules of addons-linter still run, for scripts and for pages, with the
-//   versions of the overrides.
-// - deepmerge: no fixed version exists, so osv-scanner.toml accepts the advisory. These
-//   tests keep its reason true, and fail on the update that ends it.
+// dependencies exactly. A fixed version exists for each advisory of FIXED: cross-spawn
+// comes in with a refresh of the lock, as the range of eslint allows it, and css-what
+// and minimatch come in through `overrides` in package.json: the newest cheerio-select
+// and css-select of addons-linter's cheerio ask for css-what 6, and web-ext's
+// multimatch 8 asks for minimatch 10. These tests show that no locked version, nested
+// ones included, is one that an advisory names, that the rules of addons-linter still
+// run, for scripts and for pages, with the versions of the overrides, and that
+// osv-scanner.toml and the dependency review accept no advisory but the same ones.
 const require = createRequire(import.meta.url);
 const ROOT = new URL("../", import.meta.url);
 const text = (path: string) =>
   readFileSync(fileURLToPath(new URL(path, ROOT)), "utf8");
 
-type Locked = {
-  version: string;
-  dev?: boolean;
-  dependencies?: Record<string, string>;
-};
-const locked: Record<string, Locked> = JSON.parse(
+const locked: Record<string, { version: string }> = JSON.parse(
   text("package-lock.json"),
 ).packages;
-
-const DEEPMERGE_ADVISORY = "GHSA-gcqx-w48m-w2h4";
 
 /** The versions from `introduced` up to `fixed`, which no longer has the advisory. */
 type Range = { id: string; introduced: string; fixed: string };
@@ -138,25 +127,16 @@ test("no locked version of a tool of the checks has an advisory with a fix", () 
   }
 });
 
-test("the acceptance of deepmerge ends with the update that moves it", () => {
-  const entry = locked["node_modules/deepmerge"];
-  assert.equal(
-    entry?.version,
-    "4.3.1",
-    `deepmerge moved: remove ${DEEPMERGE_ADVISORY} from osv-scanner.toml and .github/dependency-review.yml, and this test.`,
-  );
-  assert.equal(entry.dev, true, "deepmerge must stay a tool of the checks");
-  assert.deepEqual(
-    Object.entries(locked)
-      .filter(([, other]) => other.dependencies?.deepmerge)
-      .map(([path]) => path),
-    ["node_modules/addons-linter"],
-    "the reason in osv-scanner.toml names addons-linter alone",
-  );
-  assert.equal(
-    locked[""]?.dependencies,
-    undefined,
-    "the package ships no dependency",
+/** The start of a reason, the package and its version, as osv-scanner.toml asks. */
+const REASON = /^reason = """\S+ \d[^:]*: /m;
+
+test("a reason starts with the package and its version", () => {
+  assert.match('reason = """@scope/pkg 1.2.3: no fixed version yet', REASON);
+  assert.match('reason = """deepmerge 4.3.1 (dev): why', REASON);
+  assert.doesNotMatch('reason = """deepmerge: no version', REASON);
+  assert.doesNotMatch(
+    'reason = """No fixed version of deepmerge 4.3.1: why',
+    REASON,
   );
 });
 
@@ -164,14 +144,15 @@ test("osv-scanner.toml and the dependency review accept the same advisories", ()
   const scanner = text("osv-scanner.toml").replace(/\r\n/g, "\n");
   const review = text(".github/dependency-review.yml").replace(/\r\n/g, "\n");
   const accepted = [...scanner.matchAll(/^id = "(.+)"$/gm)].map((m) => m[1]);
-  assert.deepEqual(accepted, [DEEPMERGE_ADVISORY]);
+  // An advisory goes into both only when no fixed version exists; none is accepted now.
+  assert.deepEqual(accepted, []);
   assert.deepEqual(
     [...review.matchAll(/^ {2}- (GHSA-\S+)$/gm)].map((m) => m[1]),
     accepted,
   );
   for (const block of scanner.split("[[IgnoredVulns]]").slice(1)) {
     assert.match(block, /^ignoreUntil = \d{4}-\d{2}-\d{2}$/m);
-    assert.match(block, /^reason = """deepmerge 4\.3\.1: /m);
+    assert.match(block, REASON);
   }
 });
 
@@ -216,33 +197,19 @@ async function lint(folder: string): Promise<string[]> {
 }
 
 describe("addons-linter on a hostile manifest", () => {
-  // A manifest from somebody who wants to reach the merge, and a script for one of the
-  // rules that ESLint runs in addons-linter.
-  const MARKER = "reached-the-merge";
-  const manifest = `{
-    "manifest_version": 3,
-    "name": "${MARKER}",
-    "version": "1.0",
-    "__proto__": { "${MARKER}": true },
-    "background": { "scripts": ["background.js"], "__proto__": { "${MARKER}": true } }
-  }`;
-  const merged: unknown[][] = [];
+  // A manifest with a background script that calls eval, for one of the rules that
+  // ESLint runs in addons-linter, which matches its files with minimatch.
   let folder = "";
   let codes: string[] = [];
 
   before(async () => {
-    // addons-linter takes deepmerge by require, and so from this cache.
-    const path = require.resolve("deepmerge");
-    const real = require(path);
-    const cached = require.cache[path];
-    assert.ok(cached);
-    cached.exports = Object.assign((...args: unknown[]) => {
-      merged.push(args);
-      return real(...args);
-    }, real);
-
     folder = write({
-      "manifest.json": manifest,
+      "manifest.json": `{
+        "manifest_version": 3,
+        "name": "a hostile manifest",
+        "version": "1.0",
+        "background": { "scripts": ["background.js"] }
+      }`,
       "background.js": 'eval("1");\n',
     });
     codes = await lint(folder);
@@ -252,14 +219,6 @@ describe("addons-linter on a hostile manifest", () => {
 
   test("the rules of addons-linter still run with the minimatch of the override", () => {
     assert.ok(codes.includes("DANGEROUS_EVAL"), `found ${codes.join(", ")}`);
-  });
-
-  test("addons-linter merges its own schemas with deepmerge, never a manifest", () => {
-    assert.notEqual(merged.length, 0, "the linter no longer calls deepmerge");
-    assert.ok(
-      !merged.some((args) => JSON.stringify(args).includes(MARKER)),
-      "a manifest reaches deepmerge: the reason in osv-scanner.toml is no longer true",
-    );
   });
 });
 
