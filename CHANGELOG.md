@@ -6,6 +6,13 @@ the next release, or lists the pull requests when there is none.
 
 ## Unreleased
 
+## [1.9.0](https://github.com/Dennis-Otto/player-switch-for-autodarts/compare/v1.8.0...v1.9.0) (2026-12-14)
+
+
+### Features
+
+* **popup:** fill in the sign-in page of Autodarts ([#384](https://github.com/Dennis-Otto/player-switch-for-autodarts/issues/384)) ([4c6d1c2](https://github.com/Dennis-Otto/player-switch-for-autodarts/commit/4c6d1c204f66a9d6f51ccf32857eb429572f1d84))
+
 ## [1.8.0](https://github.com/Dennis-Otto/player-switch-for-autodarts/compare/v1.7.0...v1.8.0) (2026-11-15)
 
 ### Features
