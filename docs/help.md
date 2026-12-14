@@ -439,6 +439,10 @@ Each browser profile on each computer keeps accounts of its own, and nothing is 
 
 It is made for Google Chrome 140 or newer, on Windows, macOS, Linux and ChromeOS, and installs from [the Chrome Web Store](https://chromewebstore.google.com/detail/player-switch-for-autodar/gbijblgchbbbkjeibpjaodflfgbgefam), which brings every update on its own. Browsers built on Chromium install it from there as well, such as Chromium on a Raspberry Pi, Brave, Opera or Vivaldi, and Microsoft Edge once **Allow extensions from other stores** under `edge://extensions` is on. Firefox 153 or newer runs it too, loaded from a release as a temporary add-on, since it isn't listed on addons.mozilla.org: [which browsers](index.md#browsers) says how. Use a normal window of a browser profile: Chrome runs no extension in a guest window, and Player Switch doesn't run in incognito or private windows, not even when you allow extensions there. Such a window keeps an Autodarts session of its own, apart from that of the normal windows, so a switch there would park the wrong session; open Autodarts in a normal window instead.
 
+### Together with Tools for Autodarts {#tools-for-autodarts}
+
+Player Switch runs beside other extensions for Autodarts, such as Tools for Autodarts: the maintainer uses both on the same display. A switch only changes which account is signed in on the page and reloads it, as a sign-in by hand would. If another extension gets in the way on your display, choose **Report a problem** at the bottom of the popup and name that extension and its version.
+
 ### Many players on one display {#many-players}
 
 From nine saved accounts, a field **Find a player** shows above the tiles, in the popup and in the players on the Autodarts page. It finds an account by the name or the username, without regard to capitals and accents, so *zoe* finds *Zoë*. On the Autodarts page, just type: the letters go into the field, Backspace takes one away, and the keys 1 to 9 then pick among the tiles that show, so every player is within reach of a key. In the field, Enter plays the first tile that shows, the arrow down leads to the tiles, and Esc empties it.
