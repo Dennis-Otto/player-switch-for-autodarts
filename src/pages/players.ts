@@ -5,7 +5,9 @@
  * thinking happens in the worker, and what the page decides is in `popup-model.ts`. On
  * a page with a lobby, each parked player's tile offers "Join the lobby", which seats
  * that player there while the page plays on (decision 0016), and "Join again" once it
- * says "In the lobby". In the venue mode, the
+ * says "In the lobby". On the sign-in page of Autodarts, the tile of each account with a
+ * remembered password offers "Fill in sign-in", which has the worker fill in that page
+ * (decision 0384). In the venue mode, the
  * worker asks for a PIN before a switch, a join or a change in "Manage accounts"; this
  * module then asks the person, with a number pad for a touch screen, and sends the
  * request again. Below the tile of the player who plays, it offers that player to
@@ -24,6 +26,7 @@ import { initialOf, tileForKey } from "../page.ts";
 import {
   type Ask,
   answered,
+  filledIn,
   filterTiles,
   keptManagerPin,
   type Manage,
@@ -34,6 +37,7 @@ import {
   rememberRefused,
   type Status,
   showsEmpty,
+  showsFillHint,
   showsFilter,
   showsForgetAll,
   statusAfter,
@@ -88,13 +92,14 @@ function pinMark(): HTMLSpanElement {
 
 // The controls that send a request to the service worker.
 const REQUEST_CONTROLS =
-  ".tile, .join, .own, .toggle-remember, .remove, .save-remember, #adopt, #add, #open-page, #stop-adding, #forget-all, #diagnostics";
+  ".tile, .join, .fill, .own, .toggle-remember, .remove, .save-remember, #adopt, #add, #open-page, #stop-adding, #forget-all, #diagnostics";
 
 // The controls of a tile, so that the focus comes back to the same one when the tiles
 // are drawn anew after a request.
 const TILE_CONTROLS = [
   ".tile",
   ".join",
+  ".fill",
   ".own",
   ".toggle-remember",
   ".remove",
@@ -156,14 +161,17 @@ interface FocusBefore {
  * shows its key, and the keys 1 to 9 pick a player. From nine saved accounts, a field
  * above the tiles finds a player by name: the keys then count among the tiles that
  * show, and with `numbered`, a letter typed anywhere goes into the field. `onRender`
- * runs each time the players are shown anew.
+ * runs each time the players are shown anew, and `onFilled` once the sign-in page of
+ * Autodarts got the sign-in of an account.
  */
 export function mountPlayers({
   numbered = false,
   onRender = () => {},
+  onFilled = () => {},
 }: {
   numbered?: boolean;
   onRender?: () => void;
+  onFilled?: () => void;
 } = {}): void {
   const profiles = find("#profiles");
   const template = find<HTMLTemplateElement>("#profile-template");
@@ -175,6 +183,9 @@ export function mountPlayers({
   const unsaved = find("#unsaved");
   const manageButton = find("#manage");
   const updateHint = find("#update-hint");
+  // What the popup says on the sign-in page of Autodarts while no account remembers a
+  // password; only the popup has it: the switcher is in an Autodarts page.
+  const fillHint = document.querySelector<HTMLElement>("#fill-hint");
   // "Open Autodarts", which only the popup has: the switcher is in an Autodarts page.
   const openPageButton = document.querySelector<HTMLElement>("#open-page");
   const adding = find("#adding");
@@ -205,6 +216,8 @@ export function mountPlayers({
   };
   // The lobby that the page shows, with the accounts seated there, or null.
   let lobby: PlayersView["lobby"] = null;
+  // Whether the tab in front is the sign-in page of Autodarts.
+  let signIn = false;
 
   /**
    * Shows a message, an error in the region that is read out at once; "" clears both.
@@ -348,10 +361,14 @@ export function mountPlayers({
     shown = view.profiles;
     venue = view.venue;
     lobby = view.lobby;
+    signIn = view.signIn;
     drawTiles();
     unsaved.hidden = !view.unsaved;
     adding.hidden = !view.adding;
     updateHint.hidden = !view.updateHint;
+    if (fillHint !== null) {
+      fillHint.hidden = !showsFillHint(view);
+    }
     showForgetAll();
     if (
       showsEmpty(
@@ -475,6 +492,7 @@ export function mountPlayers({
       t,
       lobby,
       venue,
+      signIn,
     });
     node.classList.toggle("active", profile.active);
     node.dataset.id = profile.id;
@@ -540,6 +558,26 @@ export function mountPlayers({
         { action: "join", id: profile.id },
         t("switchSignIn", profile.name),
       );
+    });
+
+    // "Fill in sign-in" fills in the sign-in page of Autodarts in the tab in front with
+    // the remembered sign-in of the account; the worker opens the password, which never
+    // reaches this page. Once the page got it, the popup closes, so the page shows.
+    const fill = find<HTMLButtonElement>(".fill", node);
+    fill.hidden = view.fill === null;
+    if (view.fill !== null) {
+      fill.textContent = view.fill.text;
+      fill.setAttribute("aria-label", view.fill.label);
+    }
+    fill.addEventListener("click", async () => {
+      if (busy || manage.managing) {
+        return;
+      }
+      showStatus(t("filling", profile.name));
+      const reply = await send({ action: "fill", id: profile.id });
+      if (filledIn(reply)) {
+        onFilled();
+      }
     });
 
     // At a display with a manager PIN, the player who plays looks after their own

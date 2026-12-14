@@ -173,6 +173,8 @@ Autodarts counts a match for each account that sits in its lobby, while the page
 
 Under **Manage accounts**, choose **Remember password** for an account, and the extension signs it back in on its own if its session ever stops working. It signs in at Autodarts once as it saves the password, so a typo, or the sign-in of another player, shows at once and nothing is remembered. The password stays on that computer, encrypted like every saved session, and is sent only to Autodarts; [SECURITY.md](SECURITY.md) and the [privacy policy](docs/privacy.md) say exactly what is stored.
 
+A remembered password also fills in the sign-in page of Autodarts, `auth.autodarts.io`, where apps such as darts-caller send you to link them with a code, even while the display plays signed in. Click the icon of the extension on that page, and the tile of each player with a remembered password shows **Fill in sign-in**: a tap types the username and the password into the form and signs in, without a keyboard on the touch screen. You confirm the link of the device on the next page yourself. The extension sees that tab only after the click on its icon, which needs no new permission warning ([help](docs/help.md#fill-sign-in), [decision 0384](docs/decisions/0384-fill-the-sign-in-page-of-autodarts-on-request.md)).
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/manage.dark.png">
   <img src="docs/images/manage.png" alt="Manage accounts in the popup: each account with Remember password or Forget password and Remove account, and for each parked account when it was last renewed, such as “Renewed 2 hours ago”." width="396">

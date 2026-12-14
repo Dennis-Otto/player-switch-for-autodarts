@@ -76,6 +76,7 @@
     }
   ],
   "permissions": [
+    "activeTab",
     "storage",
     "alarms",
     "scripting",

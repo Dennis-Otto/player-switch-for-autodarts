@@ -45,6 +45,11 @@ Comment ça marche :
   compte d'elle-même si sa session cesse un jour de fonctionner. Les comptes qui se
   connectent avec Google ou Apple ne peuvent pas l'utiliser, car ils n'ont pas de
   mot de passe Autodarts à mémoriser.
+• Avec un mot de passe mémorisé, un clic sur l'icône de l'extension sur la page de
+  connexion d'Autodarts, par exemple quand darts-caller demande à être relié avec
+  un code, affiche « Remplir la connexion » sous chacun de ces joueurs : un appui
+  saisit le nom d'utilisateur et le mot de passe et connecte, sans clavier sur un
+  écran tactile.
 • Supprimer un compte le déconnecte aussi d'Autodarts, et « Oublier tous les
   comptes » vide l'écran avant qu'il change de mains.
 
@@ -59,6 +64,11 @@ Non affilié à Autodarts.
 
 ## Permission justifications
 
+• activeTab — après un clic sur l'icône de l'extension, pour voir si l'onglet du
+  premier plan affiche la page de connexion d'Autodarts, et après un appui sur
+  « Remplir la connexion » pour saisir dans son formulaire un nom d'utilisateur et
+  un mot de passe mémorisés et l'envoyer. Il ne vaut que pour
+  cet onglet, jusqu'à ce qu'il aille ailleurs, et n'affiche aucun avertissement.
 • storage — pour garder vos comptes enregistrés, leurs sessions et les paramètres
   sur votre ordinateur, dans le mode pour club ou bar aussi les empreintes salées
   des PIN.
@@ -68,8 +78,9 @@ Non affilié à Autodarts.
 • scripting — pour apporter le bouton d'une nouvelle version dans les onglets
   Autodarts déjà ouverts lors de la mise à jour, ou dans un onglet qui ne répond
   plus, afin qu'un écran en mode kiosque continue de fonctionner sans
-  rechargement. Il n'exécute que le script de l'extension elle-même, uniquement
-  sur play.autodarts.com.
+  rechargement. Il n'exécute que le code de l'extension elle-même : son script
+  sur play.autodarts.com et, après un appui sur « Remplir la connexion », le
+  remplissage de la page de connexion du premier plan, que permet activeTab.
 • unlimitedStorage — pour que Chrome n'efface jamais la clé qui scelle vos
   sessions et mots de passe enregistrés quand le disque se remplit. Sans elle,
   chaque compte mis de côté devrait se reconnecter.
@@ -81,7 +92,8 @@ Non affilié à Autodarts.
   Autodarts et l'en faire sortir, y afficher le bouton et trouver les onglets
   Autodarts ouverts, afin qu'un changement s'applique dans celui du premier plan
   et que les autres se rechargent. L'extension ne peut lire ni l'adresse ni le
-  titre des autres onglets.
+  titre des autres onglets, sauf ceux de l'onglet du premier plan après un clic
+  sur son icône (activeTab).
 • Accès à l'hôte `https://api.autodarts.com/*` — pour se connecter, renouveler une session et
   y mettre fin, pour ajouter un joueur enregistré au lobby affiché à l'écran et pour
   lire avec qui les cibles d'un compte enregistré sont partagées, les mêmes requêtes

@@ -228,6 +228,34 @@
       }
     }
   },
+  "fillSignIn": {
+    "message": "Rellenar inicio de sesión"
+  },
+  "fillSignInAs": {
+    "message": "Rellenar inicio de sesión de $NAME$",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "filling": {
+    "message": "Rellenando el inicio de sesión de $NAME$…",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "filled": {
+    "message": "La página de inicio de sesión recibió los datos de $NAME$.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "fillNoPage": {
+    "message": "Esta pestaña ya no muestra la página de inicio de sesión de Autodarts. Abre la ventana emergente de nuevo en esa página."
+  },
+  "fillNoPassword": {
+    "message": "Player Switch no recuerda ninguna contraseña de $NAME$. Recuérdala primero en Gestionar cuentas.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "fillNoForm": {
+    "message": "Player Switch no encontró ningún formulario de inicio de sesión en esta página. Puede que Autodarts lo haya cambiado: inicia sesión a mano y comprueba si hay una actualización de Player Switch."
+  },
+  "fillNeedsPassword": {
+    "message": "Para rellenar esta página de inicio de sesión de Autodarts, recuerda primero la contraseña de un jugador en Gestionar cuentas."
+  },
   "joinKept": {
     "message": "$NAME$ sigue en el lobby: Autodarts mantuvo su plaza, así que nada cambió.",
     "placeholders": {

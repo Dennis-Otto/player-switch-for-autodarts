@@ -43,6 +43,10 @@ So funktioniert es:
   neu an, falls die Sitzung einmal nicht mehr geht. Konten, die sich mit Google oder
   Apple anmelden, können das nicht nutzen, weil sie kein Autodarts-Passwort haben,
   das sich die Erweiterung merken könnte.
+• Mit gemerktem Passwort zeigt ein Klick auf das Symbol der Erweiterung auf der
+  Anmeldeseite von Autodarts, etwa wenn darts-caller sich mit einem Code verbinden
+  will, „Anmeldedaten eintragen“ unter jedem solchen Spieler: Ein Tipp trägt
+  Benutzername und Passwort ein und meldet an, ohne Tastatur am Touchscreen.
 • Ein entferntes Konto wird auch bei Autodarts abgemeldet, und „Alle Konten
   vergessen“ leert das Display, bevor es den Besitzer wechselt.
 
@@ -57,6 +61,11 @@ Nicht mit Autodarts verbunden.
 
 ## Permission justifications
 
+• activeTab — um nach einem Klick auf das Symbol der Erweiterung zu sehen, ob der
+  vordere Tab die Anmeldeseite von Autodarts zeigt, und nach einem Tipp auf
+  „Anmeldedaten eintragen“ einen gemerkten Benutzernamen und sein Passwort dort
+  einzutragen und abzuschicken. Es reicht nur in diesen Tab, nur bis
+  er woandershin wechselt, und zeigt keine Warnung.
 • storage — um deine gespeicherten Konten, ihre Sitzungen und die Einstellungen auf
   dem Computer zu halten, im Modus für Verein und Kneipe auch die gesalzenen Hashes
   der PINs.
@@ -65,8 +74,9 @@ Nicht mit Autodarts verbunden.
   Display nach einer Pause zurückkehren soll.
 • scripting — um den Knopf einer neuen Version in die Autodarts-Tabs zu bringen,
   die beim Update schon offen sind, oder in einen, der nicht mehr antwortet, damit
-  ein Display im Kiosk-Modus ohne Neuladen weiter funktioniert. Es führt nur das eigene Skript der Erweiterung aus, nur auf
-  play.autodarts.com.
+  ein Display im Kiosk-Modus ohne Neuladen weiter funktioniert. Es führt nur eigenen Code der Erweiterung aus: ihr Skript auf
+  play.autodarts.com und nach einem Tipp auf „Anmeldedaten eintragen“ das Ausfüllen
+  der Anmeldeseite im vorderen Tab, das activeTab erlaubt.
 • unlimitedStorage — damit Chrome den Schlüssel, der deine gespeicherten Sitzungen
   und Passwörter versiegelt, nie löscht, wenn der Speicherplatz knapp wird. Ohne ihn
   müsste sich jedes geparkte Konto neu anmelden.
@@ -77,7 +87,8 @@ Nicht mit Autodarts verbunden.
 • Host-Zugriff auf `https://play.autodarts.com/*` — um eine Sitzung in die Autodarts-Seite und
   aus ihr heraus zu bringen, dort den Knopf zu zeigen und die offenen Autodarts-Tabs
   zu finden, damit der Wechsel im vorderen wirkt und die anderen neu laden. Adresse
-  und Titel anderer Tabs kann die Erweiterung nicht lesen.
+  und Titel anderer Tabs kann die Erweiterung nicht lesen, außer die des vorderen
+  Tabs nach einem Klick auf ihr Symbol (activeTab).
 • Host-Zugriff auf `https://api.autodarts.com/*` — um anzumelden, eine Sitzung zu erneuern und
   zu beenden, einen gespeicherten Spieler in die Lobby zu setzen, die der Bildschirm
   zeigt, und zu lesen, mit wem die Boards eines gespeicherten Kontos geteilt sind,

@@ -6,6 +6,7 @@ import {
   answered,
   BOARD_HELP,
   FILTER_FROM,
+  filledIn,
   filterTiles,
   keptManagerPin,
   matchQuestion,
@@ -16,6 +17,7 @@ import {
   rememberRefused,
   removalText,
   showsEmpty,
+  showsFillHint,
   showsFilter,
   showsForgetAll,
   statusAfter,
@@ -57,6 +59,7 @@ const VIEW: PlayersView = {
   venue: { manager: false, protectable: null, removable: null },
   updateHint: false,
   lobby: null,
+  signIn: false,
 };
 
 test("the status line names each problem, and says nothing once a request went through", () => {
@@ -168,6 +171,42 @@ test("a join says who joined the lobby, or why the player took no seat", () => {
     ),
     { text: "switchSignIn: Ada", error: true },
   );
+});
+
+test("Fill in sign-in says whose sign-in the page got, or why it got none", () => {
+  const view = { ...VIEW, signIn: true };
+  const about = { action: "fill", name: "Ada" };
+  // Whether Autodarts takes the sign-in, the page says: the line says what was done.
+  assert.deepEqual(
+    statusAfter({ ok: true, filled: "Ada", view }, null, t, about),
+    { text: "filled: Ada", error: false },
+  );
+  for (const [reason, text] of [
+    ["noSignInPage", "fillNoPage"],
+    ["noPassword", "fillNoPassword: Ada"],
+    ["noForm", "fillNoForm"],
+  ] as const) {
+    assert.deepEqual(
+      statusAfter({ ok: false, reason, view }, null, t, about),
+      { text, error: true },
+      reason,
+    );
+  }
+});
+
+test("the popup closes once the sign-in page got a sign-in, and not after anything else", () => {
+  const view = { ...VIEW, signIn: true };
+  assert.equal(filledIn({ ok: true, filled: "Ada", view }), true);
+  for (const reply of [
+    undefined,
+    { error: "error", view } as const,
+    { ok: true, view } as const,
+    { ok: true, joined: "Ada", view } as const,
+    { ok: false, reason: "noForm", view } as const,
+    { ok: false, reason: "pin", pin: "player", wrong: false, view } as const,
+  ]) {
+    assert.equal(filledIn(reply), false, JSON.stringify(reply));
+  }
 });
 
 test("Remember password says why it kept nothing", () => {
@@ -375,6 +414,7 @@ test("a tile shows the key of the first nine, the chip of the player and the hea
     key: "1",
     chip: null,
     join: null,
+    fill: null,
     own: null,
     unshared: null,
     renewed: null,
@@ -442,6 +482,44 @@ test("on a page with a lobby, a parked player's tile offers the join, says once 
     assert.equal(tile.join, null, JSON.stringify(profile));
     assert.notEqual(tile.chip?.kind, "lobby");
   }
+});
+
+test("on the sign-in page of Autodarts, each account with a remembered password offers to fill it in", () => {
+  const options = { numbered: false, now: NOW, language: "en", t };
+  const remembers = { ...ada, remembersPassword: true };
+  // Named for a screen reader with the account, as the join is.
+  assert.deepEqual(tileOf(remembers, 0, { ...options, signIn: true }).fill, {
+    text: "fillSignIn",
+    label: "fillSignInAs: Ada",
+  });
+  // The player who plays, and one who has to sign in again on Autodarts Play, sign in
+  // with their password here all the same.
+  for (const profile of [
+    { ...remembers, active: true },
+    { ...remembers, needsSignIn: true },
+  ]) {
+    assert.notEqual(
+      tileOf(profile, 0, { ...options, signIn: true }).fill,
+      null,
+      JSON.stringify(profile),
+    );
+  }
+  // Without a remembered password there is nothing to fill in, and on any other page
+  // the tile offers nothing of it.
+  assert.equal(tileOf(ada, 0, { ...options, signIn: true }).fill, null);
+  assert.equal(tileOf(remembers, 0, options).fill, null);
+  assert.equal(tileOf(remembers, 0, { ...options, signIn: false }).fill, null);
+});
+
+test("on the sign-in page, the popup says how to fill it in while no account remembers a password", () => {
+  const remembers = { ...ada, id: "b", remembersPassword: true };
+  const signIn = { ...VIEW, signIn: true };
+  assert.equal(showsFillHint({ ...signIn, profiles: [ada] }), true);
+  // A tile offers it already, or there is no account yet, which the popup says itself.
+  assert.equal(showsFillHint({ ...signIn, profiles: [ada, remembers] }), false);
+  assert.equal(showsFillHint(signIn), false);
+  // On any other page, the popup says nothing of the sign-in page.
+  assert.equal(showsFillHint({ ...VIEW, profiles: [ada] }), false);
 });
 
 test("the popup says that there is no account only with nothing else to show or say", () => {

@@ -86,7 +86,11 @@ same host, with the username and the id of the account, which Autodarts knows
 already. Each time an account is saved or its session renewed, the access token of
 that renewal goes to the board service of Autodarts on the same host, which answers
 with the boards of that account, as for the page **My Boards** of the Autodarts
-website.
+website. When you click the icon of the extension on the sign-in page of Autodarts,
+`auth.autodarts.io`, and tap **Fill in sign-in** below a player, the extension types
+the remembered username and password of that player into the form of that page and
+sends it, and the page sends them to the sign-in service of Autodarts, as when you type
+them yourself.
 
 The developer declares the same data to the Chrome Web Store, as
 *Authentication information* in the privacy practices of the extension, and certifies
@@ -114,7 +118,10 @@ and with nothing else; GitHub receives it only when you submit the form yourself
 - It can't read the address or title of your other tabs, or your browsing history.
   It asks for no `tabs` permission, so the browser gives it the address of a tab only
   for the Autodarts sites, and it asks only for the tabs that have Autodarts open, so
-  a switch can happen in the one in front and the others can reload.
+  a switch can happen in the one in front and the others can reload. Only after you
+  click its icon, the browser lets it see the address of the tab in front
+  (`activeTab`), to tell whether it shows the sign-in page of Autodarts; it keeps
+  nothing of it.
 - It does not share or sell any data.
 
 ## Your control

@@ -160,6 +160,36 @@ Below that tile, the quieter **Join again** seats the player once more. Tap it w
 
 **What to do:** Bob joins the lobby on the Autodarts page itself, if he isn't in it already, such as when the lobby stayed on the screen after a switch.
 
+### Fill in sign-in {#fill-sign-in}
+
+Some apps of Autodarts send you to its sign-in page, `auth.autodarts.io/login`, even while the display plays signed in, such as darts-caller when it asks to be linked again with a code. On a touch screen without a keyboard, a long password is hard to type there. Click the icon of the extension in the toolbar while that page is in front: the tile of each player whose password the extension remembers shows **Fill in sign-in**. A tap types that player's username and password into the form and sends it, and the popup closes. Autodarts then goes on as after a sign-in by hand, such as to the page where you link darts-caller: confirm that there yourself.
+
+The popup sees no password: the extension types it into the page in front, and only into the sign-in page of Autodarts. Chrome lets it see that tab only after the click on its icon, and only until the tab goes elsewhere. In the [venue mode](shared-display.md#venue-mode), a player with a PIN types it first. When no player has a remembered password, the popup says instead:
+
+> To fill in this sign-in page of Autodarts, first remember the password of a player in Manage accounts.
+
+**What to do:** under **Manage accounts**, tap [**Remember password**](#remember-password) on your tile, then click the icon of the extension on the sign-in page again. An account that signs in with Google or Apple has no Autodarts password: sign in with Google or Apple on the page instead.
+
+When the extension can't fill in the page, the popup says one of these:
+
+> This tab no longer shows the sign-in page of Autodarts. Open the popup on that page again.
+
+**What it means:** the tab in front went elsewhere after the popup opened, or another tab came to the front. The extension types a password only into the sign-in page that it was asked for.
+
+**What to do:** bring the sign-in page to the front, and click the icon of the extension again.
+
+> Player Switch remembers no password for Bob. Remember it in Manage accounts first.
+
+**What it means:** the password of Bob was forgotten after the popup opened, such as in another window.
+
+**What to do:** under **Manage accounts**, tap **Remember password** on Bob's tile, or type it on the page by hand.
+
+> Player Switch found no sign-in form on this page. Autodarts may have changed it: sign in by hand, and check for an update of Player Switch.
+
+**What it means:** the page shows no field for a password with a field for the username in the same form, such as while it is still loading, or because Autodarts built the page anew. The extension typed nothing.
+
+**What to do:** wait until the page shows the form, and tap again. If it stays, sign in by hand, and look for a newer version under [Which version runs?](#which-version), which may read the new page.
+
 ### Player Switch was updated {#updated}
 
 > Player Switch was updated. Reload the page to use it? A running match ends on this display.
@@ -338,7 +368,7 @@ No. The account that steps aside keeps its session, parked in the extension and 
 
 ### Does anyone have to type a password?
 
-Once per player, to sign in on Autodarts, the way they always do: with a password, Google or Apple. After that a tap switches, without a password. **Remember password** is optional: the extension then signs that account in by itself, should its saved session ever stop working.
+Once per player, to sign in on Autodarts, the way they always do: with a password, Google or Apple. After that a tap switches, without a password. **Remember password** is optional: the extension then signs that account in by itself, should its saved session ever stop working, and it fills in the sign-in page of Autodarts on a tap, as [Fill in sign-in](#fill-sign-in) says.
 
 ### Accounts that sign in with Google or Apple {#google-or-apple}
 

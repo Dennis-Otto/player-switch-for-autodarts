@@ -160,6 +160,36 @@ Unter dieser Kachel setzt das leisere **Erneut beitreten** den Spieler noch einm
 
 **Was du tust:** Bob tritt der Lobby auf der Autodarts-Seite selbst bei, falls er noch nicht darin ist, etwa wenn die Lobby nach einem Wechsel auf dem Bildschirm geblieben ist.
 
+### Anmeldedaten eintragen {#fill-sign-in}
+
+Manche Apps von Autodarts schicken dich auf dessen Anmeldeseite, `auth.autodarts.io/login`, auch während das Display angemeldet spielt, etwa darts-caller, wenn es mit einem Code neu verbunden werden will. Am Touchscreen ohne Tastatur ist ein langes Passwort dort mühsam. Klicke auf das Symbol der Erweiterung in der Symbolleiste, während diese Seite vorne ist: Die Kachel jedes Spielers, dessen Passwort sich die Erweiterung merkt, zeigt **Anmeldedaten eintragen**. Ein Tipp trägt Benutzername und Passwort dieses Spielers in das Formular ein und schickt es ab, und das Popup schließt sich. Autodarts macht dann weiter wie nach einer Anmeldung von Hand, etwa mit der Seite, auf der du darts-caller verbindest: Das bestätigst du dort selbst.
+
+Das Popup sieht kein Passwort: Die Erweiterung trägt es in die Seite vorne ein, und nur in die Anmeldeseite von Autodarts. Chrome lässt sie diesen Tab erst nach dem Klick auf ihr Symbol sehen, und nur, bis der Tab woandershin wechselt. Im [Modus für Verein und Kneipe](shared-display.md#venue-mode) gibt ein Spieler mit PIN sie zuerst ein. Merkt sich die Erweiterung von keinem Spieler das Passwort, sagt das Popup stattdessen:
+
+> Um diese Anmeldeseite von Autodarts auszufüllen, wähle zuerst unter „Konten verwalten“ bei einem Spieler „Passwort merken“.
+
+**Was du tust:** Tippe unter **Konten verwalten** auf deiner Kachel auf [**Passwort merken**](#remember-password) und klicke dann auf der Anmeldeseite noch einmal auf das Symbol der Erweiterung. Ein Konto, das sich mit Google oder Apple anmeldet, hat kein Autodarts-Passwort: Melde dich stattdessen auf der Seite mit Google oder Apple an.
+
+Kann die Erweiterung die Seite nicht ausfüllen, sagt das Popup eines davon:
+
+> Dieser Tab zeigt die Anmeldeseite von Autodarts nicht mehr. Öffne das Popup auf dieser Seite noch einmal.
+
+**Was es bedeutet:** Der Tab vorne ist nach dem Öffnen des Popups woandershin gewechselt, oder ein anderer Tab ist nach vorne gekommen. Die Erweiterung trägt ein Passwort nur in die Anmeldeseite ein, für die sie gefragt wurde.
+
+**Was du tust:** Hol die Anmeldeseite nach vorne und klicke noch einmal auf das Symbol der Erweiterung.
+
+> Player Switch hat sich kein Passwort von Bob gemerkt. Wähle zuerst unter „Konten verwalten“ bei Bob „Passwort merken“.
+
+**Was es bedeutet:** Das Passwort von Bob wurde vergessen, nachdem sich das Popup geöffnet hat, etwa in einem anderen Fenster.
+
+**Was du tust:** Tippe unter **Konten verwalten** auf Bobs Kachel auf **Passwort merken**, oder tippe es auf der Seite von Hand ein.
+
+> Player Switch hat auf dieser Seite kein Anmeldeformular gefunden. Vielleicht hat Autodarts es geändert: Melde dich von Hand an und schau, ob es ein Update von Player Switch gibt.
+
+**Was es bedeutet:** Die Seite zeigt kein Feld für ein Passwort mit einem Feld für den Benutzernamen im selben Formular, etwa weil sie noch lädt oder weil Autodarts die Seite neu gebaut hat. Die Erweiterung hat nichts eingetragen.
+
+**Was du tust:** Warte, bis die Seite das Formular zeigt, und tippe noch einmal. Bleibt es dabei, melde dich von Hand an und sieh unter [Welche Version läuft?](#which-version) nach einer neueren Version, die die neue Seite vielleicht schon lesen kann.
+
 ### Player Switch wurde aktualisiert {#updated}
 
 > Player Switch wurde aktualisiert. Die Seite neu laden, um es zu nutzen? Ein laufendes Match endet auf diesem Bildschirm.
@@ -338,7 +368,7 @@ Nein. Das Konto, das Platz macht, behält seine Sitzung, geparkt in der Erweiter
 
 ### Muss jemand ein Passwort eintippen?
 
-Einmal pro Spieler, um sich auf Autodarts anzumelden, so wie immer: mit Passwort, Google oder Apple. Danach wechselt ein Tipp, ohne Passwort. **Passwort merken** ist freiwillig: Die Erweiterung meldet das Konto dann von selbst an, falls seine gespeicherte Sitzung einmal nicht mehr geht.
+Einmal pro Spieler, um sich auf Autodarts anzumelden, so wie immer: mit Passwort, Google oder Apple. Danach wechselt ein Tipp, ohne Passwort. **Passwort merken** ist freiwillig: Die Erweiterung meldet das Konto dann von selbst an, falls seine gespeicherte Sitzung einmal nicht mehr geht, und sie füllt auf einen Tipp die Anmeldeseite von Autodarts aus, wie [Anmeldedaten eintragen](#fill-sign-in) beschreibt.
 
 ### Konten, die sich mit Google oder Apple anmelden {#google-or-apple}
 

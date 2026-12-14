@@ -178,6 +178,35 @@
     "message": "Als $NAME$ erneut beitreten",
     "placeholders": { "name": { "content": "$1" } }
   },
+  "fillSignIn": {
+    "message": "Anmeldedaten eintragen",
+    "description": "Die Schaltfläche unter der Kachel eines Kontos mit gemerktem Passwort, solange das Popup auf der Anmeldeseite von Autodarts offen ist: Sie trägt Benutzername und Passwort dieses Kontos in die Seite ein und meldet an."
+  },
+  "fillSignInAs": {
+    "message": "Für $NAME$ Anmeldedaten eintragen",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "filling": {
+    "message": "Anmeldedaten von $NAME$ werden eingetragen …",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "filled": {
+    "message": "Die Anmeldeseite hat die Anmeldedaten von $NAME$ bekommen.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "fillNoPage": {
+    "message": "Dieser Tab zeigt die Anmeldeseite von Autodarts nicht mehr. Öffne das Popup auf dieser Seite noch einmal."
+  },
+  "fillNoPassword": {
+    "message": "Player Switch hat sich kein Passwort von $NAME$ gemerkt. Wähle zuerst unter „Konten verwalten“ bei $NAME$ „Passwort merken“.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "fillNoForm": {
+    "message": "Player Switch hat auf dieser Seite kein Anmeldeformular gefunden. Vielleicht hat Autodarts es geändert: Melde dich von Hand an und schau, ob es ein Update von Player Switch gibt."
+  },
+  "fillNeedsPassword": {
+    "message": "Um diese Anmeldeseite von Autodarts auszufüllen, wähle zuerst unter „Konten verwalten“ bei einem Spieler „Passwort merken“."
+  },
   "joinKept": {
     "message": "$NAME$ ist noch in der Lobby: Autodarts hat den Platz behalten, also hat sich nichts geändert.",
     "placeholders": { "name": { "content": "$1" } }

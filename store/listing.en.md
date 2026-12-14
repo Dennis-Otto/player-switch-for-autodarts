@@ -38,6 +38,10 @@ How it works:
 • Optional: let the extension remember a password, and it signs an account back in
   by itself if its session ever stops working. Accounts that sign in with Google or
   Apple can't use this, because they have no Autodarts password to remember.
+• With a remembered password, a click on the extension's icon on the sign-in page
+  of Autodarts, as when darts-caller asks to link it with a code, shows "Fill in
+  sign-in" below each such player: a tap types the username and the password and
+  signs in, without a keyboard on a touch screen.
 • Removing an account signs it out at Autodarts as well, and "Forget all accounts"
   wipes the display before it changes hands.
 
@@ -51,6 +55,10 @@ Not affiliated with Autodarts.
 
 ## Permission justifications
 
+• activeTab — after a click on the extension's icon, to see whether the tab in
+  front shows the sign-in page of Autodarts, and after a tap on "Fill in sign-in"
+  to type a remembered username and password into its form and send it. It reaches only that tab, only until it goes elsewhere, and shows no
+  warning.
 • storage — to keep your saved accounts, their sessions and the settings on your
   computer, in the venue mode also the salted hashes of the PINs.
 • alarms — to renew parked sessions in the background so they stay ready, and in
@@ -58,8 +66,9 @@ Not affiliated with Autodarts.
   break.
 • scripting — to bring the button of a new version into the Autodarts tabs that are
   already open when the extension updates, or into one that stopped answering, so a
-  display in kiosk mode keeps working without a reload. It runs only the extension's own script, only on
-  play.autodarts.com.
+  display in kiosk mode keeps working without a reload. It runs only the extension's own code: its script on
+  play.autodarts.com, and after a tap on "Fill in sign-in" the filling of the
+  sign-in page in front, which activeTab allows.
 • unlimitedStorage — so that Chrome never deletes the key that seals your saved
   sessions and passwords when the disk runs low. Without it, every parked account
   would have to sign in again.
@@ -70,7 +79,8 @@ Not affiliated with Autodarts.
 • Host access to `https://play.autodarts.com/*` — to move a session into the Autodarts page and
   out of it, to show the button there, and to find the open Autodarts tabs, so a
   switch takes effect in the one in front and the others reload. The extension can't
-  read the address or title of any other tab.
+  read the address or title of any other tab, except of the one in front after a
+  click on its icon (activeTab).
 • Host access to `https://api.autodarts.com/*` — to sign in, renew a session and end it,
   to seat a saved player in the lobby that the display shows, and to read whom the
   boards of a saved account are shared with, the same requests the Autodarts website

@@ -45,6 +45,11 @@ Zo werkt het:
   vanzelf weer in als de sessie ooit niet meer werkt. Accounts die met Google of
   Apple inloggen, kunnen dat niet gebruiken, omdat ze geen Autodarts-wachtwoord
   hebben om te onthouden.
+• Met een onthouden wachtwoord toont een klik op het pictogram van de extensie op
+  de inlogpagina van Autodarts, zoals wanneer darts-caller met een code gekoppeld
+  wil worden, "Inloggegevens invullen" onder elke zulke speler: een tik vult de
+  gebruikersnaam en het wachtwoord in en logt in, zonder toetsenbord op een
+  touchscreen.
 • Een verwijderd account wordt ook bij Autodarts afgemeld, en "Alle accounts
   vergeten" maakt het scherm leeg voordat het van eigenaar wisselt.
 
@@ -59,6 +64,11 @@ Niet verbonden aan Autodarts.
 
 ## Permission justifications
 
+• activeTab — om na een klik op het pictogram van de extensie te zien of het
+  tabblad vooraan de inlogpagina van Autodarts toont, en na een tik op
+  "Inloggegevens invullen" een onthouden gebruikersnaam en wachtwoord in het
+  formulier in te vullen en te versturen. Het geldt alleen voor dat tabblad, alleen
+  tot het ergens anders heen gaat, en toont geen waarschuwing.
 • storage — om je opgeslagen accounts, hun sessies en de instellingen op je
   computer te bewaren, in de modus voor club of café ook de gezouten hashes van de
   pincodes.
@@ -68,7 +78,9 @@ Niet verbonden aan Autodarts.
 • scripting — om de knop van een nieuwe versie in de Autodarts-tabbladen te
   brengen die bij een update al open zijn, of in een tabblad dat niet meer
   reageert, zodat een scherm in kioskmodus zonder herladen blijft werken. Het voert
-  alleen het eigen script van de extensie uit, alleen op play.autodarts.com.
+  alleen eigen code van de extensie uit: haar script op play.autodarts.com, en na
+  een tik op "Inloggegevens invullen" het invullen van de inlogpagina vooraan, wat
+  activeTab toestaat.
 • unlimitedStorage — zodat Chrome de sleutel die je opgeslagen sessies en
   wachtwoorden verzegelt nooit wist als de schijf vol raakt. Zonder deze sleutel
   zou elk geparkeerd account opnieuw moeten inloggen.
@@ -79,7 +91,8 @@ Niet verbonden aan Autodarts.
 • Hosttoegang tot `https://play.autodarts.com/*` — om een sessie in de Autodarts-pagina en
   eruit te halen, daar de knop te tonen en de open Autodarts-tabbladen te vinden,
   zodat een wissel werkt in het tabblad vooraan en de andere opnieuw laden. Het
-  adres en de titel van andere tabbladen kan de extensie niet lezen.
+  adres en de titel van andere tabbladen kan de extensie niet lezen, behalve die
+  van het tabblad vooraan na een klik op haar pictogram (activeTab).
 • Hosttoegang tot `https://api.autodarts.com/*` — om in te loggen, een sessie te vernieuwen en
   te beëindigen, om een opgeslagen speler toe te voegen aan de lobby op het scherm en
   om te lezen met wie de borden van een opgeslagen account gedeeld zijn, dezelfde

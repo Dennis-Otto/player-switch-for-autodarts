@@ -46,6 +46,11 @@ Cómo funciona:
   sesión de una cuenta por sí sola si su sesión deja de funcionar. Las cuentas que
   inician sesión con Google o Apple no pueden usarlo, porque no tienen una
   contraseña de Autodarts que recordar.
+• Con una contraseña recordada, un clic en el icono de la extensión en la página
+  de inicio de sesión de Autodarts, como cuando darts-caller pide vincularse con
+  un código, muestra «Rellenar inicio de sesión» bajo cada uno de esos jugadores:
+  un toque escribe el nombre de usuario y la contraseña e inicia la sesión, sin
+  teclado en una pantalla táctil.
 • Al eliminar una cuenta, también se cierra su sesión en Autodarts, y «Olvidar
   todas las cuentas» vacía la pantalla antes de que cambie de manos.
 
@@ -60,6 +65,11 @@ Sin relación con Autodarts.
 
 ## Permission justifications
 
+• activeTab — tras un clic en el icono de la extensión, para ver si la pestaña de
+  delante muestra la página de inicio de sesión de Autodarts, y tras un toque en
+  «Rellenar inicio de sesión» para escribir en su formulario un nombre de usuario y
+  una contraseña recordados y enviarlo. Solo alcanza a esa
+  pestaña, solo hasta que va a otro sitio, y no muestra ningún aviso.
 • storage — para guardar tus cuentas, sus sesiones y los ajustes en tu ordenador,
   en el modo para clubs y bares también los hashes con sal de los PIN.
 • alarms — para renovar las sesiones aparcadas en segundo plano, de modo que sigan
@@ -68,8 +78,9 @@ Sin relación con Autodarts.
 • scripting — para llevar el botón de una versión nueva a las pestañas de
   Autodarts que ya están abiertas al actualizarse la extensión, o a una que ha
   dejado de responder, de modo que una pantalla en modo quiosco siga funcionando
-  sin recargar. Solo ejecuta el script propio de la extensión, solo en
-  play.autodarts.com.
+  sin recargar. Solo ejecuta código propio de la extensión: su script en
+  play.autodarts.com y, tras un toque en «Rellenar inicio de sesión», el rellenado
+  de la página de inicio de sesión de delante, que permite activeTab.
 • unlimitedStorage — para que Chrome nunca borre la clave que sella tus sesiones
   y contraseñas guardadas cuando el disco se llena. Sin ella, cada cuenta aparcada
   tendría que volver a iniciar sesión.
@@ -81,7 +92,8 @@ Sin relación con Autodarts.
   Autodarts y sacarla de ella, mostrar allí el botón y encontrar las pestañas de
   Autodarts abiertas, de modo que un cambio tenga efecto en la de delante y las
   demás se recarguen. La extensión no puede leer la dirección ni el título de
-  otras pestañas.
+  otras pestañas, salvo los de la pestaña de delante tras un clic en su icono
+  (activeTab).
 • Acceso al host `https://api.autodarts.com/*` — para iniciar sesión, renovar una sesión y
   cerrarla, para añadir a un jugador guardado al lobby que muestra la pantalla y para
   leer con quién están compartidas las dianas de una cuenta guardada, las mismas

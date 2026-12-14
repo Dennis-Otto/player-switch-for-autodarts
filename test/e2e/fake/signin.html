@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fake sign-in of Autodarts</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        font: 16px/1.4 system-ui, sans-serif;
+      }
+    </style>
+  </head>
+  <body data-state="starting">
+    <!-- The stand-in for the sign-in page of Autodarts in the end-to-end tests (signin.js). -->
+    <h1>Fake sign-in of Autodarts</h1>
+    <form id="login" hidden>
+      <label for="email">Email or username</label>
+      <input id="email" name="email" autocomplete="username" />
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" />
+      <button type="submit">Sign in</button>
+      <p id="login-error" hidden>Wrong username or password</p>
+    </form>
+    <section id="link" hidden>
+      <p>Signed in as <strong id="who"></strong></p>
+      <p>Link the device with the code <strong id="code"></strong>?</p>
+      <button type="button">Link darts-caller</button>
+    </section>
+    <script src="/__e2e__/signin.js"></script>
+  </body>
+</html>
