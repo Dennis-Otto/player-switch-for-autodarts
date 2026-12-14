@@ -22,8 +22,10 @@ and never leaves it except to Autodarts itself:
   username and password so the extension can sign that account in again when its
   token stops working. It is stored sealed, like the token (see below), and is
   sent only to `api.autodarts.com/auth/v1/login`: once as it is saved, to check
-  that it signs in that account, and then whenever the token stops working. Leave it off, and no password is
-  ever stored.
+  that it signs in that account, and then whenever the token stops working. On a
+  tap on **Fill in sign-in**, it goes into the form of the sign-in page of Autodarts
+  in front, `auth.autodarts.io`, which sends it to that same service. Leave it off,
+  and no password is ever stored.
 - **The settings of the button in the page:** whether it shows, and in which corner,
   and the order of the tiles, with the time at which each account last played.
 - **The ring of the last 50 events** for **Copy diagnostics** (`src/diagnostics.ts`):
@@ -135,7 +137,11 @@ as `extension/lib/content.js`.
    over HTTPS. Nothing is sent anywhere else, and nothing is logged. The content
    security policy of the extension enforces it: its pages and its service worker
    run only the extension's own scripts and connect to `api.autodarts.com` alone, so
-   the browser blocks a request to any other host.
+   the browser blocks a request to any other host. A remembered password reaches one
+   page as well, on request: after a click on the icon of the extension and a tap on
+   **Fill in sign-in**, the service worker types it into the sign-in page of Autodarts
+   in front, which sends it to `api.autodarts.com` itself
+   ([decision 0384](decisions/0384-fill-the-sign-in-page-of-autodarts-on-request.md)). The popup never sees it.
 3. **The Autodarts page ↔ the switcher in it.** The switcher that the page shows is
    `switcher.html`, a page of the extension in a frame: another origin than the
    page, so the scripts of the page can't read the accounts out of it, and it sits in
@@ -147,9 +153,11 @@ as `extension/lib/content.js`.
    the content script, which may only ask what its button shows. The content script
    in turn takes requests only from this extension, and writes only a token into the
    session of the page.
-4. **The manifest.** The extension asks for the permissions `storage`, `alarms`,
-   `scripting` and `unlimitedStorage` and for access to `play.autodarts.com` and `api.autodarts.com`, and for
-   nothing else. [`store/permissions.json`](https://github.com/Dennis-Otto/player-switch-for-autodarts/blob/main/store/permissions.json)
+4. **The manifest.** The extension asks for the permissions `activeTab`, `storage`,
+   `alarms`, `scripting` and `unlimitedStorage` and for access to `play.autodarts.com`
+   and `api.autodarts.com`, and for nothing else. `activeTab` lets it see the tab in
+   front and run its code there only after a click on its icon, and only until that
+   tab goes elsewhere; it shows no warning. [`store/permissions.json`](https://github.com/Dennis-Otto/player-switch-for-autodarts/blob/main/store/permissions.json)
    lists each with its reason, and `scripts/check-extension.mjs` fails a change that
    asks for more. `play.autodarts.io` forwards every address to `play.autodarts.com`,
    so no page of it ever shows, and the extension asks for no access to it.
@@ -281,6 +289,7 @@ stored data is ready for that:
 | A bug report carries a token, a password, or who plays at the display | The ring of events behind **Copy diagnostics** keeps only a time, a kind of action from a closed list, a word of the code for the outcome, an HTTP status and the counts of a renewal; reading it drops every other field, a request names only the service of Autodarts it went to, never its address, and an error only its kind, never its message. A test runs sign-ins, switches and renewals with real-looking names and passwords and finds none of them in the ring. The copy reaches only the clipboard, when a person chooses it in **Manage accounts**, behind the manager PIN in the venue mode, and **Forget all accounts** deletes the ring ([decision 0022](decisions/0022-keep-a-ring-of-events-without-personal-data-for-reports.md)) |
 | A display changes hands with the accounts on it | **Forget all accounts**, behind a confirmation and, in the venue mode, the manager PIN, ends every session and leaves the extension as after its install |
 | A stale token is reused and locks an account out | The extension always keeps the token the server last returned (rotation) and renews parked tokens in the background; every change of the accounts runs one at a time in one queue of the service worker, so a double tap or the renewal never sends the same token twice |
+| A remembered password reaches another page than the sign-in page of Autodarts | The service worker types it only after a click on the icon of the extension and a tap on **Fill in sign-in**, only into the tab in front, and only when the address of that tab is `https://auth.autodarts.io/login` just before; the function that it runs there checks the address of its document once more and finds the fields by their `autocomplete` tokens, so a tab that went elsewhere gets nothing. The popup sends only the id of the account and never gets the password back. In the venue mode, a player with a PIN types it first |
 | A password is stored when it wasn't wanted | A password is kept only after an explicit "Remember password"; it is off by default and can be forgotten again |
 | A sign-in on the display is saved without being asked for | A new session is saved by itself only in the ten minutes after "Add account" or the install, only once, and only while no saved account plays; a window that ran out closes for good, and "Cancel" in the popup or the switcher closes it earlier. Every other session waits for "Save account" |
 | The page's session is touched by surprise | Only `content.js` reads or writes it, only under the key `autodarts_refresh_token`, only on `play.autodarts.com`, and it writes only a token, never another value |

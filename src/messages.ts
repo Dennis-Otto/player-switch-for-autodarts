@@ -40,6 +40,11 @@ export type PlayersAction =
    */
   | { readonly action: "join"; readonly id: string }
   /**
+   * Fills in the sign-in page of Autodarts in the tab in front with the username and the
+   * password that the extension remembers for an account, and sends it (decision 0384).
+   */
+  | { readonly action: "fill"; readonly id: string }
+  /**
    * Saves the session on the page as an account, which reloads the page: during a match,
    * only with the person's yes.
    */
@@ -188,6 +193,12 @@ export interface PlayersView extends View {
    * extension seated there, or null on any other page: the tiles then offer no join.
    */
   lobby: { readonly seated: readonly string[] } | null;
+  /**
+   * Whether the tab in front is the sign-in page of Autodarts, which the browser lets the
+   * extension see only while the popup is open there: the tiles of the accounts with a
+   * remembered password then offer to fill it in (decision 0384).
+   */
+  signIn: boolean;
 }
 
 /** Which PIN the worker waits for: the one of the account, or the manager PIN. */
@@ -228,6 +239,8 @@ export type Outcome =
       readonly kept?: true;
       /** After "Copy diagnostics": what goes into the report. */
       readonly diagnostics?: Diagnostics;
+      /** After "Fill in sign-in": the name of the account whose sign-in the page got. */
+      readonly filled?: string;
     }
   /** A match runs in the page: the worker spent no token yet and waits for a yes. */
   | { readonly ok: false; readonly reason: "match" }
@@ -242,6 +255,16 @@ export type Outcome =
    * already, or Autodarts refused the seat: the lobby is gone, full or started.
    */
   | { readonly ok: false; readonly reason: "noLobby" | "playing" | "refused" }
+  /**
+   * "Fill in sign-in" filled in nothing: the tab in front doesn't show the sign-in page
+   * of Autodarts (any more), or the browser no longer lets the extension into it
+   * ("noSignInPage"); the account remembers no password ("noPassword"); or the page
+   * holds no form that the extension knows ("noForm"), such as after Autodarts changed it.
+   */
+  | {
+      readonly ok: false;
+      readonly reason: "noSignInPage" | "noPassword" | "noForm";
+    }
   /** "protect" kept nothing: the PIN has not 4 to 8 digits, or the account is not saved. */
   | { readonly ok: false; readonly reason: "invalid" }
   /**
@@ -328,6 +351,7 @@ const PLAYERS_FIELDS: Readonly<
   view: {},
   switch: { id: isString },
   join: { id: isString },
+  fill: { id: isString },
   adopt: {},
   signout: {},
   openPage: {},

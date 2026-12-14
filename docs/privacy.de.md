@@ -90,6 +90,11 @@ dem Benutzernamen und der ID des Kontos, die Autodarts ohnehin kennt. Jedes Mal,
 ein Konto gespeichert oder seine Sitzung erneuert wird, geht der Zugangstoken dieser
 Erneuerung an den Board-Dienst von Autodarts auf demselben Host, der mit den Boards
 dieses Kontos antwortet, wie für die Seite **My Boards** der Autodarts-Website.
+Klickst du auf der Anmeldeseite von Autodarts, `auth.autodarts.io`, auf das Symbol der
+Erweiterung und tippst unter einem Spieler auf **Anmeldedaten eintragen**, trägt die
+Erweiterung den gemerkten Benutzernamen und das Passwort dieses Spielers in das
+Formular dieser Seite ein und schickt es ab, und die Seite schickt sie an den
+Anmeldedienst von Autodarts, wie wenn du sie selbst eintippst.
 
 Der Entwickler gibt dieselben Daten im Chrome Web Store an, in den Datenschutzpraktiken der
 Erweiterung als Authentifizierungsdaten (*Authentication information*), und
@@ -119,7 +124,9 @@ Formular selbst abschickst.
   lesen. Sie fragt nicht nach der Berechtigung `tabs`, darum gibt ihr der Browser die
   Adresse eines Tabs nur für die Autodarts-Seiten, und sie fragt nur nach den Tabs,
   in denen Autodarts offen ist, damit ein Wechsel im vorderen passieren kann und die
-  anderen neu laden.
+  anderen neu laden. Nur nachdem du auf ihr Symbol klickst, lässt der Browser sie die
+  Adresse des vorderen Tabs sehen (`activeTab`), um zu erkennen, ob er die
+  Anmeldeseite von Autodarts zeigt; sie behält nichts davon.
 - Sie gibt keine Daten weiter und verkauft keine.
 
 ## Deine Kontrolle

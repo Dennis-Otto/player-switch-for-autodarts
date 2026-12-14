@@ -7,6 +7,7 @@
 import { IDBFactory as FakeIDBFactory } from "fake-indexeddb";
 
 import type { PageRequest } from "../src/messages.ts";
+import type { FillResult, SignInForm } from "../src/signin.ts";
 import type { State } from "../src/state.ts";
 import { createStore } from "../src/storage.ts";
 import { createVault, keyStoreIn } from "../src/vault.ts";
@@ -26,6 +27,8 @@ export const EXTENSION_ID = "extension-id";
 export const PLAY = "https://play.autodarts.com/";
 export const POPUP = `chrome-extension://${EXTENSION_ID}/popup.html`;
 export const SWITCHER = `chrome-extension://${EXTENSION_ID}/switcher.html`;
+export const SIGN_IN =
+  "https://auth.autodarts.io/login?next=%2Flink%3Fuser_code%3DBCDF-GHJK";
 
 /** An event of the fake browser, which a test fires. */
 export class FakeEvent<Listener extends (...args: never[]) => unknown> {
@@ -118,6 +121,21 @@ export interface FakeTab extends BrowserTab {
   answers: boolean;
   /** Whether the browser refuses to run a script there, as in a discarded tab. */
   blocked?: boolean;
+  /**
+   * Whether the person opened the popup on this page, which lets the extension see its
+   * address and run a function there (`activeTab`); the Autodarts tabs need no such grant.
+   */
+  granted?: boolean;
+  /** What `fillSignIn` answers in this page, or "nothing" for a frame that answered nothing. */
+  fills?: FillResult | "nothing";
+}
+
+/** What the worker ran in a page: `fillSignIn` with its arguments. */
+export interface Filled {
+  tabId: number;
+  form: SignInForm;
+  username: string;
+  password: string;
 }
 
 type MessageListener = Parameters<
@@ -135,6 +153,7 @@ export class FakeBrowser implements ChromeApi {
   focusedWindow: number | undefined = 1;
   readonly told: { tabId: number; message: PageRequest }[] = [];
   readonly injected: number[] = [];
+  readonly filled: Filled[] = [];
   readonly reloaded: number[] = [];
   readonly opened: string[] = [];
   readonly focused: number[] = [];
@@ -173,12 +192,19 @@ export class FakeBrowser implements ChromeApi {
   };
 
   readonly tabs = {
-    query: (info: { url: string[] }) => {
+    query: (
+      info: { url: string[] } | { active: true; lastFocusedWindow: true },
+    ) => {
       if (
         this.broken.has("tabs.query") ||
         this.broken.delete("tabs.query.once")
       ) {
         return Promise.reject(new Error("no tabs"));
+      }
+      if (!("url" in info)) {
+        return this.broken.has("tabs.query.active")
+          ? Promise.reject(new Error("no tab in front"))
+          : Promise.resolve(this.inFront());
       }
       return Promise.resolve(
         this.tabs_.filter((tab) =>
@@ -233,14 +259,22 @@ export class FakeBrowser implements ChromeApi {
     update: () => Promise.resolve(undefined),
   };
 
-  readonly scripting = {
-    executeScript: (injection: {
-      target: { tabId: number };
-      files: string[];
-    }) => {
+  readonly scripting: ChromeApi["scripting"] = {
+    executeScript: (
+      injection:
+        | { target: { tabId: number }; files: string[] }
+        | {
+            target: { tabId: number };
+            func: (...args: never[]) => unknown;
+            args: unknown[];
+          },
+    ) => {
       const tab = this.tabs_.find(
         (candidate) => candidate.id === injection.target.tabId,
       );
+      if ("func" in injection) {
+        return this.runIn(tab, injection.args);
+      }
       this.injected.push(injection.target.tabId);
       if (tab === undefined || tab.blocked === true) {
         return Promise.reject(new Error("Cannot access contents of the page."));
@@ -248,7 +282,7 @@ export class FakeBrowser implements ChromeApi {
       tab.answers = true;
       return Promise.resolve([]);
     },
-  };
+  } as ChromeApi["scripting"];
 
   readonly alarms = {
     create: (
@@ -308,6 +342,39 @@ export class FakeBrowser implements ChromeApi {
           ? key
           : `${key}: ${String(substitutions)}`,
   };
+
+  /**
+   * The tab in front of the window used last, as the browser reports it: with its
+   * address only on an Autodarts site or where the popup opened (`activeTab`).
+   */
+  private inFront(): BrowserTab[] {
+    const [tab] = this.tabs_
+      .filter((tab) => tab.active && tab.windowId === this.focusedWindow)
+      .sort((a, b) => (b.lastAccessed ?? 0) - (a.lastAccessed ?? 0));
+    if (tab === undefined) {
+      return [];
+    }
+    const visible = tab.granted === true || (tab.url ?? "").startsWith(PLAY);
+    return [visible ? tab : { ...tab, url: undefined }];
+  }
+
+  /**
+   * Runs `fillSignIn` in a page, as `scripting.executeScript` does with a function: only
+   * where the person opened the popup, and with the answer that the test gave the page.
+   */
+  private runIn(
+    tab: FakeTab | undefined,
+    args: unknown[],
+  ): Promise<{ result?: unknown }[]> {
+    if (tab === undefined || tab.granted !== true || tab.blocked === true) {
+      return Promise.reject(new Error("Cannot access contents of the page."));
+    }
+    const [form, username, password] = args as [SignInForm, string, string];
+    this.filled.push({ tabId: tab.id, form, username, password });
+    return Promise.resolve(
+      tab.fills === "nothing" ? [] : [{ result: tab.fills ?? "sent" }],
+    );
+  }
 
   /** What the content script of an Autodarts tab answers, as `content.ts` does. */
   private answer(message: PageRequest): unknown {

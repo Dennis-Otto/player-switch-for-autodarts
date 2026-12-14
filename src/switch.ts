@@ -397,6 +397,23 @@ export function readView(deps: Deps): Promise<View> {
 }
 
 /**
+ * The name and the remembered sign-in of an account, for the sign-in page of Autodarts
+ * that the popup fills in (decision 0384), or null for an account that remembers no
+ * password, or that is gone. It reads the accounts in their turn, as every change does.
+ */
+export function signInOf(
+  deps: Deps,
+  id: string,
+): Promise<{ name: string; credentials: Credentials } | null> {
+  return deps.queue(async () => {
+    const profile = find(await deps.store.load(), id);
+    return profile?.credentials
+      ? { name: profile.name, credentials: profile.credentials }
+      : null;
+  });
+}
+
+/**
  * Changes the saved accounts without the page or the network, such as remembering a
  * password or removing an account.
  */

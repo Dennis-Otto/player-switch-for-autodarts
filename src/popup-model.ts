@@ -2,8 +2,9 @@
  * What the popup and the switcher in the Autodarts page decide, apart from the page that
  * shows it: what the status line says after an answer of the service worker, which
  * question an answer asks of the person, what a tile shows, such as "Join the lobby" or
- * "Join again" on a page with a lobby, or what a player at a venue display does with their
- * own account, and when "Manage accounts" opens. `pages/players.ts` draws it and sends the taps; the end-to-end tests check the
+ * "Join again" on a page with a lobby, "Fill in sign-in" on the sign-in page of Autodarts,
+ * or what a player at a venue display does with their own account, and when "Manage
+ * accounts" opens. `pages/players.ts` draws it and sends the taps; the end-to-end tests check the
  * two together in the real extension.
  *
  * Every text comes from `t`, the texts of the extension, which a test passes in.
@@ -70,6 +71,15 @@ export function problemOf(
       return t("rememberRefused");
     case "otherAccount":
       return t("rememberOtherAccount", name);
+    // "Fill in sign-in": the tab in front no longer shows the sign-in page, the account
+    // `name` remembers no password (any more), or the page holds no form that the
+    // extension knows.
+    case "noSignInPage":
+      return t("fillNoPage");
+    case "noPassword":
+      return t("fillNoPassword", name);
+    case "noForm":
+      return t("fillNoForm");
     default:
       return signInHint ?? t("error");
   }
@@ -167,6 +177,10 @@ export function statusAfter(
   if (about.action === "protect") {
     // The tile shows the lock from now on; the line says whose account it guards.
     return { text: t("protectedOwn", about.name), error: false };
+  }
+  if (typeof reply.filled === "string") {
+    // The page got the sign-in and sends it; whether Autodarts takes it, the page says.
+    return { text: t("filled", reply.filled), error: false };
   }
   if (typeof reply.joined === "string") {
     // A player who still sat in the lobby kept that seat, and nothing changed there.
@@ -348,6 +362,13 @@ export interface Tile {
    */
   join: { text: string; label: string; again: boolean } | null;
   /**
+   * The button below the tile of an account with a remembered password, while the tab
+   * in front is the sign-in page of Autodarts, that fills in that page with its sign-in
+   * (decision 0384), or null; `label` is its name for a screen reader, with the name of
+   * the account.
+   */
+  fill: { text: string; label: string } | null;
+  /**
    * The button below the tile of the player who plays, at a display with a manager PIN,
    * with which that player looks after their own account (decision 0018): "Protect with
    * a PIN" for the account that the view names as `protectable`, and "Remove my account"
@@ -394,8 +415,8 @@ function ownOf(
 
 /**
  * What the tile of an account shows, the `index`-th of the list. `lobby` is the lobby
- * that the page shows, from the view, or null on any other page, and `venue` the venue
- * mode of the view.
+ * that the page shows, from the view, or null on any other page, `venue` the venue
+ * mode of the view, and `signIn` whether the tab in front is the sign-in page.
  */
 export function tileOf(
   profile: PlayerView,
@@ -407,6 +428,7 @@ export function tileOf(
     t: Translate;
     lobby?: PlayersView["lobby"];
     venue?: PlayersView["venue"];
+    signIn?: boolean;
   },
 ): Tile {
   const { t, language, lobby = null } = options;
@@ -438,6 +460,10 @@ export function tileOf(
     key: options.numbered && index < 9 ? String(index + 1) : null,
     chip,
     join,
+    fill:
+      options.signIn === true && profile.remembersPassword
+        ? { text: t("fillSignIn"), label: t("fillSignInAs", profile.name) }
+        : null,
     own: ownOf(profile, options.venue, t),
     unshared: profile.unshared
       ? {
@@ -477,6 +503,29 @@ export function showsEmpty(
     !view.adding &&
     status === "" &&
     problem === ""
+  );
+}
+
+/**
+ * Whether the popup says, on the sign-in page of Autodarts, that it fills in that page
+ * only with a remembered password: while accounts are saved and none remembers one, so
+ * no tile offers "Fill in sign-in".
+ */
+export function showsFillHint(view: PlayersView): boolean {
+  return (
+    view.signIn &&
+    view.profiles.length > 0 &&
+    !view.profiles.some((profile) => profile.remembersPassword)
+  );
+}
+
+/** Whether "Fill in sign-in" went through, after which the popup closes, to show the page. */
+export function filledIn(reply: PlayersReply | undefined): boolean {
+  return (
+    reply !== undefined &&
+    !("error" in reply) &&
+    reply.ok &&
+    typeof reply.filled === "string"
   );
 }
 

@@ -11,6 +11,7 @@ import { REFRESH_PERIOD_MINUTES, RETRY_MS } from "../src/health.ts";
 import { SEATS_KEY } from "../src/lobby.ts";
 import type { PlayersView, VenueAccount } from "../src/messages.ts";
 import { SETTINGS_KEY } from "../src/page.ts";
+import { SIGN_IN_FORM } from "../src/signin.ts";
 import {
   EMPTY,
   endSession,
@@ -47,8 +48,10 @@ import {
 import {
   EXTENSION_ID,
   FakeBrowser,
+  type FakeTab,
   PLAY,
   POPUP,
+  SIGN_IN,
   SWITCHER,
   settle,
   until,
@@ -115,6 +118,7 @@ interface Reply {
   saved?: { name: string; username: string };
   joined?: string;
   kept?: boolean;
+  filled?: string;
   error?: string;
   diagnostics?: Diagnostics;
   view: PlayersView;
@@ -2182,6 +2186,163 @@ test("a record of the seats that can't be read still shows every account and off
   );
 });
 
+/** The sign-in that the extension remembers for Bob. */
+const BOBS_SIGN_IN = {
+  username: "bob@example.com",
+  password: "pw-bob-very-long",
+};
+
+/**
+ * Ada plays on the page, Bob's session is parked and his password remembered, and the
+ * person opened the popup on the sign-in page of Autodarts, the tab in front, which the
+ * browser lets the extension see now (`activeTab`). Answers that tab.
+ */
+async function onSignInPage(
+  fake: FakeBrowser,
+  page: Partial<FakeTab> = {},
+): Promise<FakeTab> {
+  await twoPlayers(fake, (state) =>
+    rememberCredentials(state, "bob", BOBS_SIGN_IN),
+  );
+  fake.addTab();
+  const tab = fake.addTab({
+    url: SIGN_IN,
+    answers: false,
+    granted: true,
+    ...page,
+  });
+  await started(fake);
+  return tab;
+}
+
+test("the view says when the tab in front is the sign-in page of Autodarts, which only the popup there may see", async () => {
+  const fake = browser();
+  const tab = await onSignInPage(fake);
+  assert.equal((await popup(fake, { action: "view" })).view.signIn, true);
+
+  // The page in front is another one, or the browser keeps its address from the
+  // extension, as before the popup opened there; or it is in front of another window.
+  for (const change of [
+    { url: "https://auth.autodarts.io/link?user_code=BCDF-GHJK" },
+    { url: "https://example.com/login" },
+    { granted: false },
+    { windowId: 2 },
+  ]) {
+    const before = { ...tab };
+    Object.assign(tab, change);
+    const reply = await popup(fake, { action: "view" });
+    assert.equal(reply.view.signIn, false, JSON.stringify(change));
+    Object.assign(tab, before);
+  }
+  // No tab in front at all.
+  fake.focusedWindow = 3;
+  assert.equal((await popup(fake, { action: "view" })).view.signIn, false);
+});
+
+test("a view that can't ask for the tab in front shows no sign-in page", async () => {
+  for (const broken of ["tabs.query", "tabs.query.active"]) {
+    const fake = browser();
+    await onSignInPage(fake);
+    fake.broken.add(broken);
+
+    const reply = await popup(fake, { action: "view" });
+
+    assert.equal(reply.view.signIn, false, broken);
+  }
+});
+
+test("Fill in sign-in fills in the sign-in page in front with the remembered sign-in, which the popup never sees", async () => {
+  const fake = browser();
+  const tab = await onSignInPage(fake);
+  const inPage = fake.pageToken;
+  const before = fake.autodarts.refreshes.length;
+
+  const reply = await popup(fake, { action: "fill", id: "bob" });
+
+  assert.deepEqual([reply.ok, reply.filled], [true, "bob"]);
+  assert.deepEqual(fake.filled, [
+    {
+      tabId: tab.id,
+      form: SIGN_IN_FORM,
+      username: BOBS_SIGN_IN.username,
+      password: BOBS_SIGN_IN.password,
+    },
+  ]);
+  // The password goes into the page alone, never into an answer to the popup.
+  assert.ok(!JSON.stringify(reply).includes(BOBS_SIGN_IN.password));
+  // Autodarts Play plays on as it was: no token spent, no tab reloaded.
+  assert.equal(fake.autodarts.refreshes.length, before);
+  assert.equal(fake.pageToken, inPage);
+  assert.deepEqual(fake.reloaded, []);
+  assert.equal((await accounts(fake)).activeId, "ada");
+});
+
+test("Fill in sign-in puts a password into no page but the sign-in page in front", async () => {
+  for (const page of [
+    { url: "https://example.com/login" },
+    { url: "https://auth.autodarts.io/register" },
+    { granted: false },
+    { windowId: 2 },
+  ]) {
+    const fake = browser();
+    await onSignInPage(fake, page);
+
+    const reply = await popup(fake, { action: "fill", id: "bob" });
+
+    assert.deepEqual(
+      [reply.ok, reply.reason],
+      [false, "noSignInPage"],
+      JSON.stringify(page),
+    );
+    assert.deepEqual(fake.filled, []);
+  }
+});
+
+test("Fill in sign-in of an account with a PIN needs its PIN", async () => {
+  const fake = browser();
+  fake.local.data.set(VENUE_KEY, { players: { bob: await quickHash("1234") } });
+  await onSignInPage(fake);
+
+  const ask = await popup(fake, { action: "fill", id: "bob" });
+  assert.deepEqual([ask.reason, ask.pin, ask.wrong], ["pin", "player", false]);
+  const wrong = await popup(fake, { action: "fill", id: "bob", pin: "0000" });
+  assert.deepEqual([wrong.reason, wrong.wrong], ["pin", true]);
+  assert.deepEqual(fake.filled, []);
+
+  const right = await popup(fake, { action: "fill", id: "bob", pin: "1234" });
+  assert.equal(right.filled, "bob");
+  assert.equal(fake.filled.length, 1);
+});
+
+test("Fill in sign-in says why it filled in nothing", async () => {
+  const fake = browser();
+  const tab = await onSignInPage(fake);
+
+  // Ada remembers no password, and an account that is gone has none either.
+  for (const id of ["ada", "cy"]) {
+    const reply = await popup(fake, { action: "fill", id });
+    assert.deepEqual([reply.ok, reply.reason], [false, "noPassword"], id);
+  }
+  assert.deepEqual(fake.filled, []);
+
+  // The page holds no form that the extension knows, it left the sign-in page since
+  // the worker looked, it answered nothing, or the browser refused to run the function.
+  for (const [change, reason] of [
+    [{ fills: "noForm" }, "noForm"],
+    [{ fills: "elsewhere" }, "noSignInPage"],
+    [{ fills: "nothing" }, "noSignInPage"],
+    [{ blocked: true }, "noSignInPage"],
+  ] as const) {
+    Object.assign(tab, { fills: undefined, blocked: false }, change);
+    const reply = await popup(fake, { action: "fill", id: "bob" });
+    assert.deepEqual(
+      [reply.ok, reply.reason],
+      [false, reason],
+      JSON.stringify(change),
+    );
+  }
+});
+
 test("a view after a failure offers no join", async () => {
   const fake = browser();
   await adaHostsALobby(fake);
@@ -2191,6 +2352,7 @@ test("a view after a failure offers no join", async () => {
 
   assert.equal(reply.error, "error");
   assert.equal(reply.view.lobby, null);
+  assert.equal(reply.view.signIn, false);
 });
 
 test("the ring of events notes what happened and how it ended, and never a token, a name, a username or a password", async () => {

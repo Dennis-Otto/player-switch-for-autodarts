@@ -1,7 +1,7 @@
 /**
- * What the extension knows of Autodarts Play: where it runs, where it keeps its
- * session, the sign-in service that renews, creates and ends a session, the game service
- * of the lobbies that a parked player joins (decision 0016), and the board service (0023).
+ * What the extension knows of Autodarts Play: where it runs and keeps its session, the
+ * sign-in service that renews, creates and ends a session, the lobbies that a parked player
+ * joins (decision 0016), the board service (0023) and the sign-in page to fill in (0384).
  *
  * Everything here takes its `fetch` as an argument, so the logic runs in a test
  * without a browser and the extension passes the real `fetch`.
@@ -18,6 +18,26 @@ export const AUTH_BASE = "https://api.autodarts.com/auth/v1";
 
 /** The client that Autodarts Play signs in as, and the extension with it. */
 export const CLIENT_ID = "autodarts-play";
+
+/**
+ * The sign-in page of Autodarts: where a device such as darts-caller sends a person to
+ * link it with a code (`/login?next=/link?user_code=…`), and where other apps of
+ * Autodarts sign in. It sends what is typed into it to the sign-in service above.
+ */
+export const SIGN_IN_ORIGIN = "https://auth.autodarts.io";
+
+/** The path of the form on the sign-in page; the address of the page carries more after it. */
+export const SIGN_IN_PATH = "/login";
+
+/**
+ * How the extension finds the two fields of the form on the sign-in page: by their
+ * `autocomplete` tokens, which password managers rely on as well, never by a name of
+ * the code of the page, which a new build may change.
+ */
+export const SIGN_IN_FIELDS = {
+  username: "username",
+  password: "current-password",
+} as const;
 
 /** A session: the refresh token in it replaces the one that renewed it (rotation). */
 export interface Session {

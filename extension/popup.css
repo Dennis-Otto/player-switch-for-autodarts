@@ -407,11 +407,14 @@ body.popup:not(:has(:focus-visible)) .key {
   outline-offset: -3px;
 }
 
-/* "Join the lobby", below the tile of a parked player on a page with a lobby, and the
-   own action of the player who plays at a venue display, "Protect with a PIN" or
-   "Remove my account": a row of its own across the card, a target as large as a finger
-   needs. Each steps aside while the accounts are managed, as the tiles do. */
+/* "Join the lobby", below the tile of a parked player on a page with a lobby, "Fill in
+   sign-in", below the tile of an account with a remembered password on the sign-in page
+   of Autodarts, and the own action of the player who plays at a venue display, "Protect
+   with a PIN" or "Remove my account": a row of its own across the card, a target as
+   large as a finger needs. Each steps aside while the accounts are managed, as the
+   tiles do. */
 .join,
+.fill,
 .own {
   display: flex;
   align-items: center;
@@ -430,6 +433,7 @@ body.popup:not(:has(:focus-visible)) .key {
 }
 
 .join:hover,
+.fill:hover,
 .own:hover {
   background: var(--accent-soft);
 }
@@ -447,16 +451,19 @@ body.popup:not(:has(:focus-visible)) .key {
 }
 
 .join:focus-visible,
+.fill:focus-visible,
 .own:focus-visible {
   outline-offset: -3px;
 }
 
 .join[aria-disabled="true"]:hover,
+.fill[aria-disabled="true"]:hover,
 .own[aria-disabled="true"]:hover {
   background: transparent;
 }
 
 body.managing .join,
+body.managing .fill,
 body.managing .own {
   display: none;
 }

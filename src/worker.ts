@@ -28,6 +28,11 @@
  * seat in `chrome.storage.session` (`lobby.ts`), and the view of a lobby names the
  * accounts seated there, so that their tiles say "In the lobby" and offer "Join again".
  *
+ * While the popup is open on the sign-in page of Autodarts, the browser lets the worker
+ * see that tab (`activeTab`), and the view says so: a tap on "Fill in sign-in" has the
+ * worker open the remembered password of the account and fill in that page with it,
+ * which the popup itself never sees (decision 0384).
+ *
  * The venue mode, which the options page turns on, comes from `venue.ts`: the worker
  * checks the PIN of every switch to an account that has one, and of its join, and of
  * every change in "Manage accounts" while a manager PIN is set, so neither the popup
@@ -83,6 +88,7 @@ import {
   toButtonView,
 } from "./page.ts";
 import { createQueue } from "./queue.ts";
+import { fillSignIn, isSignInPage, SIGN_IN_FORM } from "./signin.ts";
 import {
   EMPTY,
   forgetCredentials,
@@ -113,6 +119,7 @@ import {
   rememberPassword,
   removeAccount,
   type Store,
+  signInOf,
   signOutForNewAccount,
   startAddingAccount,
   stopAddingAccount,
@@ -224,7 +231,14 @@ export interface ChromeApi {
     >;
   };
   readonly tabs: {
-    query(info: { url: string[] }): Promise<BrowserTab[]>;
+    /**
+     * The tabs at these addresses, or the tab in front of the window used last, whose
+     * address the browser reports only where the extension may see it: on the Autodarts
+     * sites, and on the page where the person opened the popup (`activeTab`).
+     */
+    query(
+      info: { url: string[] } | { active: true; lastFocusedWindow: true },
+    ): Promise<BrowserTab[]>;
     sendMessage(
       tabId: number,
       message: PageRequest,
@@ -247,6 +261,12 @@ export interface ChromeApi {
       target: { tabId: number };
       files: string[];
     }): Promise<unknown>;
+    /** Runs a function of the extension in the page of a tab, and answers what it returned. */
+    executeScript<Args extends unknown[], Result>(injection: {
+      target: { tabId: number };
+      func: (...args: Args) => Result;
+      args: Args;
+    }): Promise<{ result?: Awaited<Result> }[]>;
   };
   readonly alarms: {
     create(
@@ -498,6 +518,20 @@ export function startWorker(api: ChromeApi, platform: Platform): StartedWorker {
     return typeof tab?.id === "number" && isPlayPage(tab.url)
       ? Promise.resolve(tab)
       : findTab();
+  }
+
+  /**
+   * The tab in front of the window used last, when it shows the sign-in page of
+   * Autodarts: the browser reports its address only while the popup is open there, or
+   * was opened there, until the tab leaves that page (`activeTab`).
+   */
+  async function signInTab(): Promise<(BrowserTab & { id: number }) | null> {
+    const [tab] = await api.tabs
+      .query({ active: true, lastFocusedWindow: true })
+      .catch(() => []);
+    return typeof tab?.id === "number" && isSignInPage(tab.url)
+      ? { ...tab, id: tab.id }
+      : null;
   }
 
   async function loadHealth() {
@@ -889,6 +923,49 @@ export function startWorker(api: ChromeApi, platform: Platform): StartedWorker {
           ? { ok: false, reason: result.reason, page: true }
           : { ok: false, reason: result.reason };
       }
+      case "fill": {
+        // The page of the tab in front, as the browser reports it: a message can't send a
+        // password to another page.
+        const page = await signInTab();
+        if (page === null) {
+          return { ok: false, reason: "noSignInPage" };
+        }
+        // The PIN of the account, as for a switch: the page signs in as that account.
+        const check = await guard(
+          pinOf(await loadVenue(), message.id),
+          message.pin,
+        );
+        if (check.kind !== "ok") {
+          return refusal(check, "player");
+        }
+        const account = await signInOf(deps, message.id);
+        if (account === null) {
+          return { ok: false, reason: "noPassword" };
+        }
+        let result: string | undefined;
+        try {
+          const [injection] = await api.scripting.executeScript({
+            target: { tabId: page.id },
+            func: fillSignIn,
+            args: [
+              SIGN_IN_FORM,
+              account.credentials.username,
+              account.credentials.password,
+            ],
+          });
+          result = injection?.result;
+        } catch {
+          // The tab closed, or left the page, and the browser took back the access.
+          return { ok: false, reason: "noSignInPage" };
+        }
+        if (result === "sent") {
+          return { ok: true, filled: account.name };
+        }
+        return {
+          ok: false,
+          reason: result === "noForm" ? "noForm" : "noSignInPage",
+        };
+      }
       case "adopt": {
         // Saving writes the fresh token into the page, which reloads every Autodarts tab
         // and so ends a match, as a switch does: it asks first in the same way.
@@ -983,12 +1060,13 @@ export function startWorker(api: ChromeApi, platform: Platform): StartedWorker {
   async function popupView(
     tab: Promise<BrowserTab | undefined>,
   ): Promise<PlayersView> {
-    const [view, health, venue, lobby, settings] = await Promise.all([
+    const [view, health, venue, lobby, settings, signIn] = await Promise.all([
       readView({ ...shared, page: await pageFor(tab) }),
       loadHealth(),
       loadVenue(),
       lobbyView(tab),
       api.storage.local.get([SETTINGS_KEY]),
+      signInTab(),
     ]);
     const playingNow = view.profiles.find((profile) => profile.active);
     return {
@@ -1014,6 +1092,7 @@ export function startWorker(api: ChromeApi, platform: Platform): StartedWorker {
       },
       updateHint: suggestsUpdate(health, view.profiles),
       lobby,
+      signIn: signIn !== null,
     };
   }
 
@@ -1027,6 +1106,7 @@ export function startWorker(api: ChromeApi, platform: Platform): StartedWorker {
       venue: { manager: false, protectable: null, removable: null },
       updateHint: false,
       lobby: null,
+      signIn: false,
     }));
   }
 
