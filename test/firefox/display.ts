@@ -414,10 +414,10 @@ export async function withFirefox(
     },
   });
   try {
-    const installed = await browser.installExtension(EXTENSION);
-    if (installed !== ADDON_ID) {
+    const { id } = await browser.installExtension(EXTENSION);
+    if (id !== ADDON_ID) {
       throw new Error(
-        `Firefox installed the add-on as ${installed}, not as ${ADDON_ID}`,
+        `Firefox installed the add-on as ${id}, not as ${ADDON_ID}`,
       );
     }
     await test(new Display(browser));
