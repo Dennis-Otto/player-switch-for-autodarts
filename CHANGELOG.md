@@ -6,6 +6,16 @@ the next release, or lists the pull requests when there is none.
 
 ## Unreleased
 
+## [1.9.0](https://github.com/Dennis-Otto/player-switch-for-autodarts/compare/v1.8.0...v1.9.0) (2026-12-14)
+
+### Features
+
+- **Fill in sign-in:** when darts-caller or another app sends you to the sign-in page of Autodarts to link it with a code, click the icon of Player Switch on that page, and the tile of each player with a remembered password shows **Fill in sign-in**. A tap types the username and the password into the form and signs in, without a keyboard on the touch screen; you confirm the link of the device yourself. This update asks for the permission `activeTab`, which lets the extension see the tab in front only after a click on its icon. It shows no warning, so Chrome keeps the extension running after the update.
+
+### Changes
+
+- **License:** from this release on, Player Switch for Autodarts is licensed under the GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later) instead of MIT. Earlier releases stay under the MIT license that they came with.
+
 ## [1.8.0](https://github.com/Dennis-Otto/player-switch-for-autodarts/compare/v1.7.0...v1.8.0) (2026-11-15)
 
 ### Features
