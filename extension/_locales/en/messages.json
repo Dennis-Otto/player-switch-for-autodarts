@@ -193,6 +193,37 @@
     "description": "The name of the button 'Join again' for a screen reader, with the player whose seat it is. Start it with the words of 'Join again' where the language allows.",
     "placeholders": { "name": { "content": "$1" } }
   },
+  "fillSignIn": {
+    "message": "Fill in sign-in",
+    "description": "The button below the tile of an account with a remembered password while the popup is open on the sign-in page of Autodarts: it types the username and the password of that account into the page and signs in."
+  },
+  "fillSignInAs": {
+    "message": "Fill in sign-in for $NAME$",
+    "description": "The name of the button 'Fill in sign-in' for a screen reader, with the player whose sign-in it is. Start it with the words of 'Fill in sign-in' where the language allows.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "filling": {
+    "message": "Filling in the sign-in of $NAME$…",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "filled": {
+    "message": "The sign-in page got the sign-in of $NAME$.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "fillNoPage": {
+    "message": "This tab no longer shows the sign-in page of Autodarts. Open the popup on that page again."
+  },
+  "fillNoPassword": {
+    "message": "Player Switch remembers no password for $NAME$. Remember it in Manage accounts first.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "fillNoForm": {
+    "message": "Player Switch found no sign-in form on this page. Autodarts may have changed it: sign in by hand, and check for an update of Player Switch."
+  },
+  "fillNeedsPassword": {
+    "message": "To fill in this sign-in page of Autodarts, first remember the password of a player in Manage accounts.",
+    "description": "Shows in the popup on the sign-in page of Autodarts while no saved account remembers a password; 'Manage accounts' is the button of the popup."
+  },
   "joinKept": {
     "message": "$NAME$ is still in the lobby: Autodarts kept the seat, so nothing changed.",
     "placeholders": { "name": { "content": "$1" } }

@@ -228,6 +228,34 @@
       }
     }
   },
+  "fillSignIn": {
+    "message": "Remplir la connexion"
+  },
+  "fillSignInAs": {
+    "message": "Remplir la connexion de $NAME$",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "filling": {
+    "message": "Saisie des identifiants de $NAME$…",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "filled": {
+    "message": "La page de connexion a reçu les identifiants de $NAME$.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "fillNoPage": {
+    "message": "Cet onglet n'affiche plus la page de connexion d'Autodarts. Ouvrez à nouveau la fenêtre de l'extension sur cette page."
+  },
+  "fillNoPassword": {
+    "message": "Player Switch ne mémorise aucun mot de passe pour $NAME$. Mémorisez-le d'abord dans Gérer les comptes.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "fillNoForm": {
+    "message": "Player Switch n'a trouvé aucun formulaire de connexion sur cette page. Autodarts l'a peut-être modifié : connectez-vous à la main et vérifiez s'il existe une mise à jour de Player Switch."
+  },
+  "fillNeedsPassword": {
+    "message": "Pour remplir cette page de connexion d'Autodarts, mémorisez d'abord le mot de passe d'un joueur dans Gérer les comptes."
+  },
   "joinKept": {
     "message": "$NAME$ est toujours dans le lobby : Autodarts a gardé sa place, donc rien n'a changé.",
     "placeholders": {

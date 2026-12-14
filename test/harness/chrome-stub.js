@@ -14,6 +14,8 @@
 // pins      1 gives the second account a PIN, as the venue mode does (none)
 // manager   1 sets a manager PIN, which "Manage accounts" then asks for (none)
 // lobby     1 shows a lobby on the Autodarts page, which the parked players join (none)
+// signin    1 opens the popup on the sign-in page of Autodarts, which a player with a
+//           remembered password, the second one, fills in (none)
 // long      1 gives the last account a long name and a long user name (none)
 // trouble   1 has the second account sign in again and the renewal of the third one
 //           fail, and no saved account share a board with the third one, as the
@@ -73,6 +75,8 @@
   const lobby = setup.get("lobby") === "1";
   /** @type {string[]} */
   const seated = [];
+  // Whether the tab in front shows the sign-in page of Autodarts.
+  const signIn = setup.get("signin") === "1";
   // Whether the last account has a name too long for one line of its tile.
   const long = setup.get("long") === "1";
   // Whether an account has lost its session and the renewal of another one fails.
@@ -197,6 +201,7 @@
       },
       updateHint: false,
       lobby: lobby ? { seated: [...seated] } : null,
+      signIn,
     };
   }
 
@@ -248,6 +253,9 @@
         seated.push(account.id);
         return { ok: true, joined: account.name, view: view() };
       }
+      case "fill":
+        // The sign-in page got the remembered sign-in; the page signs in by itself.
+        return { ok: true, filled: demo(request.id).name, view: view() };
       case "remember":
         demo(request.id).remembersPassword = request.username !== "";
         break;

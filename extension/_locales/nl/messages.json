@@ -228,6 +228,34 @@
       }
     }
   },
+  "fillSignIn": {
+    "message": "Inloggegevens invullen"
+  },
+  "fillSignInAs": {
+    "message": "Voor $NAME$ inloggegevens invullen",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "filling": {
+    "message": "Inloggegevens van $NAME$ worden ingevuld…",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "filled": {
+    "message": "De inlogpagina heeft de inloggegevens van $NAME$ gekregen.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "fillNoPage": {
+    "message": "Dit tabblad toont de inlogpagina van Autodarts niet meer. Open de pop-up nog een keer op die pagina."
+  },
+  "fillNoPassword": {
+    "message": "Player Switch onthoudt geen wachtwoord voor $NAME$. Onthoud het eerst via Accounts beheren.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "fillNoForm": {
+    "message": "Player Switch vond op deze pagina geen inlogformulier. Misschien heeft Autodarts het veranderd: log zelf in en kijk of er een update van Player Switch is."
+  },
+  "fillNeedsPassword": {
+    "message": "Om deze inlogpagina van Autodarts in te vullen, onthoud je eerst via Accounts beheren het wachtwoord van een speler."
+  },
   "joinKept": {
     "message": "$NAME$ zit nog in de lobby: Autodarts heeft de plaats bewaard, dus er is niets veranderd.",
     "placeholders": {

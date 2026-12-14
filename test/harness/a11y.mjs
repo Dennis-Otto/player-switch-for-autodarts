@@ -2,7 +2,7 @@
 // with chrome-stub.js in place of Chrome and its made-up accounts, as the pictures of
 // scripts/screenshots.sh show it (capture.py). axe-core checks the list, "Manage
 // accounts", the form of a remembered password, the question before a removal, an
-// error, the join of a lobby and the own action of the player who plays at a venue
+// error, the join of a lobby, the fill of the sign-in page of Autodarts and the own action of the player who plays at a venue
 // display, in every language and both color schemes, the switcher in the Autodarts page
 // and the welcome page of the install in every language; the page itself checks that
 // every control is a target of 44 by 44 pixels, that no text is smaller than 12 pixels
@@ -112,6 +112,7 @@ async function open({
   pins = false,
   manager = false,
   lobby = false,
+  signin = false,
   long = false,
   trouble = false,
   pointer = false,
@@ -135,7 +136,7 @@ async function open({
   const errors = [];
   tab.on("pageerror", (error) => errors.push(error));
   await tab.goto(
-    `${ORIGIN}/extension/${page}.html?lang=${lang}&accounts=${accounts}${pins ? "&pins=1" : ""}${manager ? "&manager=1" : ""}${lobby ? "&lobby=1" : ""}${long ? "&long=1" : ""}${trouble ? "&trouble=1" : ""}${pointer ? "&by=pointer" : ""}`,
+    `${ORIGIN}/extension/${page}.html?lang=${lang}&accounts=${accounts}${pins ? "&pins=1" : ""}${manager ? "&manager=1" : ""}${lobby ? "&lobby=1" : ""}${signin ? "&signin=1" : ""}${long ? "&long=1" : ""}${trouble ? "&trouble=1" : ""}${pointer ? "&by=pointer" : ""}`,
   );
   // The options page draws its accounts also while a manager PIN keeps them hidden,
   // and the welcome page has its texts once its script has run, before the load.
@@ -546,6 +547,46 @@ suite("a lobby on the Autodarts page", { skip: browser === null }, () => {
     await tabTo(page, "#manage", true);
     await press(page, "Enter");
     assert.equal(await page.isVisible(control("lenavogt", ".join")), false);
+    await page.context().close();
+  });
+});
+
+suite("the sign-in page of Autodarts", { skip: browser === null }, () => {
+  for (const lang of LANGUAGES) {
+    test(`Fill in sign-in, or the hint to remember a password, in ${lang} and both color schemes`, async () => {
+      for (const scheme of ["light", "dark"]) {
+        // Only the second account remembers its password, so only its tile fills in.
+        const page = await open({ lang, scheme, signin: true });
+        assert.equal(
+          await page.isVisible(control("miakeller", ".fill")),
+          false,
+        );
+        assert.equal(await page.isVisible(control("jonasberg", ".fill")), true);
+        assert.equal(await page.isVisible("#fill-hint"), false);
+        await check(page, `the sign-in page, ${scheme}`);
+        assert.deepEqual(page.errors, []);
+        await page.context().close();
+
+        // With no remembered password, the popup says how to get one.
+        const alone = await open({ lang, scheme, signin: true, accounts: 1 });
+        assert.equal(await alone.isVisible("#fill-hint"), true);
+        await check(alone, `the sign-in page without a password, ${scheme}`);
+        await alone.context().close();
+      }
+    });
+  }
+
+  test("with the keyboard alone, the fill names whose sign-in it types", async () => {
+    const page = await open({ signin: true });
+    await tabTo(page, control("jonasberg", ".fill"));
+    assert.equal(
+      await page.getAttribute(control("jonasberg", ".fill"), "aria-label"),
+      "Fill in sign-in for Jonas Berg",
+    );
+    // In "Manage accounts", the fill steps aside with the tiles.
+    await tabTo(page, "#manage", true);
+    await press(page, "Enter");
+    assert.equal(await page.isVisible(control("jonasberg", ".fill")), false);
     await page.context().close();
   });
 });

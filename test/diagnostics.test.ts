@@ -199,6 +199,12 @@ test("a request of the popup is noted by how it ended, but not a question or a v
     requestNote("join", { ok: false, reason: "refused" })?.outcome,
     "refused",
   );
+  // "Fill in sign-in" notes why it filled in nothing, never whose sign-in it was.
+  assert.deepEqual(requestNote("fill", { ok: false, reason: "noForm" }), {
+    action: "fill",
+    outcome: "noForm",
+    status: null,
+  });
   assert.equal(
     requestNote("switch", {
       ok: false,

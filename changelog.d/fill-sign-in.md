@@ -1,0 +1,3 @@
+### Features
+
+- **Fill in sign-in:** when darts-caller or another app sends you to the sign-in page of Autodarts to link it with a code, click the icon of Player Switch on that page, and the tile of each player with a remembered password shows **Fill in sign-in**. A tap types the username and the password into the form and signs in, without a keyboard on the touch screen; you confirm the link of the device yourself. This update asks for the permission `activeTab`, which lets the extension see the tab in front only after a click on its icon. It shows no warning, so Chrome keeps the extension running after the update.

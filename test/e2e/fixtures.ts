@@ -4,9 +4,9 @@
  * fake Autodarts. Every test gets a browser profile of its own, so each starts from
  * a fresh install.
  *
- * Nothing leaves this computer: `--host-resolver-rules` maps play.autodarts.com and
- * api.autodarts.com to the fake server of `fake/server.ts`, on 127.0.0.1, and
- * resolves no other host at all. The mapping holds for every request of the
+ * Nothing leaves this computer: `--host-resolver-rules` maps play.autodarts.com,
+ * api.autodarts.com and auth.autodarts.io to the fake server of `fake/server.ts`, on
+ * 127.0.0.1, and resolves no other host at all. The mapping holds for every request of the
  * browser, the page's, the service worker's and that of a tab which the extension
  * opens. A request that the fake has no answer for fails the test, and so do a
  * refresh token that reaches the fake sign-in service a second time and an error in
@@ -30,6 +30,7 @@ import {
   AUTH_HOST,
   type FakeServer,
   PLAY_HOST,
+  SIGN_IN_HOST,
   startFakeServer,
 } from "./fake/server.ts";
 
@@ -372,6 +373,73 @@ export class Display {
     return page;
   }
 
+  /** Opens the sign-in page of Autodarts in a new tab, at this address, once it shows. */
+  async openSignIn(address: string): Promise<Page> {
+    const page = await this.context.newPage();
+    await page.goto(new URL(address, `https://${SIGN_IN_HOST}`).href);
+    await expect(page.locator("body")).not.toHaveAttribute(
+      "data-state",
+      "starting",
+    );
+    return page;
+  }
+
+  /**
+   * Clicks the icon of the extension in the toolbar while this tab is in front, as a
+   * person does: Chrome opens the popup and lets the extension see this tab and run
+   * its code in it (activeTab). Needs the option `iconClicks`. The popup that the click
+   * opens is no page of Playwright; a test works with one that `popup()` opened.
+   *
+   * A Chrome whose DevTools protocol has no command for the click yet, such as the
+   * oldest one that the manifest allows (140) in the workflow Upstream, skips the rest
+   * of the test here, with the version in the reason: no test can click the toolbar
+   * there, and the click is the only way that a page gives the extension activeTab.
+   */
+  async clickIcon(page: Page): Promise<void> {
+    await page.bringToFront();
+    const browser = this.context.browser();
+    if (browser === null) {
+      throw new Error(
+        "The context of the tests has no browser to send the click",
+      );
+    }
+    const session = await browser.newBrowserCDPSession();
+    try {
+      const { targetInfos } = await session.send("Target.getTargets", {
+        filter: [{}],
+      });
+      // Chrome takes the click on a tab, not on the page inside it.
+      const tab = targetInfos.find(
+        (target) => target.type === "tab" && target.url === page.url(),
+      );
+      if (tab === undefined) {
+        throw new Error(`No tab shows ${page.url()}`);
+      }
+      const clicked = await session
+        .send("Extensions.triggerAction", {
+          id: this.extensionId,
+          targetId: tab.targetId,
+        })
+        .then(
+          () => true,
+          (error: unknown) => {
+            if (
+              String(error).includes("'Extensions.triggerAction' wasn't found")
+            ) {
+              return false;
+            }
+            throw error;
+          },
+        );
+      test.skip(
+        !clicked,
+        `Chrome ${browser.version()} has no command of the DevTools protocol that clicks the icon of an extension (Extensions.triggerAction)`,
+      );
+    } finally {
+      await session.detach();
+    }
+  }
+
   /** Opens the toolbar popup in a new tab. */
   async popup(): Promise<Popup> {
     const page = await this.context.newPage();
@@ -454,6 +522,12 @@ export async function expectPlayer(
 interface Options {
   /** The language of the browser, which chrome.i18n gives the extension. */
   language: Language;
+  /**
+   * Lets the test click the icon of the extension in the toolbar, with
+   * `Display.clickIcon`: Chrome takes the command of the DevTools protocol for it only
+   * with --enable-unsafe-extension-debugging.
+   */
+  iconClicks: boolean;
 }
 
 interface Fixtures {
@@ -470,6 +544,7 @@ interface Fixtures {
 
 export const test = base.extend<Options & Fixtures>({
   language: ["en", { option: true }],
+  iconClicks: [false, { option: true }],
 
   // biome-ignore lint/correctness/noEmptyPattern: Playwright reads the fixtures that a fixture needs from its first argument.
   autodarts: async ({}, use) => {
@@ -506,7 +581,7 @@ export const test = base.extend<Options & Fixtures>({
   },
 
   context: async (
-    { server, strayRequests, headless, language, colorScheme },
+    { server, strayRequests, headless, language, colorScheme, iconClicks },
     use,
   ) => {
     const context = await chromium.launchPersistentContext("", {
@@ -530,9 +605,10 @@ export const test = base.extend<Options & Fixtures>({
         `--lang=${language}`,
         // The two hosts of Autodarts go to the fake server, and no other host
         // resolves, so nothing can reach the real Autodarts or anywhere else.
-        `--host-resolver-rules=MAP ${PLAY_HOST} 127.0.0.1:${server.port}, MAP ${AUTH_HOST} 127.0.0.1:${server.port}, MAP * ~NOTFOUND`,
+        `--host-resolver-rules=MAP ${PLAY_HOST} 127.0.0.1:${server.port}, MAP ${AUTH_HOST} 127.0.0.1:${server.port}, MAP ${SIGN_IN_HOST} 127.0.0.1:${server.port}, MAP * ~NOTFOUND`,
         // The certificate of the fake server, and no other, passes without a CA.
         `--ignore-certificate-errors-spki-list=${server.spki}`,
+        ...(iconClicks ? ["--enable-unsafe-extension-debugging"] : []),
       ],
     });
     context.on("requestfailed", (request) => {
@@ -540,7 +616,8 @@ export const test = base.extend<Options & Fixtures>({
       if (
         url.protocol !== "chrome-extension:" &&
         url.hostname !== PLAY_HOST &&
-        url.hostname !== AUTH_HOST
+        url.hostname !== AUTH_HOST &&
+        url.hostname !== SIGN_IN_HOST
       ) {
         strayRequests.push(request.url());
       }

@@ -24,7 +24,9 @@ verlässt ihn nie, außer an Autodarts selbst:
   anmelden kann, wenn sein Token nicht mehr geht. Es wird versiegelt gespeichert,
   wie der Token (siehe unten), und geht nur an `api.autodarts.com/auth/v1/login`:
   einmal beim Speichern, um zu prüfen, dass es dieses Konto anmeldet, und dann
-  jedes Mal, wenn der Token nicht mehr geht.
+  jedes Mal, wenn der Token nicht mehr geht. Auf einen Tipp auf **Anmeldedaten
+  eintragen** geht es in das Formular der Anmeldeseite von Autodarts im vorderen Tab,
+  `auth.autodarts.io`, die es an denselben Dienst schickt.
   Lass es aus, und kein Passwort wird je gespeichert.
 - **Die Einstellungen des Knopfs in der Seite:** ob er zu sehen ist, und in welcher
   Ecke, und die Reihenfolge der Kacheln, mit der Zeit, zu der jedes Konto zuletzt
@@ -146,7 +148,11 @@ das der Build als `extension/lib/content.js` schreibt.
    protokolliert. Die Content Security Policy der Erweiterung setzt das durch: Ihre
    Seiten und ihr Service Worker führen nur die eigenen Skripte der Erweiterung aus
    und verbinden sich nur mit `api.autodarts.com`, darum sperrt der Browser eine
-   Anfrage an jeden anderen Host.
+   Anfrage an jeden anderen Host. Ein gemerktes Passwort erreicht auf Wunsch auch eine
+   Seite: Nach einem Klick auf das Symbol der Erweiterung und einem Tipp auf
+   **Anmeldedaten eintragen** trägt der Service Worker es in die Anmeldeseite von
+   Autodarts im vorderen Tab ein, die es selbst an `api.autodarts.com` schickt
+   ([Entscheidung 0384](decisions/0384-fill-the-sign-in-page-of-autodarts-on-request.md)). Das Popup sieht es nie.
 3. **Die Autodarts-Seite ↔ der Wechsler darin.** Der Wechsler, den die Seite zeigt,
    ist `switcher.html`, eine Seite der Erweiterung in einem Rahmen: ein anderer
    Ursprung als die Seite, darum können die Skripte der Seite die Konten nicht daraus
@@ -158,9 +164,11 @@ das der Build als `extension/lib/content.js` schreibt.
    Adresse des Absenders, nicht vom Content-Skript, das nur fragen darf, was sein Knopf
    zeigt. Das Content-Skript nimmt seinerseits nur Anfragen dieser Erweiterung an und
    schreibt in die Sitzung der Seite nur einen Token.
-4. **Das Manifest.** Die Erweiterung fragt nach den Berechtigungen `storage`,
-   `alarms`, `scripting` und `unlimitedStorage` und nach Zugriff auf `play.autodarts.com` und
-   `api.autodarts.com`, und nach nichts sonst. [`store/permissions.json`](https://github.com/Dennis-Otto/player-switch-for-autodarts/blob/main/store/permissions.json)
+4. **Das Manifest.** Die Erweiterung fragt nach den Berechtigungen `activeTab`,
+   `storage`, `alarms`, `scripting` und `unlimitedStorage` und nach Zugriff auf
+   `play.autodarts.com` und `api.autodarts.com`, und nach nichts sonst. `activeTab`
+   lässt sie den vorderen Tab sehen und dort ihren Code ausführen, nur nach einem Klick
+   auf ihr Symbol und nur, bis dieser Tab woandershin wechselt; es zeigt keine Warnung. [`store/permissions.json`](https://github.com/Dennis-Otto/player-switch-for-autodarts/blob/main/store/permissions.json)
    nennt jede mit ihrem Grund, und `scripts/check-extension.mjs` lässt eine Änderung
    scheitern, die nach mehr fragt. `play.autodarts.io` leitet jede Adresse an
    `play.autodarts.com` weiter, darum zeigt sich nie eine Seite davon, und die
@@ -300,6 +308,7 @@ die gespeicherten Daten sind darauf vorbereitet:
 | Ein Display wechselt mit den Konten darauf den Besitzer | **Alle Konten vergessen**, hinter einer Rückfrage und im Modus für Verein und Kneipe hinter der Manager-PIN, beendet jede Sitzung und lässt die Erweiterung wie nach der Installation zurück |
 | Der Schlüssel ist weg, etwa nachdem die Daten der Erweiterung gelöscht wurden (die Berechtigung `unlimitedStorage` hält Chrome davon ab, ihn von selbst zu verdrängen) | Die Konten, die sich nicht öffnen lassen, müssen sich neu anmelden, und ihre Passwörter sind vergessen; nichts schlägt fehl, und nichts wird stattdessen im Klartext gespeichert |
 | Ein veralteter Token wird wieder benutzt und sperrt ein Konto aus | Die Erweiterung behält immer den Token, den der Server zuletzt zurückgab (Rotation), und erneuert geparkte Token im Hintergrund; jede Änderung der Konten läuft einzeln nacheinander in einer Warteschlange des Service Workers, darum schicken weder ein Doppeltipp noch die Erneuerung denselben Token zweimal |
+| Ein gemerktes Passwort erreicht eine andere Seite als die Anmeldeseite von Autodarts | Der Service Worker trägt es nur nach einem Klick auf das Symbol der Erweiterung und einem Tipp auf **Anmeldedaten eintragen** ein, nur in den vorderen Tab und nur, wenn dessen Adresse kurz davor `https://auth.autodarts.io/login` ist; die Funktion, die er dort ausführt, prüft die Adresse ihres Dokuments noch einmal und findet die Felder über ihre `autocomplete`-Tokens, darum bekommt ein Tab, der woandershin gewechselt ist, nichts. Das Popup schickt nur die ID des Kontos und bekommt das Passwort nie zurück. Im Modus für Verein und Kneipe gibt ein Spieler mit PIN sie zuerst ein |
 | Ein Passwort wird gespeichert, obwohl das niemand wollte | Ein Passwort wird nur nach einem ausdrücklichen „Passwort merken“ behalten; das ist von Haus aus aus und lässt sich wieder vergessen |
 | Eine Anmeldung am Display wird gespeichert, ohne dass jemand darum gebeten hat | Eine neue Sitzung wird nur in den zehn Minuten nach „Konto hinzufügen“ oder der Installation von selbst gespeichert, nur einmal und nur, solange kein gespeichertes Konto spielt; ein abgelaufenes Zeitfenster schließt sich für immer, und „Abbrechen“ im Popup oder im Wechsler schließt es früher. Jede andere Sitzung wartet auf „Konto speichern“ |
 | Die Sitzung der Seite wird unerwartet angefasst | Nur `content.js` liest oder schreibt sie, nur unter dem Schlüssel `autodarts_refresh_token`, nur auf `play.autodarts.com`, und es schreibt nur einen Token, nie einen anderen Wert |

@@ -1,6 +1,6 @@
 /**
  * The fake Autodarts on the network: one HTTPS server on a free port of this
- * computer that answers for both of its hosts, by the Host header of a request.
+ * computer that answers for its three hosts, by the Host header of a request.
  *
  * - https://play.autodarts.com serves the fake page, play.html with play.js, at
  *   every address, so a match page such as /matches/<id> is one too, and so is a
@@ -9,6 +9,9 @@
  *   with the CORS headers that the page needs to reach it,
  *   https://api.autodarts.com/gs/v0 its game service with the lobbies, and
  *   https://api.autodarts.com/bs/v0 its board service with the boards of an account.
+ * - https://auth.autodarts.io serves the fake sign-in page, signin.html with
+ *   signin.js, at every address: /login with its form, and /link, where a person
+ *   confirms the link of a device such as darts-caller after the sign-in.
  *
  * The browser finds the server through --host-resolver-rules and trusts its
  * throwaway certificate (certificate.ts). Everything else that reaches it is
@@ -25,6 +28,7 @@ import { makeCertificate } from "./certificate.ts";
 
 export const PLAY_HOST = "play.autodarts.com";
 export const AUTH_HOST = "api.autodarts.com";
+export const SIGN_IN_HOST = "auth.autodarts.io";
 const AUTH_PATH = "/auth/v1/";
 const GAME_PATH = "/gs/v0/";
 const BOARD_PATH = "/bs/v0/";
@@ -32,9 +36,11 @@ const BOARD_PATH = "/bs/v0/";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PLAY_HTML = readFileSync(path.join(HERE, "play.html"));
 const PLAY_JS = readFileSync(path.join(HERE, "play.js"));
+const SIGN_IN_HTML = readFileSync(path.join(HERE, "signin.html"));
+const SIGN_IN_JS = readFileSync(path.join(HERE, "signin.js"));
 
 export interface FakeServer {
-  /** The port on 127.0.0.1 that both hosts are mapped to. */
+  /** The port on 127.0.0.1 that the hosts are mapped to. */
   readonly port: number;
   /** The hash of the public key of the certificate, for Chrome to trust. */
   readonly spki: string;
@@ -77,7 +83,7 @@ function send(
 export async function startFakeServer(
   autodarts: FakeAutodarts,
 ): Promise<FakeServer> {
-  const certificate = makeCertificate([PLAY_HOST, AUTH_HOST]);
+  const certificate = makeCertificate([PLAY_HOST, AUTH_HOST, SIGN_IN_HOST]);
   const stray: string[] = [];
 
   async function answerAuth(
@@ -169,6 +175,18 @@ export async function startFakeServer(
       address.pathname !== "/favicon.ico"
     ) {
       send(response, 200, "text/html; charset=utf-8", PLAY_HTML);
+    } else if (
+      host === SIGN_IN_HOST &&
+      request.method === "GET" &&
+      address.pathname === "/__e2e__/signin.js"
+    ) {
+      send(response, 200, "text/javascript", SIGN_IN_JS);
+    } else if (
+      host === SIGN_IN_HOST &&
+      request.method === "GET" &&
+      address.pathname !== "/favicon.ico"
+    ) {
+      send(response, 200, "text/html; charset=utf-8", SIGN_IN_HTML);
     } else {
       if (address.pathname !== "/favicon.ico") {
         stray.push(`${request.method} ${address.href}`);
