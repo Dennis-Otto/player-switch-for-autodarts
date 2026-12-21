@@ -160,12 +160,7 @@ export class FakeStore implements Store {
 
 /** The requests that `router` tells apart, by the end of their URL. */
 export type Route =
-  | "refresh"
-  | "login"
-  | "logout"
-  | "lobby"
-  | "seat"
-  | "boards";
+  "refresh" | "login" | "logout" | "lobby" | "seat" | "boards";
 
 /**
  * The route of a request to Autodarts: the sign-in service, a lobby, a seat in one, or
