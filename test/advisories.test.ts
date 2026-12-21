@@ -9,13 +9,15 @@ import { fileURLToPath } from "node:url";
 // The advisories of the tools that only the checks run. They reach
 // scripts/check-firefox.mjs through web-ext and its addons-linter, which pin their
 // dependencies exactly. A fixed version exists for each advisory of FIXED: cross-spawn
-// comes in with a refresh of the lock, as the range of eslint allows it, and css-what
-// and minimatch come in through `overrides` in package.json: the newest cheerio-select
-// and css-select of addons-linter's cheerio ask for css-what 6, and web-ext's
-// multimatch 8 asks for minimatch 10. These tests show that no locked version, nested
-// ones included, is one that an advisory names, that the rules of addons-linter still
-// run, for scripts and for pages, with the versions of the overrides, and that
-// osv-scanner.toml and the dependency review accept no advisory but the same ones.
+// comes in with a refresh of the lock, as the range of eslint allows it, and css-what,
+// minimatch and parse5 come in through `overrides` in package.json: the newest
+// cheerio-select and css-select of addons-linter's cheerio ask for css-what 6, cheerio
+// 1.2.0, the newest, and the newest addons-linter, which pins it, for parse5 7, and
+// web-ext's multimatch 8 asks for minimatch 10. These tests show that no locked
+// version, nested ones included, is one that an advisory names, that the rules of
+// addons-linter still run, for scripts and for pages, with the versions of the
+// overrides, and that osv-scanner.toml and the dependency review accept no advisory
+// but the same ones.
 const require = createRequire(import.meta.url);
 const ROOT = new URL("../", import.meta.url);
 const text = (path: string) =>
@@ -48,6 +50,7 @@ const FIXED: Record<string, Range[]> = {
     { id: "GHSA-c859-jr93-m5j4", introduced: "7.4.0", fixed: "11.0.8" },
     { id: "GHSA-3924-r96c-gp9w", introduced: "11.0.6", fixed: "11.0.10" },
   ],
+  parse5: [{ id: "GHSA-wp8c-jm64-5g84", introduced: "7.0.0", fixed: "8.1.1" }],
 };
 
 /**
@@ -107,6 +110,11 @@ test("the ranges of the advisories hold their first version and leave out their 
   assert.deepEqual(advisories("minimatch", "11.0.9"), ["GHSA-3924-r96c-gp9w"]);
   assert.ok(!has("minimatch", "11.0.10"));
   assert.ok(!has("minimatch", "12.0.0"));
+  assert.ok(!has("parse5", "6.0.1"));
+  assert.deepEqual(advisories("parse5", "7.0.0"), ["GHSA-wp8c-jm64-5g84"]);
+  assert.ok(has("parse5", "7.3.0"));
+  assert.ok(has("parse5", "8.1.0"));
+  assert.ok(!has("parse5", "8.1.1"));
   assert.ok(!has("deepmerge", "4.3.1"), "a package outside FIXED");
 });
 
@@ -223,8 +231,9 @@ describe("addons-linter on a hostile manifest", () => {
 });
 
 describe("addons-linter on a hostile page", () => {
-  // The rules for pages find a script by its selector, which css-select and
-  // cheerio-select of addons-linter's cheerio parse with the css-what of the override.
+  // addons-linter's cheerio parses the page with the parse5 of the override, and the
+  // rules for pages find a script by its selector, which css-select and cheerio-select
+  // of that cheerio parse with the css-what of the override.
   let folder = "";
   let codes: string[] = [];
 
@@ -251,8 +260,21 @@ describe("addons-linter on a hostile page", () => {
 
   after(() => rmSync(folder, { recursive: true, force: true }));
 
-  test("the rules of addons-linter for pages still run with the css-what of the override", () => {
+  test("the rules of addons-linter for pages still run with the parse5 and the css-what of the overrides", () => {
     assert.ok(codes.includes("INLINE_SCRIPT"), `found ${codes.join(", ")}`);
     assert.ok(codes.includes("REMOTE_SCRIPT"), `found ${codes.join(", ")}`);
+  });
+
+  test("addons-linter's cheerio reads two low surrogates in a row", () => {
+    // parse5 7 decoded them as one pair, the code point 0x110000, and threw a
+    // RangeError out of every parse (GHSA-wp8c-jm64-5g84); cheerio.load, as addons-linter
+    // resolves it, is what its scanner of pages calls.
+    const cheerio = createRequire(require.resolve("addons-linter"))(
+      "cheerio",
+    ) as {
+      load(html: string): (selector: string) => { text(): string };
+    };
+    const $ = cheerio.load("<p>a\uDC00\uDC00b</p>");
+    assert.equal($("p").text(), "a\uDC00\uDC00b");
   });
 });
