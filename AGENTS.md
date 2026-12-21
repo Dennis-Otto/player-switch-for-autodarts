@@ -16,7 +16,7 @@ bash scripts/check.sh
 On Windows, run them in Git Bash. While you work, the quicker steps of the checks:
 
 - `npm test`: the tests, with every line, branch and function covered.
-- `npx --no -- biome check --write .`: the format of the code, and the fixes that Biome can make for its rules.
+- `npx --no -- biome check --write .`: the format of the code, and the fixes that Biome can make for its rules; it leaves out the files of the blueprint, which the check *lint* checks with the Biome of the blueprint.
 - `npm run typecheck`: the types, in the strict mode of the compiler.
 - `npm run build`: the package.
 
