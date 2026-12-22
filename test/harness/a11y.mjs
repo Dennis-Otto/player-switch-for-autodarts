@@ -475,6 +475,35 @@ suite("the popup in axe-core", { skip: browser === null }, () => {
     await few.context().close();
   });
 
+  // A letter that leaves no player takes away the tile that had the focus. The next key
+  // still has to reach the players: the focus went to "Add account" before, where an
+  // Enter signed the display out.
+  test("typing past a name that no player has never leads to Add account", async () => {
+    for (const kind of ["popup", "switcher"]) {
+      const page = await open({ page: kind, accounts: 12 });
+      await page.focus(tile("miakeller"));
+      await press(page, "z");
+      await press(page, "x");
+      assert.equal(await page.isVisible("#no-match"), true);
+      assert.equal(await focused(page), "#no-match");
+      // Enter has no player to pick, and signs nobody out.
+      await press(page, "Enter");
+      assert.equal(await page.isVisible("#adding"), false);
+      // Without the wrong letter, the first player that shows has the focus again.
+      await press(page, "Backspace");
+      assert.equal(await focused(page), "demo-samortiz .tile");
+      await press(page, "o");
+      assert.equal(await focused(page), "demo-zoerichter .tile");
+      await press(page, "Enter");
+      assert.equal(
+        await page.getAttribute(tile("zoerichter"), "aria-current"),
+        "true",
+      );
+      assert.deepEqual(page.errors, []);
+      await page.context().close();
+    }
+  });
+
   test("Copy diagnostics shows in Manage accounts, beside Report a problem", async () => {
     const page = await open();
     assert.equal(await page.isVisible("#diagnostics"), false);
@@ -990,6 +1019,45 @@ suite("the question for a PIN of the venue mode", {
     await page.context().close();
   });
 
+  test("after a click on the number pad, the keyboard goes on with the PIN", async () => {
+    const page = await open({ pins: true });
+    await askForPin(page);
+    // A mouse leaves the focus in the field: Enter confirms, and presses no digit again.
+    await page.click('.pad-key:text-is("4")');
+    await page.click('.pad-key:text-is("7")');
+    assert.equal(await focused(page), ".pin-input");
+    await page.keyboard.type("11");
+    assert.equal(await page.inputValue(".pin-input"), "4711");
+    await press(page, "Enter");
+    assert.equal(await page.locator("dialog").count(), 0);
+    assert.equal(
+      await page.getAttribute(tile("jonasberg"), "aria-current"),
+      "true",
+    );
+    await page.context().close();
+  });
+
+  test("a digit or Backspace typed on a key of the number pad goes into the PIN", async () => {
+    const page = await open({ pins: true });
+    await askForPin(page);
+    await press(page, "Tab");
+    assert.equal(await focused(page), ".pad-key");
+    await page.keyboard.type("4719");
+    await press(page, "Backspace");
+    await page.keyboard.type("1");
+    // Enter and Space press the key that has the focus, as on every button.
+    await press(page, "Space");
+    assert.equal(await page.inputValue(".pin-input"), "47111");
+    // A finger leaves the focus on the key: in the field, it would bring up an
+    // on-screen keyboard over the number pad.
+    await page.dispatchEvent('.pad-key:text-is("2")', "click", {
+      pointerType: "touch",
+    });
+    assert.equal(await page.inputValue(".pin-input"), "471112");
+    assert.equal(await focused(page), ".pad-key");
+    await page.context().close();
+  });
+
   test("too few digits keep the question open and say why", async () => {
     const page = await open({ pins: true });
     await askForPin(page);
@@ -1134,6 +1202,56 @@ suite("the options page with the venue mode", {
     await page.context().close();
   });
 
+  test("a PIN that goes leaves the focus on the control beside the one that went with it", async () => {
+    const page = await open({ page: "options", pins: true });
+    await page.focus('[data-focus="remove:demo-jonasberg"]');
+    await press(page, "Enter");
+    assert.equal(
+      await page.locator('[data-focus="remove:demo-jonasberg"]').count(),
+      0,
+    );
+    const label = () =>
+      page.evaluate(() => {
+        const element = document.activeElement;
+        return element?.getAttribute("aria-label") ?? element?.textContent;
+      });
+    assert.equal(await label(), "Set PIN: Jonas Berg");
+
+    // The manager PIN, set and taken away again.
+    await page.click("#set-manager");
+    for (let ask = 0; ask < 2; ask += 1) {
+      await page.keyboard.type("2468");
+      await press(page, "Enter");
+    }
+    await page.focus("#remove-manager");
+    await press(page, "Enter");
+    await page.click('dialog[open] button[value="confirm"]');
+    await settle(page);
+    assert.equal(await page.isVisible("#remove-manager"), false);
+    assert.equal(await focused(page), "#set-manager");
+    await page.context().close();
+  });
+
+  test("the shortcuts show anew once the person comes back from changing them", async () => {
+    const page = await open({ page: "options" });
+    const keys = () =>
+      page.$$eval("#commands kbd", (list) =>
+        list.map((key) => key.textContent),
+      );
+    assert.deepEqual(await keys(), ["Alt+Shift+P", "Alt+Shift+O"]);
+    await page.evaluate(() => {
+      chrome.commands.getAll = async () => [
+        { name: "_execute_action", shortcut: "Alt+Shift+P" },
+        { name: "toggle-switcher", shortcut: "Ctrl+Shift+9" },
+      ];
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await settle(page);
+    assert.deepEqual(await keys(), ["Alt+Shift+P", "Ctrl+Shift+9"]);
+    assert.equal(await page.locator("#commands dt").count(), 2);
+    await page.context().close();
+  });
+
   test("two PINs that differ ask again", async () => {
     const page = await open({ page: "options" });
     await page.click('[data-focus="set:demo-lenavogt"]');
@@ -1250,9 +1368,22 @@ suite("the popup with the keyboard alone", {
     assert.equal(await focused(page), "demo-miakeller .toggle-remember");
   });
 
-  test("Remember password opens its form, and Cancel leads back", async () => {
+  test("Remember password opens its form with the username, and Cancel leads back", async () => {
+    const toggle = control("miakeller", ".toggle-remember");
+    assert.equal(await page.getAttribute(toggle, "aria-expanded"), "false");
     await press(page, "Enter");
-    assert.equal(await focused(page), "demo-miakeller .cred-username");
+    assert.equal(await page.getAttribute(toggle, "aria-expanded"), "true");
+    // The tile knows the username, so only the password is left to type.
+    assert.equal(
+      await page.inputValue(control("miakeller", ".cred-username")),
+      "miakeller",
+    );
+    assert.equal(await focused(page), "demo-miakeller .cred-password");
+    // Without a password there is nothing to save: the focus goes to what is missing.
+    await tabTo(page, control("miakeller", ".save-remember"));
+    await press(page, "Enter");
+    assert.equal(await focused(page), "demo-miakeller .cred-password");
+    assert.equal(await page.isVisible(control("miakeller", ".remember")), true);
     await tabTo(page, control("miakeller", ".cancel-remember"));
     await press(page, "Enter");
     assert.equal(await focused(page), "demo-miakeller .toggle-remember");
@@ -1260,11 +1391,18 @@ suite("the popup with the keyboard alone", {
       await page.locator(control("miakeller", ".remember")).isVisible(),
       false,
     );
+    assert.equal(await page.getAttribute(toggle, "aria-expanded"), "false");
   });
 
   test("a saved password leads back to its toggle, which now forgets it", async () => {
     await press(page, "Enter");
+    // Someone who signs in with their email types it over the username.
+    await tabTo(page, control("miakeller", ".cred-username"), true);
     await page.keyboard.type("mia@example.com");
+    assert.equal(
+      await page.inputValue(control("miakeller", ".cred-username")),
+      "mia@example.com",
+    );
     await press(page, "Tab");
     await page.keyboard.type("not-a-real-password");
     await tabTo(page, control("miakeller", ".save-remember"));

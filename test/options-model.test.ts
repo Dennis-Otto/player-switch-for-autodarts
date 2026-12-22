@@ -16,11 +16,15 @@ import {
 import type { Translate } from "../src/popup-model.ts";
 import { IDLE_MINUTES } from "../src/venue.ts";
 
-/** The key of a text, and what fills its placeholders, in their order. */
-const t: Translate = (key, substitution) =>
-  substitution === undefined
+/** The key of a text, and what fills its placeholders, in their order; "locale" is English. */
+const t: Translate = (key, substitution) => {
+  if (key === "locale") {
+    return "en";
+  }
+  return substitution === undefined
     ? key
     : `${key}: ${[substitution].flat().join(", ")}`;
+};
 
 const STATUS: VenueStatus = {
   manager: false,
@@ -75,8 +79,8 @@ test("the page says how a request of the venue mode went", () => {
   assert.equal(venueReport({ error: "error", status: null }, t), "error");
   assert.equal(venueReport({ ok: true, status }, t), "saved");
   assert.equal(
-    venueReport({ ok: false, reason: "locked", retryIn: 1, status }, t),
-    "pinLocked",
+    venueReport({ ok: false, reason: "locked", retryIn: 30_000, status }, t),
+    "pinLocked: in 30 seconds",
   );
   assert.equal(
     venueReport({ ok: false, reason: "invalid", status }, t),

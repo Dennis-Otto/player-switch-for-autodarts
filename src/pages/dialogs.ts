@@ -119,10 +119,30 @@ export function pinDialog({
   problem.setAttribute("role", "alert");
   problem.textContent = error;
 
+  /** Puts a key of the pad or the keyboard into the field: a digit, or "delete". */
+  const type = (key: string): void => {
+    problem.textContent = "";
+    input.value =
+      key === "delete"
+        ? input.value.slice(0, -1)
+        : `${input.value}${key}`.slice(0, input.maxLength);
+  };
+
   const pad = document.createElement("div");
   pad.className = "keypad";
   pad.setAttribute("role", "group");
   pad.setAttribute("aria-label", t("pinPad"));
+  // A digit or Backspace of the keyboard goes into the PIN from a key of the pad as well.
+  pad.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) {
+      return;
+    }
+    if (/^\d$/.test(event.key)) {
+      type(event.key);
+    } else if (event.key === "Backspace") {
+      type("delete");
+    }
+  });
   for (const key of PAD_KEYS) {
     const button = document.createElement("button");
     button.type = "button";
@@ -134,12 +154,14 @@ export function pinDialog({
       button.className = "pad-key";
       button.textContent = key;
     }
-    button.addEventListener("click", () => {
-      problem.textContent = "";
-      input.value =
-        key === "delete"
-          ? input.value.slice(0, -1)
-          : `${input.value}${key}`.slice(0, input.maxLength);
+    button.addEventListener("click", (event) => {
+      type(key);
+      // After a click of a mouse the keyboard goes on in the field, and Enter confirms
+      // instead of pressing this key again. A finger leaves the focus here: in the field,
+      // it would bring up an on-screen keyboard over the pad.
+      if (event.pointerType === "mouse") {
+        input.focus();
+      }
     });
     pad.append(button);
   }

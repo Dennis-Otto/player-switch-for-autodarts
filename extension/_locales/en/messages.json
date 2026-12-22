@@ -495,7 +495,12 @@
     "message": "A PIN has 4 to 8 digits."
   },
   "pinLocked": {
-    "message": "Too many wrong PINs. Try again in a minute."
+    "message": "Too many wrong PINs. Try again $WHEN$.",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
   },
   "managerPinTitle": {
     "message": "Manager PIN",

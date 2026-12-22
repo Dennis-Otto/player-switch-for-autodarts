@@ -447,8 +447,9 @@ test("a tap on the button lays the switcher over the page, which then takes no t
   assert.equal(asleep.hasAttribute("data-player-switch-inert"), false);
   frame.dispatchEvent(new tab.window.Event("load"));
   assert.equal(tab.document.activeElement, tab.host());
-  // A second request to open it changes nothing.
+  // The shortcut closes it as well, and a second close changes nothing.
   tab.tell({ type: "page", action: "toggleSwitcher" });
+  assert.equal(tab.frame(), null);
   tab.tell({ type: "page", action: "closeSwitcher" });
   assert.equal(tab.frame(), null);
   tab.tell({ type: "page", action: "toggleSwitcher" });
@@ -574,6 +575,46 @@ test("in fullscreen the button moves into the element that shows, and back after
   assert.equal(tab.host()?.parentNode, tab.document.body);
   tab.setFullscreen(null);
   assert.equal(tab.host()?.parentNode, tab.document.body);
+});
+
+test("an open switcher that moves into or out of fullscreen stays usable, over a page that takes no tap", async () => {
+  const tab = page();
+  tab.chrome.button = VIEW;
+  const board = tab.document.createElement("div");
+  const score = tab.document.createElement("p");
+  board.append(score);
+  const menu = tab.document.createElement("nav");
+  tab.document.body.append(board, menu);
+  tab.run();
+  await settle();
+  tab.tell({ type: "page", action: "toggleSwitcher" });
+  assert.deepEqual([board.inert, menu.inert, score.inert], [true, true, false]);
+
+  // The page goes fullscreen with an element that the open switcher made inert: the
+  // switcher moves into it, which would make the switcher itself inert.
+  tab.setFullscreen(board);
+  assert.equal(tab.host()?.parentNode, board);
+  assert.deepEqual([board.inert, score.inert], [false, true]);
+
+  // Esc leaves the fullscreen: the page behind the switcher takes no tap again.
+  tab.setFullscreen(null);
+  assert.equal(tab.host()?.parentNode, tab.document.body);
+  assert.deepEqual([board.inert, menu.inert, score.inert], [true, true, false]);
+  // The move loads the frame anew, and the keyboard goes on inside it each time.
+  menu.tabIndex = 0;
+  menu.focus();
+  for (let load = 0; load < 2; load += 1) {
+    tab.frame()?.dispatchEvent(new tab.window.Event("load"));
+    assert.equal(tab.document.activeElement, tab.host());
+    (tab.document.activeElement as HTMLElement).blur();
+  }
+
+  tab.tell({ type: "page", action: "closeSwitcher" });
+  assert.equal(
+    tab.document.querySelectorAll("[data-player-switch-inert]").length,
+    0,
+  );
+  assert.deepEqual([board.inert, menu.inert], [false, false]);
 });
 
 test("a script that an update cut off steps aside, and its button reloads the page", async () => {

@@ -84,10 +84,18 @@ test("the form of Remember password shows the password on a tap, asks for what i
   const save = form.locator("[type=submit]");
   await toggle.click();
 
-  // Nothing is sent while a field is empty: the focus goes to the one that is missing.
-  await username.fill(ALICE.username);
+  // The form has the username of the tile, so only the password is left to type.
+  await expect(username).toHaveValue(ALICE.username);
+  await expect(password).toBeFocused();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  // Nothing is sent while a field is empty: the focus goes to the one that is missing. A
+  // username of blanks is an empty one.
   await save.click();
   await expect(password).toBeFocused();
+  await username.fill("   ");
+  await password.fill(ALICE.password);
+  await save.click();
+  await expect(username).toBeFocused();
   expect(autodarts.count("login", ALICE)).toBe(signIns);
 
   // The field hides what is typed until a tap shows it, and a second tap hides it again.
@@ -112,15 +120,16 @@ test("the form of Remember password shows the password on a tap, asks for what i
       await manage.click();
     },
   ]) {
-    await username.fill(ALICE.username);
+    await username.fill("someone else");
     await password.fill(ALICE.password);
     if ((await show.getAttribute("aria-pressed")) === "false") {
       await show.click();
     }
     await close();
     await expect(form).toBeHidden();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await toggle.click();
-    await expect(username).toHaveValue("");
+    await expect(username).toHaveValue(ALICE.username);
     await expect(password).toHaveValue("");
     await expect(password).toHaveAttribute("type", "password");
     await expect(show).toHaveAttribute("aria-pressed", "false");

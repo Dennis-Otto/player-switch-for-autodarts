@@ -40,6 +40,22 @@ export interface Status {
 /** The entry of the help for a player who sees no board, which `savedAccount` links to. */
 export const BOARD_HELP = "board-not-shared";
 
+const SECOND = 1000;
+const MINUTE = 60 * SECOND;
+
+/**
+ * What to say after too many wrong PINs: that every PIN waits, and for how long still, such
+ * as "in 42 seconds", rounded up, so that a try after that time isn't refused again.
+ */
+export function lockedText(retryIn: number, t: Translate): string {
+  const format = new Intl.RelativeTimeFormat(t("locale"));
+  const wait =
+    retryIn >= MINUTE
+      ? format.format(Math.ceil(retryIn / MINUTE), "minute")
+      : format.format(Math.max(1, Math.ceil(retryIn / SECOND)), "second");
+  return t("pinLocked", wait);
+}
+
 /**
  * What to say when a request failed: `signInHint` when the account has to sign in again.
  * A join that took no seat, and a sign-in of another account at "Remember password", name
@@ -54,8 +70,6 @@ export function problemOf(
   switch (reason) {
     case "unreachable":
       return t("unreachable");
-    case "locked":
-      return t("pinLocked");
     // The Autodarts tab shows no lobby (any more), such as after the match began.
     case "noLobby":
       return t("joinNoLobby");
@@ -157,7 +171,10 @@ export function statusAfter(
   }
   if (!reply.ok) {
     return {
-      text: problemOf(reply.reason, signInHint, t, about.name),
+      text:
+        reply.reason === "locked"
+          ? lockedText(reply.retryIn, t)
+          : problemOf(reply.reason, signInHint, t, about.name),
       error: true,
     };
   }
@@ -303,15 +320,43 @@ export function showsFilter(accounts: number): boolean {
   return accounts >= FILTER_FROM;
 }
 
-/** A text as the filter compares it: in small letters, and without accents. */
+/**
+ * Letters of names that carry no accent for Unicode, so that `normalize` leaves them as
+ * they are, and what a person types for them on a keyboard without them.
+ */
+const PLAIN_LETTERS: Readonly<Record<string, string>> = {
+  ß: "ss",
+  æ: "ae",
+  œ: "oe",
+  ø: "o",
+  ł: "l",
+  đ: "d",
+  ð: "d",
+  þ: "th",
+  ı: "i",
+};
+const SPECIAL_LETTER = new RegExp(
+  `[${Object.keys(PLAIN_LETTERS).join("")}]`,
+  "g",
+);
+
+/**
+ * A text as the filter compares it: in small letters, without accents and with the plain
+ * letters for those of `PLAIN_LETTERS`. The same in every language of the browser: the
+ * small letters of Turkish would keep "igor" from finding "Igor".
+ */
 function folded(text: string): string {
-  return text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase();
+  return text
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(SPECIAL_LETTER, (letter) => PLAIN_LETTERS[letter] as string);
 }
 
 /**
  * The accounts whose name or username holds what was typed into the field, in their
- * order, without regard to capitals and accents: "zoe" finds "Zoë". An empty field
- * shows every account.
+ * order, without regard to capitals and accents: "zoe" finds "Zoë", and "michal" finds
+ * "Michał". An empty field shows every account.
  */
 export function filterTiles<T extends { name: string; username: string }>(
   profiles: readonly T[],

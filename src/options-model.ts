@@ -11,8 +11,8 @@ import type {
   VenueReply,
   VenueStatus,
 } from "./messages.ts";
-import { CORNERS, type Corner, ORDERS, type TileOrder } from "./page.ts";
-import type { Translate } from "./popup-model.ts";
+import { type Corner, ORDERS, type TileOrder } from "./page.ts";
+import { lockedText, type Translate } from "./popup-model.ts";
 import { IDLE_MINUTES } from "./venue.ts";
 
 /** A choice of a list, with its value and its text. */
@@ -37,9 +37,7 @@ export function cornerChoices(t: Translate): Choice[] {
     "bottom-left": t("cornerBottomLeft"),
     "bottom-right": t("cornerBottomRight"),
   };
-  return SCREEN_ORDER.filter((corner) => CORNERS.includes(corner)).map(
-    (corner) => ({ value: corner, text: names[corner] }),
-  );
+  return SCREEN_ORDER.map((corner) => ({ value: corner, text: names[corner] }));
 }
 
 /** The orders of the tiles in the popup and the switcher, each with its name. */
@@ -66,7 +64,7 @@ export function venueReport(
     return t("saved");
   }
   if (reply.reason === "locked") {
-    return t("pinLocked");
+    return lockedText(reply.retryIn, t);
   }
   if (reply.reason === "invalid") {
     return t("pinInvalid");

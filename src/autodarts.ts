@@ -100,11 +100,12 @@ export const WRONG_PASSWORD_CODE = "invalid_credentials";
 /**
  * The codes with which the sign-in service turns a session or a password away for
  * good, as the answers of the real service recorded in `test/e2e/fake/recorded.ts`
- * show them. Any other code, such as `invalid_request` for a request without its
- * field, refuses the request, not the session. So does `invalid_grant` of the flat
- * form of Keycloak, which no recorded answer shows any more: a session ends only on
- * an answer that the service is known to send, and the daily contract check of
- * `scripts/upstream-contract.ts` turns red on any other.
+ * show them. A 400 with any other code, such as `invalid_request` for a request without
+ * its field, refuses the request, not the session. So does `invalid_grant` of the flat
+ * form of Keycloak, which no recorded answer shows any more. A 401 ends the session at a
+ * renewal and a sign-in whatever its code (`postSession`), and at a sign-out it counts as
+ * the end of the session only with one of these. The daily contract check of
+ * `scripts/upstream-contract.ts` turns red on an answer that isn't recorded.
  */
 export const DEAD_SESSION_CODES: ReadonlySet<string> = new Set([
   DEAD_TOKEN_CODE,
@@ -133,22 +134,30 @@ async function refusalCode(response: Response): Promise<string | null> {
   return null;
 }
 
+/** Sends a request, and fails with an AuthError that may pass when no answer comes. */
+async function ask(
+  fetcher: Fetch,
+  url: string,
+  init: RequestInit,
+): Promise<Response> {
+  try {
+    return await fetcher(url, init);
+  } catch {
+    throw new AuthError("unreachable", "Autodarts could not be reached");
+  }
+}
+
 /** Sends a sign-in request and reads the session from its answer. */
 async function postSession(
   fetcher: Fetch,
   path: string,
   body: Record<string, string>,
 ): Promise<Session> {
-  let response: Response;
-  try {
-    response = await fetcher(`${AUTH_BASE}${path}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...body, client_id: CLIENT_ID }),
-    });
-  } catch {
-    throw new AuthError("unreachable", "Autodarts could not be reached");
-  }
+  const response = await ask(fetcher, `${AUTH_BASE}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...body, client_id: CLIENT_ID }),
+  });
   if (response.status === 400 || response.status === 401) {
     const code = await refusalCode(response);
     // The sign-in service answers a dead token and a wrong password with 401. A 400
@@ -322,21 +331,17 @@ async function askGame(
   body?: Seat,
 ): Promise<Response> {
   const authorization = { Authorization: `Bearer ${accessToken}` };
-  let response: Response;
-  try {
-    response = await fetcher(
-      `${GAME_BASE}${path}`,
-      body === undefined
-        ? { method: "GET", headers: authorization }
-        : {
-            method: "POST",
-            headers: { ...authorization, "Content-Type": "application/json" },
-            body: JSON.stringify(body),
-          },
-    );
-  } catch {
-    throw new AuthError("unreachable", "Autodarts could not be reached");
-  }
+  const response = await ask(
+    fetcher,
+    `${GAME_BASE}${path}`,
+    body === undefined
+      ? { method: "GET", headers: authorization }
+      : {
+          method: "POST",
+          headers: { ...authorization, "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        },
+  );
   if (response.ok) {
     return response;
   }
@@ -376,15 +381,12 @@ export function parseLobby(
   data: unknown,
   display: string | null = null,
 ): Lobby {
-  const players: unknown =
-    typeof data === "object" && data !== null
-      ? (data as Record<string, unknown>).players
-      : undefined;
+  const players = fieldOf(data, "players");
   if (!Array.isArray(players)) {
     throw new AuthError("unreachable", "Autodarts answered without a lobby");
   }
-  const host = textOf((data as Record<string, unknown>).host, "id");
-  const boardOf = (owner: string | null): string | null => {
+  const host = textOf(fieldOf(data, "host"), "id");
+  const boardWhere = (owner: string | null): string | null => {
     const seat = players.find(
       (candidate) =>
         owner !== null &&
@@ -395,7 +397,7 @@ export function parseLobby(
     return seat === undefined ? null : textOf(seat, "boardId");
   };
   return {
-    board: boardOf(display) ?? boardOf(host),
+    board: boardWhere(display) ?? boardWhere(host),
     seated: players.flatMap((seat) => textOf(seat, "userId") ?? []),
   };
 }
@@ -552,16 +554,11 @@ export async function readBoards(
   accessToken: string,
   account: string,
 ): Promise<Board[]> {
-  let response: Response;
-  try {
-    response = await fetcher(`${BOARD_BASE}/boards`, {
-      method: "GET",
-      headers: { Authorization: `Bearer ${accessToken}` },
-      signal: AbortSignal.timeout(BOARD_TIMEOUT_MS),
-    });
-  } catch {
-    throw new AuthError("unreachable", "Autodarts could not be reached");
-  }
+  const response = await ask(fetcher, `${BOARD_BASE}/boards`, {
+    method: "GET",
+    headers: { Authorization: `Bearer ${accessToken}` },
+    signal: AbortSignal.timeout(BOARD_TIMEOUT_MS),
+  });
   if (!response.ok) {
     throw new AuthError("unreachable", `Autodarts answered ${response.status}`);
   }
