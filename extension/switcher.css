@@ -141,6 +141,7 @@ h1 {
     monospace;
 }
 
+.unshared,
 .join,
 .own {
   min-height: 52px;

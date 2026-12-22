@@ -331,7 +331,7 @@
     "message": "Geen account komt overeen."
   },
   "keysFilterHint": {
-    "message": "Typ een naam om een speler te vinden. De toetsen 1 tot 9 kiezen een van de getoonde, Esc sluit."
+    "message": "Typ een naam om een speler te vinden. De toetsen 1 tot en met 9 kiezen een van de getoonde, Esc sluit."
   },
   "optionsTiles": {
     "message": "De spelers"
@@ -536,7 +536,7 @@
     "message": "Verkeerde pincode. Probeer het opnieuw."
   },
   "pinInvalid": {
-    "message": "Een pincode heeft 4 tot 8 cijfers."
+    "message": "Een pincode heeft 4 tot en met 8 cijfers."
   },
   "pinLocked": {
     "message": "Te veel verkeerde pincodes. Probeer het over een minuut opnieuw."
@@ -616,7 +616,7 @@
     }
   },
   "newPinText": {
-    "message": "Kies 4 tot 8 cijfers die je kunt onthouden."
+    "message": "Kies 4 tot en met 8 cijfers die je kunt onthouden."
   },
   "repeatPinTitle": {
     "message": "Herhaal de pincode"

@@ -11,7 +11,7 @@ fail-on-scopes:
 show-patched-versions: true
 retry-on-snapshot-warnings: true
 
-# The licenses a new dependency may have: free licenses that the MIT
+# The licenses a new dependency may have: free licenses that the AGPL-3.0-or-later
 # license of this project can carry.
 allow-licenses:
   - 0BSD
@@ -39,13 +39,21 @@ allow-licenses:
   - Unicode-DFS-2016
   - Unlicense
   - Zlib
+  # The copyleft licenses that an AGPL-3.0-or-later project can carry.
+  - GPL-2.0-or-later
+  - GPL-3.0-only
+  - GPL-3.0-or-later
+  - AGPL-3.0-only
+  - AGPL-3.0-or-later
 
 # Dependencies that no release ships, whatever their license.
 allow-dependencies-licenses:
   # The tools of the blueprint bot (.github/copier-requirements.txt): Copier's Jinja
-  # filters (GPL-3.0-only) and typing-extensions, whose license the review reads wrongly.
+  # filters (GPL-3.0-only), typing-extensions, whose license the review reads wrongly,
+  # and wcwidth, whose tables fall under a permissive license: HPND-Markus-Kuhn AND MIT.
   - pkg:pypi/jinja2-ansible-filters
   - pkg:pypi/typing-extensions
+  - pkg:pypi/wcwidth
   # The dictionaries of cspell, the spell check of the prose in .github/prose/, which
   # only the checks run: Django's words (WTFPL) and the common misspellings
   # (CC-BY-SA-4.0).

@@ -944,6 +944,7 @@ test("extension/ holds only the kinds of file that the package knows", () => {
     checkKinds([
       "manifest.json",
       "_locales/pt_BR/messages.json",
+      "_locales/es_419/messages.json",
       "icons/icon-128.png",
       "popup.html",
       "popup.css",

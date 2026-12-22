@@ -353,8 +353,13 @@ export const check = async ({
   const codes = listingsOf(root);
   // The page that names the version first, whether or not it has a file.
   const pages = new Map<string, Page>();
+  // Why nobody could read the page that names the version, if so.
+  let unread: string | undefined;
   for (const code of new Set([VERSION_LANGUAGE, ...codes])) {
     const page = await fetchPage(fetcher, code);
+    if (code === VERSION_LANGUAGE && "problem" in page) {
+      unread = page.problem;
+    }
     pages.set(code, "html" in page ? readPage(page.html) : page);
   }
   const store = pages.get(VERSION_LANGUAGE)?.version;
@@ -397,7 +402,7 @@ export const check = async ({
     rows,
     ...(store === undefined
       ? {
-          problem: `The page of the store in the language ${VERSION_LANGUAGE} names no version under "Version", so the check can't tell whether it publishes the latest release.`,
+          problem: `The page of the store in the language ${VERSION_LANGUAGE} ${unread ?? 'names no version under "Version"'}, so the check can't tell whether the store publishes the latest release.`,
         }
       : {}),
   };

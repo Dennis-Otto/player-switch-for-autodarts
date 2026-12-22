@@ -26,7 +26,7 @@ flowchart TB
 
     subgraph beta ["chrome-beta, every morning"]
         direction TB
-        download["scripts/chrome-for-testing.sh<br>Chrome for Testing Beta,<br>about four weeks ahead of the players"]
+        download["scripts/chrome-for-testing.sh<br>Chrome for Testing Beta,<br>about two weeks ahead of the players"]
         tests["The end-to-end tests of test/e2e/<br>in Beta, against the fake Autodarts"]
         download --> tests
     end

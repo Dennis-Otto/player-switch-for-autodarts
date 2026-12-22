@@ -555,6 +555,12 @@ test("a page that doesn't come, or has no texts, and a broken file fail, whether
       ]);
       const errors = lines.filter((line) => line.startsWith("::error"));
       assert.equal(errors.length, 6);
+      // Nobody read the page in English, so nobody can say that it names no version.
+      assert.match(
+        errors[0] ?? "",
+        /The page of the store in the language en didn't answer \(getaddrinfo ENOTFOUND\), maybe an outage of the store, which the next run shows, so the check can't tell whether the store publishes the latest release\./,
+      );
+      assert.doesNotMatch(lines.join("\n"), /names no version/);
       const report = readFileSync(file, "utf8");
       assert.match(
         report,

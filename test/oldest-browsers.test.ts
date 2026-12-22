@@ -15,8 +15,18 @@ const manifest = JSON.parse(
   readFileSync(new URL("../extension/manifest.json", import.meta.url), "utf8"),
 ) as {
   minimum_chrome_version: string;
-  browser_specific_settings: { gecko: { strict_min_version: string } };
+  browser_specific_settings: Record<
+    "gecko" | "gecko_android",
+    { strict_min_version: string }
+  >;
 };
+
+/** The major version of the oldest Firefox that the manifest allows, such as 153. */
+const oldestFirefox =
+  manifest.browser_specific_settings.gecko.strict_min_version.split(".")[0];
+
+const read = (path: string): string =>
+  readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 const upstream = readWorkflow("upstream.yml");
 
@@ -52,6 +62,31 @@ test("the oldest Firefox that a check runs is the ESR that the manifest allows",
     manifest.browser_specific_settings.gecko.strict_min_version,
     `${major}.0`,
   );
+});
+
+// Firefox for Android runs in no check, so the manifest promises it no older version
+// than the one that the desktop has: it stayed at 142 when the desktop went to 153.
+test("Firefox for Android is no older than the oldest Firefox", () => {
+  const { gecko, gecko_android } = manifest.browser_specific_settings;
+  assert.equal(gecko_android.strict_min_version, gecko.strict_min_version);
+});
+
+test("the bug form names the oldest browsers of the manifest", () => {
+  assert.ok(
+    read(".github/ISSUE_TEMPLATE/bug_report.yml").includes(
+      `Chrome or Edge ${manifest.minimum_chrome_version}, or Firefox ${oldestFirefox}, or newer`,
+    ),
+  );
+});
+
+test("the commands that run the tests in the oldest browsers name the versions of the job", () => {
+  const chrome = `install chrome@${variable("oldest-browsers", "OLDEST_CHROME")} `;
+  const firefox = `install firefox@esr_${variable("oldest-browsers", "OLDEST_FIREFOX")} `;
+  for (const file of [".github/checks.project.toml", "docs/development.md"]) {
+    const text = read(file);
+    assert.ok(text.includes(chrome), `${file} has no "${chrome}"`);
+    assert.ok(text.includes(firefox), `${file} has no "${firefox}"`);
+  }
 });
 
 test("the job oldest-browsers runs both kinds of tests in those versions", () => {
