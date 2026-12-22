@@ -38,7 +38,7 @@ An account that remembers its password and still has to sign in again has a pass
 
 ### Remember password {#remember-password}
 
-**Remember password**, under **Manage accounts**, signs the account in at Autodarts once with the username or email and the password before it keeps them. So a typo shows at once, and not weeks later, when the saved session has ended and the password is needed. When Autodarts takes them, the account gets the session of that sign-in, ready to play, and **Sign in again** goes away. **Show password** below the field shows what you type, which helps on an on-screen keyboard, and the form forgets what is in it as it closes, such as with **Cancel**.
+**Remember password**, under **Manage accounts**, signs the account in at Autodarts once with the username or email and the password before it keeps them. The form has the username of the tile already: type the email over it if you sign in with that. A typo shows at once, and not weeks later, when the saved session has ended and the password is needed. When Autodarts takes them, the account gets the session of that sign-in, ready to play, and **Sign in again** goes away. **Show password** below the field shows what you type, which helps on an on-screen keyboard, and the form forgets what is in it as it closes, such as with **Cancel**.
 
 When Autodarts doesn't take them, nothing is remembered, and the form opens again with the username, so only the password is typed anew. It says:
 
@@ -341,11 +341,11 @@ Under **Settings**, a shortcut says:
 
 ### Too many wrong PINs {#pin-locked}
 
-> Too many wrong PINs. Try again in a minute.
+> Too many wrong PINs. Try again in 42 seconds.
 
 **What it means:** five wrong PINs in a row lock every PIN of this display, of the players and the manager, for a minute, so that nobody can try them all by hand. A right PIN in between doesn't end the row; a minute without a wrong PIN does.
 
-**What to do:** wait a minute, then type the right PIN.
+**What to do:** wait as long as the message says, then type the right PIN. Another try before that doesn't make the wait longer.
 
 ### The manager PIN {#manager-pin}
 
@@ -464,7 +464,7 @@ Player Switch runs beside other extensions for Autodarts, such as Tools for Auto
 
 ### Many players on one display {#many-players}
 
-From nine saved accounts, a field **Find a player** shows above the tiles, in the popup and in the players on the Autodarts page. It finds an account by the name or the username, without regard to capitals and accents, so *zoe* finds *Zoë*. On the Autodarts page, just type: the letters go into the field, Backspace takes one away, and the keys 1 to 9 then pick among the tiles that show, so every player is within reach of a key. In the field, Enter plays the first tile that shows, the arrow down leads to the tiles, and Esc empties it.
+From nine saved accounts, a field **Find a player** shows above the tiles, in the popup and in the players on the Autodarts page. It finds an account by the name or the username, without regard to capitals and accents, so *zoe* finds *Zoë* and *michal* finds *Michał*. On the Autodarts page, just type: the letters go into the field, Backspace takes one away, and the keys 1 to 9 then pick among the tiles that show, so every player is within reach of a key. In the field, Enter plays the first tile that shows, the arrow down leads to the tiles, and Esc empties it.
 
 **Settings** → **The players** → **Order of the tiles** puts the tiles **By name**, the name that a tile shows first, or **Last played first**, so that the regulars of a club find themselves at the top. An account counts as played when a tap brings it onto the page or a join seats it in a lobby.
 

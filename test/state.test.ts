@@ -332,7 +332,7 @@ test("park clears the active id when the active account is parked", () => {
   assert.equal(state.activeId, null);
 });
 
-test("park sorts the profiles by username then id", () => {
+test("park keeps the accounts in the order of their names", () => {
   let state = park(EMPTY, bob, "tb", 1);
   state = park(state, ada, "ta", 1);
   assert.deepEqual(
@@ -341,16 +341,16 @@ test("park sorts the profiles by username then id", () => {
   );
 });
 
-test("park orders accounts that share a username by id", () => {
+test("park orders accounts that share a name and a username by id", () => {
   let state = park(
     EMPTY,
-    { id: "z", username: "same", name: "Z", picture: null },
+    { id: "z", username: "same", name: "Same", picture: null },
     "t",
     1,
   );
   state = park(
     state,
-    { id: "a", username: "same", name: "A", picture: null },
+    { id: "a", username: "same", name: "same", picture: null },
     "t",
     1,
   );
