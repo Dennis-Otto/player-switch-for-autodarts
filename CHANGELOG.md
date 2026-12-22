@@ -6,6 +6,13 @@ the next release, or lists the pull requests when there is none.
 
 ## Unreleased
 
+## [1.11.0](https://github.com/Dennis-Otto/player-switch-for-autodarts/compare/v1.10.0...v1.11.0) (2026-12-22)
+
+
+### Features
+
+* seat the same players again, sign in now, and guests who leave by themselves ([#416](https://github.com/Dennis-Otto/player-switch-for-autodarts/issues/416)) ([f88a048](https://github.com/Dennis-Otto/player-switch-for-autodarts/commit/f88a048a0e8cb9ed110f3cc775cfb7549ef8f405))
+
 ## [1.10.0](https://github.com/Dennis-Otto/player-switch-for-autodarts/compare/v1.9.0...v1.10.0) (2026-12-22)
 
 ### Features
