@@ -83,12 +83,13 @@
             <p class="hint" data-i18n="passwordHint"></p>
             <label>
               <span data-i18n="usernameLabel">Username or email</span>
-              <input type="text" class="cred-username" autocomplete="off" autocapitalize="none" spellcheck="false" />
+              <input type="text" class="cred-username" autocomplete="off" autocapitalize="none" spellcheck="false" required />
             </label>
             <label>
               <span data-i18n="passwordLabel">Password</span>
-              <input type="password" class="cred-password" autocomplete="off" />
+              <input type="password" class="cred-password" autocomplete="off" autocapitalize="none" spellcheck="false" required />
             </label>
+            <button type="button" class="link show-password" aria-pressed="false" data-i18n="showPassword">Show password</button>
             <div class="form-actions">
               <button type="button" class="link cancel-remember" data-i18n="cancel">Cancel</button>
               <button type="submit" class="primary save-remember" data-i18n="save">Save</button>

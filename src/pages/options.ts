@@ -85,9 +85,9 @@ async function save(): Promise<void> {
   }
 }
 
-/** The shortcuts as Chrome has them, which a person changes on the page of Chrome. */
+/** The shortcuts as the browser has them, which a person changes on a page of the browser. */
 async function drawShortcuts(): Promise<void> {
-  const list = find("#commands");
+  const rows: HTMLElement[] = [];
   for (const command of await chrome.commands.getAll()) {
     const name = document.createElement("dt");
     name.textContent =
@@ -102,8 +102,9 @@ async function drawShortcuts(): Promise<void> {
     } else {
       keys.textContent = t("shortcutNotSet");
     }
-    list.append(name, keys);
+    rows.push(name, keys);
   }
+  find("#commands").replaceChildren(...rows);
 }
 
 // The manager PIN that opened the page, which goes along with each change of the
@@ -223,7 +224,10 @@ function playerRow(account: VenueAccount): HTMLLIElement {
   return item;
 }
 
-/** Shows the venue mode as the worker has it, and keeps the focus on its control. */
+/**
+ * Shows the venue mode as the worker has it, and keeps the focus on its control, or on
+ * the one beside it when that control went, such as "Remove PIN" with the PIN.
+ */
 function drawVenue(status: VenueStatus): void {
   const active = document.activeElement;
   const focus =
@@ -254,9 +258,11 @@ function drawVenue(status: VenueStatus): void {
   idleHouse.disabled = status.idleMinutes === null;
 
   if (focus !== undefined) {
-    document
-      .querySelector<HTMLElement>(`[data-focus="${CSS.escape(focus)}"]`)
-      ?.focus();
+    const control = (key: string) =>
+      document.querySelector<HTMLElement>(`[data-focus="${CSS.escape(key)}"]`);
+    (control(focus) ?? control(focus.replace(/^remove:/, "set:")))?.focus();
+  } else if (active === removeManager && removeManager.hidden) {
+    setManager.focus();
   }
 }
 
@@ -299,6 +305,12 @@ idleHouse.addEventListener("change", saveIdle);
 
 find("#shortcuts").addEventListener("click", () => {
   void openShortcuts(chrome);
+});
+// The person changes the shortcuts in another tab: the list is read anew as they return.
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") {
+    void drawShortcuts();
+  }
 });
 
 /** Shows the settings, once the manager PIN opened them or when none is set. */

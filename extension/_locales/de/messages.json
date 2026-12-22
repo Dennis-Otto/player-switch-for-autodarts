@@ -137,6 +137,9 @@
   "passwordLabel": {
     "message": "Passwort"
   },
+  "showPassword": {
+    "message": "Passwort anzeigen"
+  },
   "save": {
     "message": "Speichern"
   },
@@ -466,7 +469,12 @@
     "message": "Eine PIN hat 4 bis 8 Ziffern."
   },
   "pinLocked": {
-    "message": "Zu viele falsche PINs. Bitte in einer Minute nochmal versuchen."
+    "message": "Zu viele falsche PINs. Bitte $WHEN$ nochmal versuchen.",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
   },
   "managerPinTitle": {
     "message": "Manager-PIN"

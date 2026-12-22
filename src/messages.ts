@@ -16,16 +16,23 @@ import type { ProfileView, View } from "./state.ts";
 
 /**
  * What a request carries besides its action once the person answered a question of the
- * worker: the manager PIN that opened "Manage accounts" or the options page, the PIN of
- * the account, and the yes to end the match that runs in the page. The options page,
- * whose request for a new PIN of an account names that PIN `pin`, sends the PIN that
- * the account has as `currentPin`.
+ * worker: the manager PIN that opened "Manage accounts", the PIN of the account, and the
+ * yes to end the match that runs in the page.
  */
 export interface Answers {
   readonly managerPin?: string;
   readonly pin?: string;
-  readonly currentPin?: string;
   readonly confirmed?: boolean;
+}
+
+/**
+ * The same for a request of the options page: the manager PIN that opened the page, and
+ * the PIN that an account has before it changes, which can't be `pin` here, as a request
+ * for a new PIN names that one so.
+ */
+export interface VenueAnswers {
+  readonly managerPin?: string;
+  readonly currentPin?: string;
 }
 
 /** What the popup and the switcher ask the service worker to do with the accounts. */
@@ -115,7 +122,7 @@ export type VenueAction =
     };
 
 export type VenueRequest = { readonly type: "venue" } & VenueAction &
-  Pick<Answers, "managerPin" | "currentPin">;
+  VenueAnswers;
 
 /** Every request that the service worker takes. */
 export type WorkerRequest =

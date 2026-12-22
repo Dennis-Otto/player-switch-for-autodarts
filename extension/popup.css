@@ -90,10 +90,11 @@ header .link {
   margin-inline-end: -8px;
 }
 
-/* "Manage accounts" while it is pressed: a pill around its text, inside its target,
-   which the transparent border keeps clear. The tick is a picture only, outside its
-   name. */
-#manage[aria-pressed="true"] {
+/* "Manage accounts" and "Show password" while they are pressed: a pill around the text,
+   inside its target, which the transparent border keeps clear. The tick is a picture
+   only, outside the name. */
+#manage[aria-pressed="true"],
+.link.show-password[aria-pressed="true"] {
   border-block: 8px solid transparent;
   border-radius: 14px;
   background: var(--accent-soft) padding-box;
@@ -101,7 +102,8 @@ header .link {
   text-decoration: none;
 }
 
-#manage[aria-pressed="true"]::before {
+#manage[aria-pressed="true"]::before,
+.link.show-password[aria-pressed="true"]::before {
   content: "\2713" / "";
   margin-inline-end: 4px;
 }
@@ -516,6 +518,15 @@ body.managing .own {
   gap: 8px;
 }
 
+/* "Show password", below its field: its text lines up with the field, and its target
+   reaches into the space around it, so the form keeps its height. In a narrow tile of
+   the switcher, a long text wraps between its words, as those of the actions do. */
+.show-password {
+  justify-self: start;
+  margin: -8px;
+  overflow-wrap: anywhere;
+}
+
 .hint {
   margin: 0;
   color: var(--muted);
@@ -834,7 +845,8 @@ dialog.pin .form-actions {
   }
 
   .chip.playing,
-  #manage[aria-pressed="true"] {
+  #manage[aria-pressed="true"],
+  .link.show-password[aria-pressed="true"] {
     forced-color-adjust: none;
     background-color: Highlight;
     color: HighlightText;

@@ -105,6 +105,7 @@ const TILE_CONTROLS = [
   ".remove",
   ".cred-username",
   ".cred-password",
+  ".show-password",
   ".cancel-remember",
   ".save-remember",
 ];
@@ -126,6 +127,42 @@ function mark(element: Element, attribute: string, on: boolean): void {
     element.setAttribute(attribute, "true");
   } else {
     element.removeAttribute(attribute);
+  }
+}
+
+/** Shows what is typed into the password of a form of "Remember password", or hides it. */
+function showPassword(form: HTMLFormElement, shown: boolean): void {
+  find<HTMLInputElement>(".cred-password", form).type = shown
+    ? "text"
+    : "password";
+  find(".show-password", form).setAttribute("aria-pressed", String(shown));
+}
+
+/**
+ * Opens the form of "Remember password" in the entry of an account, with a username in
+ * it: only the password is left to type, which is work enough on a touch screen.
+ */
+function openRemember(item: HTMLElement, username: string): void {
+  const form = find<HTMLFormElement>(".remember", item);
+  form.hidden = false;
+  find(".toggle-remember", item).setAttribute("aria-expanded", "true");
+  find<HTMLInputElement>(".cred-username", form).value = username;
+  find(".cred-password", form).focus();
+}
+
+/**
+ * Closes the form of "Remember password" in the entry of an account and forgets what was
+ * typed into it, so that the next person at a shared display finds no password there.
+ */
+function closeRemember(item: HTMLElement): void {
+  const form = find<HTMLFormElement>(".remember", item);
+  form.hidden = true;
+  form.reset();
+  showPassword(form, false);
+  // The toggle of an account that remembers its password opens no form.
+  const toggle = find(".toggle-remember", item);
+  if (toggle.hasAttribute("aria-expanded")) {
+    toggle.setAttribute("aria-expanded", "false");
   }
 }
 
@@ -198,6 +235,8 @@ export function mountPlayers({
   const filterBox = find("#filter-box");
   const filter = find<HTMLInputElement>("#filter");
   const noMatch = find("#no-match");
+  // It takes the focus when the last tile that had it goes (`refilter`), but no Tab.
+  noMatch.tabIndex = -1;
   // The hint of the keys in the switcher, which says so once the field shows.
   const keysHint = document.querySelector<HTMLElement>("#keys");
 
@@ -404,11 +443,23 @@ export function mountPlayers({
     noMatch.hidden = found.length > 0 || shown.length === 0;
   }
 
-  /** Draws the tiles anew after the filter changed, and keeps the focus where it was. */
+  /**
+   * Draws the tiles anew after the filter changed. The focus stays where it was; when it
+   * was on a tile that went, it goes to the first one that shows, as Enter in the field
+   * does. While no player matches, "No account matches." has it, so that the next key
+   * still reaches the field and an Enter there does nothing, least of all "Add account".
+   */
   function refilter(): void {
     const before = focusBefore();
+    const onNotice = before.element === noMatch;
     drawTiles();
-    restoreFocus(before);
+    if ((onNotice || before.id !== null) && !noMatch.hidden) {
+      noMatch.focus();
+    } else if (onNotice) {
+      profiles.querySelector<HTMLElement>(".tile")?.focus();
+    } else {
+      restoreFocus({ ...before, index: 0 });
+    }
   }
 
   /**
@@ -420,13 +471,9 @@ export function mountPlayers({
     const item = ([...profiles.children] as HTMLElement[]).find(
       (candidate) => candidate.dataset.id === id,
     );
-    const form = item?.querySelector<HTMLFormElement>(".remember");
-    if (form === null || form === undefined) {
-      return;
+    if (item !== undefined) {
+      openRemember(item, username);
     }
-    form.hidden = false;
-    find<HTMLInputElement>(".cred-username", form).value = username;
-    find(".cred-password", form).focus();
   }
 
   /** Where the focus is before the tiles are drawn anew, to bring it back after. */
@@ -637,35 +684,45 @@ export function mountPlayers({
     const form = find<HTMLFormElement>(".remember", node);
     const toggle = find(".toggle-remember", node);
     toggle.textContent = view.toggle;
+    if (!profile.remembersPassword) {
+      toggle.setAttribute("aria-expanded", "false");
+    }
     toggle.addEventListener("click", () => {
       if (busy) {
         return;
       }
       if (profile.remembersPassword) {
         void send({ action: "forgetPassword", id: profile.id });
+      } else if (form.hidden) {
+        openRemember(node, profile.username);
       } else {
-        form.hidden = !form.hidden;
-        if (!form.hidden) {
-          find(".cred-username", form).focus();
-        }
+        closeRemember(node);
       }
     });
 
+    // On a touch screen, a password is typed on an on-screen keyboard, where a slip of
+    // the finger is easy: a tap shows what is in the field.
+    const show = find(".show-password", form);
+    show.addEventListener("click", () => {
+      showPassword(form, show.getAttribute("aria-pressed") !== "true");
+    });
+
     find(".cancel-remember", node).addEventListener("click", () => {
-      form.hidden = true;
+      closeRemember(node);
       toggle.focus();
     });
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      const username = find<HTMLInputElement>(
-        ".cred-username",
-        form,
-      ).value.trim();
+      const name = find<HTMLInputElement>(".cred-username", form);
+      const username = name.value.trim();
       const password = find<HTMLInputElement>(".cred-password", form).value;
-      if (username === "" || password === "") {
+      // The browser asks for a field that is empty; a username of blanks is one too.
+      name.value = username;
+      if (!form.reportValidity()) {
         return;
       }
+      showPassword(form, false);
       void send({
         action: "remember",
         id: profile.id,
@@ -714,6 +771,11 @@ export function mountPlayers({
     }
     for (const button of profiles.querySelectorAll<HTMLElement>(".tile")) {
       button.inert = managing;
+    }
+    if (!managing) {
+      for (const item of profiles.querySelectorAll<HTMLElement>(".profile")) {
+        closeRemember(item);
+      }
     }
     showForgetAll();
   }

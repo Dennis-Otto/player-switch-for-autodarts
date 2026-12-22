@@ -1,6 +1,7 @@
 // Switching players, from the popup and from the switcher in the page, against the
 // fake Autodarts of fixtures.ts, which fails every test that sends a refresh token
 // a second time.
+import type { Frame, Page } from "@playwright/test";
 import { SESSION_KEY } from "../../src/autodarts.ts";
 import { ALICE, BOB, CAROL, expect, expectPlayer, test } from "./fixtures.ts";
 
@@ -156,6 +157,56 @@ test("the switcher in the page switches players on a display without a toolbar",
     BOB.name,
   );
   await switcher
+    .locator("#profiles .profile .tile")
+    .filter({ hasText: ALICE.name })
+    .click();
+  await expectPlayer(page, ALICE);
+});
+
+/** The frame of the open switcher, which a change of fullscreen loads anew. */
+async function switcherOf(page: Page): Promise<Frame> {
+  const find = () =>
+    page
+      .frames()
+      .find(
+        (frame) =>
+          URL.canParse(frame.url()) &&
+          new URL(frame.url()).pathname.endsWith("/switcher.html"),
+      );
+  await expect.poll(() => find() !== undefined).toBe(true);
+  const switcher = find() as Frame;
+  await expect(switcher.locator("#profiles .tile").first()).toBeVisible();
+  return switcher;
+}
+
+test("the open switcher takes taps when the page goes into fullscreen and out of it", async ({
+  display,
+}) => {
+  const page = await display.openAutodarts();
+  const popup = await display.saveAccounts(page, [ALICE, BOB]);
+  await popup.page.close();
+  await page.evaluate(() => {
+    const board = document.createElement("section");
+    board.id = "board";
+    document.body.append(board);
+  });
+  const board = page.locator("#board");
+  await display.openSwitcher(page);
+  await expect(board).toHaveJSProperty("inert", true);
+
+  // The page shows an element in fullscreen that the open switcher made inert. Chrome
+  // grants it only to the tab in front, which may be another one since the popup closed.
+  await page.bringToFront();
+  await board.evaluate((element) => element.requestFullscreen());
+  await expect(board).toHaveJSProperty("inert", false);
+  const manage = (await switcherOf(page)).locator("#manage");
+  await manage.click();
+  await expect(manage).toHaveAttribute("aria-pressed", "true");
+
+  // Out of fullscreen, the page behind the switcher takes no tap, as before.
+  await page.evaluate(() => document.exitFullscreen());
+  await expect(board).toHaveJSProperty("inert", true);
+  await (await switcherOf(page))
     .locator("#profiles .profile .tile")
     .filter({ hasText: ALICE.name })
     .click();

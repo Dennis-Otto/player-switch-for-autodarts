@@ -286,10 +286,8 @@ function parseProfile(entry: unknown): Profile | null {
         ? value.token
         : null,
     needsSignIn: value.needsSignIn === true,
-    refreshedAt:
-      typeof value.refreshedAt === "number" ? value.refreshedAt : null,
-    renewalFailedAt:
-      typeof value.renewalFailedAt === "number" ? value.renewalFailedAt : null,
+    refreshedAt: time(value.refreshedAt),
+    renewalFailedAt: time(value.renewalFailedAt),
     credentials: parseCredentials(value.credentials),
     // Stored since 1.7.0: an account of an earlier version has played at no known time.
     lastPlayedAt: time(value.lastPlayedAt),

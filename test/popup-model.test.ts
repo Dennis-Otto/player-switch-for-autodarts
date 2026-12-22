@@ -9,6 +9,7 @@ import {
   filledIn,
   filterTiles,
   keptManagerPin,
+  lockedText,
   matchQuestion,
   mustUnlock,
   pinQuestion,
@@ -27,12 +28,15 @@ import {
   typedInto,
 } from "../src/popup-model.ts";
 
-/** The texts of the extension as their keys, with the substitution after a colon. */
-/** The key of a text, and what fills its placeholders, in their order. */
-const t: Translate = (key, substitution) =>
-  substitution === undefined
+/** The key of a text, and what fills its placeholders, in their order; "locale" is English. */
+const t: Translate = (key, substitution) => {
+  if (key === "locale") {
+    return "en";
+  }
+  return substitution === undefined
     ? key
     : `${key}: ${[substitution].flat().join(", ")}`;
+};
 
 const HOUR = 60 * 60 * 1000;
 const NOW = Date.UTC(2026, 9, 25, 12);
@@ -106,7 +110,7 @@ test("the status line names each problem, and says nothing once a request went t
       null,
       t,
     ),
-    { text: "pinLocked", error: true },
+    { text: "pinLocked: in 1 minute", error: true },
   );
   // A saved account: the line names its username, which the owner of the board shares
   // the board with, and links to the help for a player who sees no board.
@@ -126,6 +130,19 @@ test("the status line names each problem, and says nothing once a request went t
     text: "",
     error: false,
   });
+});
+
+test("too many wrong PINs say how long the wait still is, never less than it is", () => {
+  assert.equal(lockedText(60_000, t), "pinLocked: in 1 minute");
+  assert.equal(lockedText(60_001, t), "pinLocked: in 2 minutes");
+  assert.equal(lockedText(59_000, t), "pinLocked: in 59 seconds");
+  assert.equal(lockedText(41_001, t), "pinLocked: in 42 seconds");
+  // The last moment of the wait, and one that is over already.
+  assert.equal(lockedText(1, t), "pinLocked: in 1 second");
+  assert.equal(lockedText(0, t), "pinLocked: in 1 second");
+  const german: Translate = (key, substitution) =>
+    key === "locale" ? "de" : t(key, substitution);
+  assert.equal(lockedText(12_000, german), "pinLocked: in 12 Sekunden");
 });
 
 test("problemOf falls back to the hint of the account, and to a plain error without one", () => {
@@ -624,6 +641,28 @@ test("the filter finds an account by its name or username, without regard to cap
   // A copy: a change of the answer leaves the accounts alone.
   filterTiles(profiles, "").pop();
   assert.equal(profiles.length, 3);
+});
+
+test("the filter finds a name whose letters only look like the ones that were typed", () => {
+  const named = (name: string) => ({ ...ada, id: name, name, username: "" });
+  for (const [name, query] of [
+    ["Michał", "michal"],
+    ["Sørensen", "sorensen"],
+    ["Strauß", "STRAUSS"],
+    ["Strauss", "strauß"],
+    ["Kjær", "kjaer"],
+    ["Đorđe", "dorde"],
+    ["Işıl", "isil"],
+    ["Igor", "ıgor"],
+    ["İpek", "ipek"],
+    ["Ｄarts", "darts"],
+  ] as const) {
+    assert.equal(
+      filterTiles([named(name)], query).length,
+      1,
+      `${query} finds ${name}`,
+    );
+  }
 });
 
 test("a key outside the field types into it, but the keys of the players and the space don't", () => {

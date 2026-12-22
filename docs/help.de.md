@@ -38,7 +38,9 @@ Ein Konto, das sich sein Passwort merkt und sich trotzdem neu anmelden muss, hat
 
 ### Passwort merken {#remember-password}
 
-**Passwort merken** unter **Konten verwalten** meldet das Konto einmal mit dem Benutzernamen oder der E-Mail und dem Passwort bei Autodarts an, bevor es sie sich merkt. So zeigt sich ein Tippfehler sofort und nicht erst Wochen später, wenn die gespeicherte Sitzung abgelaufen ist und das Passwort gebraucht wird. Nimmt Autodarts sie an, bekommt das Konto die Sitzung dieser Anmeldung, bereit zum Spielen, und **Neu anmelden** verschwindet. Sonst wird nichts gemerkt, und das Formular öffnet sich wieder mit dem Benutzernamen, sodass nur das Passwort neu getippt wird. Es sagt:
+**Passwort merken** unter **Konten verwalten** meldet das Konto einmal mit dem Benutzernamen oder der E-Mail und dem Passwort bei Autodarts an, bevor es sie sich merkt. Der Benutzername der Kachel steht schon im Formular: Tippe die E-Mail darüber, wenn du dich mit ihr anmeldest. Ein Tippfehler zeigt sich sofort und nicht erst Wochen später, wenn die gespeicherte Sitzung abgelaufen ist und das Passwort gebraucht wird. Nimmt Autodarts sie an, bekommt das Konto die Sitzung dieser Anmeldung, bereit zum Spielen, und **Neu anmelden** verschwindet. **Passwort anzeigen** unter dem Feld zeigt, was du tippst, was auf einer Bildschirmtastatur hilft, und das Formular vergisst seinen Inhalt, wenn es sich schließt, etwa mit **Abbrechen**.
+
+Nimmt Autodarts sie nicht an, wird nichts gemerkt, und das Formular öffnet sich wieder mit dem Benutzernamen, sodass nur das Passwort neu getippt wird. Es sagt:
 
 > Autodarts hat diesen Benutzernamen und dieses Passwort nicht angenommen, deshalb sind sie nicht gemerkt. Prüfe beides und versuche es nochmal.
 
@@ -339,11 +341,11 @@ Unter **Einstellungen** steht bei einem Tastenkürzel:
 
 ### Zu viele falsche PINs {#pin-locked}
 
-> Zu viele falsche PINs. Bitte in einer Minute nochmal versuchen.
+> Zu viele falsche PINs. Bitte in 42 Sekunden nochmal versuchen.
 
 **Was es bedeutet:** Fünf falsche PINs in Folge sperren jede PIN dieses Displays, die der Spieler und die des Managers, für eine Minute, damit niemand sie alle von Hand durchprobieren kann. Eine richtige PIN dazwischen beendet die Folge nicht, erst eine Minute ohne falsche PIN.
 
-**Was du tust:** Warte eine Minute und tippe dann die richtige PIN ein.
+**Was du tust:** Warte so lange, wie die Meldung sagt, und tippe dann die richtige PIN ein. Ein weiterer Versuch davor verlängert das Warten nicht.
 
 ### Die Manager-PIN {#manager-pin}
 
@@ -462,7 +464,7 @@ Player Switch läuft neben anderen Erweiterungen für Autodarts, etwa Tools for 
 
 ### Viele Spieler an einem Display {#many-players}
 
-Ab neun gespeicherten Konten steht über den Kacheln ein Feld **Spieler finden**, im Popup und in den Spielern auf der Autodarts-Seite. Es findet ein Konto am Namen oder am Benutzernamen, egal ob groß oder klein und mit oder ohne Akzent, so findet *zoe* auch *Zoë*. Auf der Autodarts-Seite tippst du einfach los: Die Buchstaben landen im Feld, die Rücktaste nimmt einen weg, und die Tasten 1 bis 9 wählen dann unter den Kacheln, die zu sehen sind, so ist jeder Spieler mit einer Taste erreichbar. Im Feld spielt Enter die erste Kachel, die zu sehen ist, der Pfeil nach unten führt zu den Kacheln, und Esc leert es.
+Ab neun gespeicherten Konten steht über den Kacheln ein Feld **Spieler finden**, im Popup und in den Spielern auf der Autodarts-Seite. Es findet ein Konto am Namen oder am Benutzernamen, egal ob groß oder klein und mit oder ohne Akzent, so findet *zoe* auch *Zoë* und *michal* auch *Michał*. Auf der Autodarts-Seite tippst du einfach los: Die Buchstaben landen im Feld, die Rücktaste nimmt einen weg, und die Tasten 1 bis 9 wählen dann unter den Kacheln, die zu sehen sind, so ist jeder Spieler mit einer Taste erreichbar. Im Feld spielt Enter die erste Kachel, die zu sehen ist, der Pfeil nach unten führt zu den Kacheln, und Esc leert es.
 
 **Einstellungen** → **Die Spieler** → **Reihenfolge der Kacheln** ordnet die Kacheln **Nach Namen**, dem Namen, den eine Kachel zuerst zeigt, oder **Zuletzt gespielt zuerst**, damit die Stammspieler eines Vereins sich oben finden. Ein Konto hat gespielt, wenn ein Tipp es auf die Seite bringt oder ein Beitritt es in eine Lobby setzt.
 

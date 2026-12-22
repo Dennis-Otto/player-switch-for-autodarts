@@ -242,7 +242,10 @@
 
   /**
    * Puts the button where it shows: into the element that the page shows in fullscreen,
-   * which hides everything outside it, or else at the end of the body.
+   * which hides everything outside it, or else at the end of the body. An open switcher
+   * moves along: what it made inert works again first, since the page may show in
+   * fullscreen the very element that would make the switcher inert with it, and then the
+   * elements beside its new place take no tap.
    */
   function place(): void {
     if (!alive()) {
@@ -252,9 +255,14 @@
     const full = document.fullscreenElement;
     const parent =
       full !== null && full !== document.documentElement ? full : document.body;
-    const host = (ui as Ui).host;
-    if (parent !== null && host.parentNode !== parent) {
-      parent.append(host);
+    const current = ui as Ui;
+    if (parent === null || current.host.parentNode === parent) {
+      return;
+    }
+    restorePage();
+    parent.append(current.host);
+    if (current.frame !== null) {
+      makePageInert(current);
     }
   }
 
@@ -356,8 +364,9 @@
     frame.src = chrome.runtime.getURL(
       by === "pointer" ? "switcher.html?by=pointer" : "switcher.html",
     );
-    // The keyboard and the screen reader go on inside the switcher.
-    frame.addEventListener("load", () => frame.focus(), { once: true });
+    // The keyboard and the screen reader go on inside the switcher, also when a change of
+    // fullscreen moves it (`place`), which loads it anew.
+    frame.addEventListener("load", () => frame.focus());
     current.root.append(frame);
     current.frame = frame;
     current.button.setAttribute("aria-expanded", "true");
