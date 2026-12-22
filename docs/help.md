@@ -32,7 +32,9 @@ An account that remembers its password and still has to sign in again has a pass
 
 ### Remember password {#remember-password}
 
-**Remember password**, under **Manage accounts**, signs the account in at Autodarts once with the username or email and the password before it keeps them. So a typo shows at once, and not weeks later, when the saved session has ended and the password is needed. When Autodarts takes them, the account gets the session of that sign-in, ready to play, and **Sign in again** goes away. Otherwise nothing is remembered, and the form opens again with the username, so only the password is typed anew. It says:
+**Remember password**, under **Manage accounts**, signs the account in at Autodarts once with the username or email and the password before it keeps them. So a typo shows at once, and not weeks later, when the saved session has ended and the password is needed. When Autodarts takes them, the account gets the session of that sign-in, ready to play, and **Sign in again** goes away. **Show password** below the field shows what you type, which helps on an on-screen keyboard, and the form forgets what is in it as it closes, such as with **Cancel**.
+
+When Autodarts doesn't take them, nothing is remembered, and the form opens again with the username, so only the password is typed anew. It says:
 
 > Autodarts didn't accept this username and password, so they aren't remembered. Check both and try again.
 

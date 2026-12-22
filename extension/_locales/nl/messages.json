@@ -165,6 +165,9 @@
   "passwordLabel": {
     "message": "Wachtwoord"
   },
+  "showPassword": {
+    "message": "Wachtwoord tonen"
+  },
   "save": {
     "message": "Opslaan"
   },

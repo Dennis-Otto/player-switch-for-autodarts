@@ -165,6 +165,9 @@
   "passwordLabel": {
     "message": "Mot de passe"
   },
+  "showPassword": {
+    "message": "Afficher le mot de passe"
+  },
   "save": {
     "message": "Enregistrer"
   },

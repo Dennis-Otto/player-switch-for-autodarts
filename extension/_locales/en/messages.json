@@ -149,6 +149,10 @@
   "passwordLabel": {
     "message": "Password"
   },
+  "showPassword": {
+    "message": "Show password",
+    "description": "The button below the field of a password that Player Switch is to remember: pressed, the field shows what is typed, such as on an on-screen keyboard."
+  },
   "save": {
     "message": "Save"
   },

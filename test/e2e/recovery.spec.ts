@@ -66,6 +66,68 @@ test("Remember password refuses a wrong password and the sign-in of another acco
   await expectPlayer(page, BOB);
 });
 
+test("the form of Remember password shows the password on a tap, asks for what is missing and forgets what was typed as it closes", async ({
+  autodarts,
+  display,
+}) => {
+  const page = await display.openAutodarts();
+  const popup = await display.saveAccounts(page, [ALICE]);
+  const signIns = autodarts.count("login", ALICE);
+
+  await popup.manage();
+  const tile = popup.tile(ALICE);
+  const toggle = tile.locator(".toggle-remember");
+  const form = tile.locator(".remember");
+  const username = form.locator(".cred-username");
+  const password = form.locator(".cred-password");
+  const show = form.locator(".show-password");
+  const save = form.locator("[type=submit]");
+  await toggle.click();
+
+  // Nothing is sent while a field is empty: the focus goes to the one that is missing.
+  await username.fill(ALICE.username);
+  await save.click();
+  await expect(password).toBeFocused();
+  expect(autodarts.count("login", ALICE)).toBe(signIns);
+
+  // The field hides what is typed until a tap shows it, and a second tap hides it again.
+  await password.fill(ALICE.password);
+  await expect(password).toHaveAttribute("type", "password");
+  await expect(show).toHaveText(display.t("showPassword"));
+  await expect(show).toHaveAttribute("aria-pressed", "false");
+  await show.click();
+  await expect(password).toHaveAttribute("type", "text");
+  await expect(password).toHaveValue(ALICE.password);
+  await expect(show).toHaveAttribute("aria-pressed", "true");
+  await show.click();
+  await expect(password).toHaveAttribute("type", "password");
+
+  // Each way to close the form forgets what was typed, for the next person here.
+  const manage = popup.page.locator("#manage");
+  for (const close of [
+    () => form.locator(".cancel-remember").click(),
+    () => toggle.click(),
+    async () => {
+      await manage.click();
+      await manage.click();
+    },
+  ]) {
+    await username.fill(ALICE.username);
+    await password.fill(ALICE.password);
+    if ((await show.getAttribute("aria-pressed")) === "false") {
+      await show.click();
+    }
+    await close();
+    await expect(form).toBeHidden();
+    await toggle.click();
+    await expect(username).toHaveValue("");
+    await expect(password).toHaveValue("");
+    await expect(password).toHaveAttribute("type", "password");
+    await expect(show).toHaveAttribute("aria-pressed", "false");
+  }
+  expect(autodarts.count("login", ALICE)).toBe(signIns);
+});
+
 test("an account whose session has died and that remembers no password has to sign in again", async ({
   autodarts,
   display,
