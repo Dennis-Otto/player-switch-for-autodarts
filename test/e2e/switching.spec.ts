@@ -60,6 +60,26 @@ test("a session signed in right in the page goes to the tile of its own account 
   await popup.expectAccounts([ALICE, BOB, CAROL], ALICE);
 });
 
+test("a player who signed out on the page while the popup was open has to sign in again after the next tap", async ({
+  display,
+}) => {
+  const page = await display.openAutodarts();
+  const popup = await display.saveAccounts(page, [ALICE, BOB]);
+  await page.evaluate(
+    (key) => window.localStorage.removeItem(key),
+    SESSION_KEY,
+  );
+  await page.reload();
+  await expectPlayer(page, null);
+
+  await popup.tap(ALICE);
+  await expectPlayer(page, ALICE);
+  // Without a session and a password, Bob's tile would only fail at the next tap.
+  await expect(popup.tile(BOB).locator(".chip")).toHaveText(
+    display.t("needsSignIn"),
+  );
+});
+
 test("a switch reloads every other Autodarts tab with the new player", async ({
   display,
 }) => {

@@ -203,8 +203,13 @@ async function keepBoards(
     .catch(() => state);
 }
 
-/** Turns a sign-in request into a renewal outcome. Only AuthError is ever thrown here. */
-async function attempt(request: Promise<Session>): Promise<Renewal | null> {
+/**
+ * Turns a sign-in request into a renewal outcome, or null when Autodarts refused the
+ * session or the password. Only AuthError is ever thrown here.
+ */
+async function attempt(
+  request: Promise<Session>,
+): Promise<Exclude<Renewal, { kind: "rejected" }> | null> {
   try {
     return { kind: "ok", session: await request };
   } catch (error) {
@@ -273,17 +278,28 @@ async function ownSession(
 }
 
 /**
- * The account of a session that a sign-in just made, or null when Autodarts sent claims
- * that the extension can't read, which may pass with an update. Nobody keeps such a
- * session, so it ends at once.
+ * The account of a session, or null when Autodarts sent claims that the extension can't
+ * read, as after a change of its access tokens, which may pass with an update. The token
+ * that made the session is spent by then, so the caller keeps the fresh one all the same.
  */
-async function whose(deps: Deps, session: Session): Promise<Identity | null> {
+function ownerOf(session: Session): Identity | null {
   try {
     return readIdentity(session.accessToken);
   } catch {
-    await revokeSession(deps.fetcher, session.refreshToken);
     return null;
   }
+}
+
+/**
+ * The account of a session that a sign-in just made, or null when the extension can't
+ * read it (`ownerOf`). Nobody keeps such a session, so it ends at once.
+ */
+async function whose(deps: Deps, session: Session): Promise<Identity | null> {
+  const identity = ownerOf(session);
+  if (identity === null) {
+    await revokeSession(deps.fetcher, session.refreshToken);
+  }
+  return identity;
 }
 
 /**
@@ -362,22 +378,26 @@ export function rememberPassword(
 }
 
 /**
+ * The accounts once the page holds no session of the account that played: it no longer
+ * plays, and its session is gone. An account that remembers its password stays ready,
+ * since the next renewal or tap signs it in with it, and one without is marked as needing
+ * a new sign-in (`loseSession`): its tile would seem ready otherwise and fail at the tap.
+ */
+function leavePage(state: State): State {
+  return state.activeId === null ? state : loseSession(state, state.activeId);
+}
+
+/**
  * Reflects, without the network, whether a session is in the page. When the active
- * account's session has vanished (a sign-out in the page), it no longer plays: an
- * account that remembers its password stays ready, since the next renewal or tap signs
- * it in with it, and one without is marked as needing a new sign-in.
+ * account's session has vanished (a sign-out in the page), it no longer plays.
  */
 export function syncFromPage(deps: Deps): Promise<State> {
   return deps.queue(async () => {
     const state = await deps.store.load();
     const token = await deps.page.readToken();
-    if (token !== null) {
-      return state;
-    }
-    if (state.activeId === null) {
-      return state;
-    }
-    return commit(deps, loseSession(state, state.activeId));
+    return token !== null || state.activeId === null
+      ? state
+      : commit(deps, leavePage(state));
   });
 }
 
@@ -426,9 +446,9 @@ export function edit(
 
 /**
  * How "Save this account" ended: done, with the account that was saved, or none when
- * the page held no session that Autodarts took, or Autodarts couldn't be reached to read
- * who the session in the page is, which leaves the session in the page and the accounts
- * as they were.
+ * the page held no session that Autodarts took, or nobody could say whose the session in
+ * the page is, since Autodarts couldn't be reached or named no account that the extension
+ * can read, which leaves the page signed in and saves nothing.
  */
 export type AdoptResult =
   | { state: State; ok: true; identity: Identity | null; reason?: undefined }
@@ -445,60 +465,76 @@ export function adoptCurrentSession(deps: Deps): Promise<AdoptResult> {
     const token = await deps.page.takeToken();
     if (token === null) {
       return {
-        state: await commit(deps, deactivate(state)),
+        state: await commit(deps, leavePage(state)),
         ok: true,
         identity: null,
       };
     }
-    try {
-      return { ...(await claim(deps, state, token, renewed)), ok: true };
-    } catch (error) {
-      // Autodarts can't be reached: it took no token, so the page keeps its session.
-      if ((error as AuthError).kind === "unreachable") {
-        return { state, ok: false, reason: "unreachable" };
-      }
-      throw error;
-    }
+    const claimed = await claim(deps, state, token, renewed);
+    return claimed.kind === "unknown"
+      ? { state: claimed.state, ok: false, reason: "unreachable" }
+      : { state: claimed.state, ok: true, identity: claimed.identity };
   });
 }
 
 /**
+ * What became of the session in the page: its account plays on, saved (`identity`), or
+ * Autodarts took no session from it (null); or nobody could say whose it is ("unknown"),
+ * and the page stays signed in.
+ */
+type Claim =
+  | { kind: "known"; state: State; identity: Identity | null }
+  | { kind: "unknown"; state: State };
+
+/**
  * Saves the account of a session in the page and lets it play on. Because reading who
  * it is rotates the token, the fresh token is written straight back. A session that
- * Autodarts turns away leaves the page; `identity` is then null. The caller took the
- * token with `takeToken`; when Autodarts can't be reached, the page gets it back.
+ * Autodarts turns away leaves the page. The caller took the token with `takeToken`; when
+ * Autodarts can't be reached, the page gets it back.
  */
 async function claim(
   deps: Deps,
   loaded: State,
   token: string,
   renewed: Renewed[],
-): Promise<{ state: State; identity: Identity | null }> {
-  let session: Session;
-  try {
-    session = await refreshSession(deps.fetcher, token);
-  } catch (error) {
-    if ((error as AuthError).kind === "rejected") {
-      if ((await deps.page.readToken()) !== token) {
-        // The page renewed the token while it was read, so Autodarts turned the old one
-        // away: the page holds a fresh session, which must stay.
-        return { state: loaded, identity: null };
-      }
-      await deps.page.clearToken();
-      return { state: await commit(deps, deactivate(loaded)), identity: null };
+): Promise<Claim> {
+  const renewal = await attempt(refreshSession(deps.fetcher, token));
+  if (renewal === null) {
+    if ((await deps.page.readToken()) !== token) {
+      // The page renewed the token while it was read, so Autodarts turned the old one
+      // away: the page holds a fresh session, which must stay.
+      return { kind: "known", state: loaded, identity: null };
     }
+    await deps.page.clearToken();
+    return {
+      kind: "known",
+      state: await commit(deps, leavePage(loaded)),
+      identity: null,
+    };
+  }
+  if (renewal.kind === "unreachable") {
     await release(deps);
-    throw error;
+    return { kind: "unknown", state: loaded };
+  }
+  const { session } = renewal;
+  const identity = ownerOf(session);
+  if (identity === null) {
+    // No new account is waited for any more: the write reloads the page, whose load would
+    // try again, over and over.
+    const state = await commit(deps, stopAdding(loaded));
+    await deps.page.writeToken(session.refreshToken);
+    return { kind: "unknown", state };
   }
   // The page's token is spent now: keep the fresh one before the page can fail.
-  const identity = readIdentity(session.accessToken);
+  const left = identity.id === loaded.activeId ? loaded : leavePage(loaded);
   const state = await commit(
     deps,
-    park(loaded, identity, session.refreshToken, deps.now()),
+    park(left, identity, session.refreshToken, deps.now()),
   );
   renewed.push({ id: identity.id, accessToken: session.accessToken });
   await deps.page.writeToken(session.refreshToken);
   return {
+    kind: "known",
     state: await commit(deps, activate(state, identity.id, deps.now())),
     identity,
   };
@@ -548,18 +584,11 @@ export function adoptNewSignIn(
     if (token === null) {
       return { kind: "waiting", state };
     }
-    try {
-      const claimed = await claim(deps, state, token, renewed);
-      return claimed.identity === null
-        ? { kind: "waiting", state: claimed.state }
-        : { kind: "saved", state: claimed.state, identity: claimed.identity };
-    } catch (error) {
-      // Autodarts can't be reached for now: the next load of the page tries again.
-      if ((error as AuthError).kind === "unreachable") {
-        return { kind: "waiting", state };
-      }
-      throw error;
-    }
+    // While Autodarts can't be reached, the next load of the page tries again.
+    const claimed = await claim(deps, state, token, renewed);
+    return claimed.kind === "unknown" || claimed.identity === null
+      ? { kind: "waiting", state: claimed.state }
+      : { kind: "saved", state: claimed.state, identity: claimed.identity };
   });
 }
 
@@ -618,7 +647,17 @@ async function bringOn(
     };
   }
   // The old token is spent now: keep the fresh one before the page can fail.
-  const identity = readIdentity(renewal.session.accessToken);
+  const identity = ownerOf(renewal.session);
+  if (identity === null) {
+    return {
+      state: await commit(
+        deps,
+        stash(state, id, renewal.session.refreshToken, deps.now()),
+      ),
+      ok: false,
+      reason: "unreachable",
+    };
+  }
   state = await commit(
     deps,
     park(state, identity, renewal.session.refreshToken, deps.now()),
@@ -643,25 +682,28 @@ async function bringOn(
  * as it can, since a token that the page renewed in the meantime would count as stolen
  * when it comes a second time.
  *
- * The account that played last needs a new session when this one isn't its own: it
- * was signed out in the page. Its remembered password isn't tried here, so an account
- * with one stays ready for the next renewal or tap (`loseSession`). A session of an account without a tile leaves with the
- * page: a sign-in is saved only with a tap, and nobody holds its token any more. While
- * no account plays, the session in the page is nobody's that the extension knows, and
- * it stays unspent.
+ * The account that played last needs a new session when the page holds none, or one that
+ * isn't its own: it was signed out in the page. Its remembered password isn't tried here,
+ * so an account with one stays ready for the next renewal or tap (`leavePage`). A session
+ * of an account without a tile leaves with the page: a sign-in is saved only with a tap,
+ * and nobody holds its token any more. While no account plays, the session in the page is
+ * nobody's that the extension knows, and it stays unspent.
  *
- * Answers with the accounts, of which none plays when a session was there to keep, or
- * with null when Autodarts can't be reached: then nothing changed and the page stays.
+ * Answers with the accounts, of which none plays, or with null when nobody can say whose
+ * the session is, since Autodarts can't be reached or names no account that the extension
+ * can read: then no account changed, and the page stays signed in.
  */
 async function keepOutgoing(
   deps: Deps,
   state: State,
   renewed: Renewed[],
 ): Promise<State | null> {
-  const { activeId } = state;
-  const token = activeId === null ? null : await deps.page.takeToken();
-  if (activeId === null || token === null) {
+  if (state.activeId === null) {
     return state;
+  }
+  const token = await deps.page.takeToken();
+  if (token === null) {
+    return commit(deps, leavePage(state));
   }
   const renewal = await renewOutgoing(deps, token);
   if (renewal.kind === "unreachable") {
@@ -669,11 +711,15 @@ async function keepOutgoing(
     return null;
   }
   if (renewal.kind === "rejected") {
-    return commit(deps, loseSession(state, activeId));
+    return commit(deps, leavePage(state));
   }
   // The page's token is spent now: keep the fresh one before the page can fail.
-  const identity = readIdentity(renewal.session.accessToken);
-  const left = identity.id === activeId ? state : loseSession(state, activeId);
+  const identity = ownerOf(renewal.session);
+  if (identity === null) {
+    await deps.page.writeToken(renewal.session.refreshToken);
+    return null;
+  }
+  const left = identity.id === state.activeId ? state : leavePage(state);
   if (find(left, identity.id) === undefined) {
     return commit(deps, left);
   }
@@ -798,7 +844,11 @@ export async function joinLobbyAs(
     return turn;
   }
   const { accessToken } = turn.session;
-  const player = readIdentity(accessToken);
+  const player = ownerOf(turn.session);
+  if (player === null) {
+    // The lobby takes a player by name, which the access token didn't give.
+    return { state: turn.state, ok: false, reason: "unreachable" };
+  }
   let join: Join;
   try {
     join = await joinLobby(
@@ -961,13 +1011,13 @@ export function forgetAll(
  * The session of the page, as a removal finds it: one of the accounts that go ("ours",
  * with its fresh token, for the removal to end), one of somebody else ("theirs"), none
  * (or one that is over already), or one whose owner nobody could say, since Autodarts
- * couldn't be reached.
+ * couldn't be reached or named no account that the extension can read.
  */
 type PageSession =
   | { kind: "ours"; token: string }
   | { kind: "theirs"; owner: string }
   | { kind: "none" }
-  | { kind: "unreachable" };
+  | { kind: "unknown" };
 
 /**
  * Learns whose the session in the page is, as `keepOutgoing` does: by renewing it, the
@@ -986,7 +1036,7 @@ async function pageSession(
   const renewal = await renewOutgoing(deps, live);
   if (renewal.kind === "unreachable") {
     await release(deps);
-    return { kind: "unreachable" };
+    return { kind: "unknown" };
   }
   if (renewal.kind === "rejected") {
     // Over already: Autodarts has nothing more to end. The page still holds that spent
@@ -994,12 +1044,12 @@ async function pageSession(
     await deps.page.clearToken();
     return { kind: "none" };
   }
-  const { id } = readIdentity(renewal.session.accessToken);
-  if (ours(id)) {
+  const owner = ownerOf(renewal.session)?.id;
+  if (owner !== undefined && ours(owner)) {
     return { kind: "ours", token: renewal.session.refreshToken };
   }
   await deps.page.writeToken(renewal.session.refreshToken);
-  return { kind: "theirs", owner: id };
+  return owner === undefined ? { kind: "unknown" } : { kind: "theirs", owner };
 }
 
 /**
@@ -1015,7 +1065,7 @@ async function endSessions(
 ): Promise<boolean> {
   if (page.kind !== "ours") {
     const ended = await revokeAll(deps, tokens);
-    return ended && page.kind !== "unreachable";
+    return ended && page.kind !== "unknown";
   }
   const ended = await revokeAll(deps, [...tokens, page.token]);
   await deps.page.clearToken();

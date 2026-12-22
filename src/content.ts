@@ -48,6 +48,11 @@
     return;
   }
   const SESSION_KEY = "autodarts_refresh_token";
+  // The session that the page started with, or null for none, which Autodarts renews as it
+  // starts: "read" and "take" tell the service worker, so that it waits for that renewal
+  // while it is still to come, and not once it is over. Unknown to a script that came into
+  // a page that runs already.
+  let startedWith: string | null | undefined;
   // The token of the page that the service worker takes to renew it ("take"), until it
   // writes the next one, clears the session or gives the token back ("release"). It sits
   // beside the session in localStorage, which every Autodarts tab shares and which a page
@@ -68,6 +73,7 @@
         window.localStorage.removeItem(SESSION_KEY);
       }
     }
+    startedWith = window.localStorage.getItem(SESSION_KEY);
   }
   // The first part of the address of a match, MATCH_ROUTE of page.ts, which a test compares.
   const MATCH_ROUTE = "matches";
@@ -468,6 +474,17 @@
       });
   }
 
+  /**
+   * The session of the page, and, where this script saw the page start, the one that it
+   * started with and how long ago that was.
+   */
+  function session(): import("./messages.ts").TokenReply {
+    const token = window.localStorage.getItem(SESSION_KEY);
+    return startedWith === undefined
+      ? { token }
+      : { token, startedWith, age: performance.now() };
+  }
+
   /** Does what the service worker asks, and answers it. */
   function answer(
     message: PageRequest,
@@ -475,14 +492,14 @@
   ): void {
     switch (message.action) {
       case "read":
-        sendResponse({ token: window.localStorage.getItem(SESSION_KEY) });
+        sendResponse(session());
         return;
       case "take": {
-        const token = window.localStorage.getItem(SESSION_KEY);
-        if (token !== null) {
-          window.localStorage.setItem(RENEWING_KEY, token);
+        const reply = session();
+        if (reply.token !== null) {
+          window.localStorage.setItem(RENEWING_KEY, reply.token);
         }
-        sendResponse({ token });
+        sendResponse(reply);
         return;
       }
       case "release":

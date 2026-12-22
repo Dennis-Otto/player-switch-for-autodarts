@@ -459,9 +459,13 @@ export function startWorker(api: ChromeApi, platform: Platform): StartedWorker {
 
   // The saved accounts hold tokens and remembered passwords: only the service worker and
   // the pages of the extension may read them, not the content script in the Autodarts
-  // page.
-  keepFromContentScripts(api.storage.local).catch(
-    logFailure("keeping the saved accounts from the Autodarts page"),
+  // page. Firefox can't do that (decision 0012), at any of the many starts of the worker,
+  // so the failure stays out of the ring, whose events it would push out one by one.
+  keepFromContentScripts(api.storage.local).catch((error: unknown) =>
+    platform.log(
+      "Player Switch: keeping the saved accounts from the Autodarts page failed.",
+      error,
+    ),
   );
 
   // The Autodarts tabs. The host access of the manifest lets the query filter tabs by
@@ -1453,8 +1457,12 @@ export function startWorker(api: ChromeApi, platform: Platform): StartedWorker {
   async function pickUp(tabId: number): Promise<void> {
     const deps = { ...shared, page: createPage(tabs, tabId) };
     // Autodarts renews the session it started with as the page loads: reading the token
-    // before that would send it a second time, which ends the session.
+    // before that would send it a second time, which ends the session. During a match
+    // nothing is saved, so nothing waits for the page either: every tap would wait with it.
     const ready = async () => {
+      if (!(await noMatchRuns())) {
+        return false;
+      }
       await settleTab(tabs, tabId);
       return noMatchRuns();
     };
@@ -1494,19 +1502,25 @@ export function startWorker(api: ChromeApi, platform: Platform): StartedWorker {
    * is nothing to return; a house account that Autodarts can't reach now is tried again
    * at the next look, as is a sign-out while Autodarts can't say whose the session in
    * the page is, and one that has to sign in again signs the page out then.
+   *
+   * An account that someone signed out on the page plays no more, also the house account,
+   * so each look first learns that from the page, as the popup does when it opens: the
+   * display would count as returned for good otherwise.
    */
   function returnAfterBreak(): Promise<void> {
     returning ??= (async () => {
       try {
-        const [venue, stored] = await Promise.all([
-          loadVenue(),
-          api.storage.session.get([ACTIVITY_KEY]),
-        ]);
+        const venue = await loadVenue();
         if (!returnsAfterBreak(venue)) {
           return;
         }
         const deps = anyPage();
+        await syncFromPage(deps);
         const view = await readView(deps);
+        const use = await displayInUse();
+        // The last input comes last: the accounts wait for their turn, behind a renewal for
+        // up to 20 seconds, and a player who taps meanwhile must not be sent away.
+        const stored = await api.storage.session.get([ACTIVITY_KEY]);
         const before = parseActivity(stored[ACTIVITY_KEY]);
         const { step, lastActivity } = idleTick({
           venue,
@@ -1514,15 +1528,26 @@ export function startWorker(api: ChromeApi, platform: Platform): StartedWorker {
           unsaved: view.unsaved,
           lastActivity: before,
           now: platform.now(),
-          ...(await displayInUse()),
+          ...use,
         });
         if (lastActivity !== before) {
           await api.storage.session.set({ [ACTIVITY_KEY]: lastActivity });
         }
-        if (step.kind === "switch") {
-          await switchTo(deps, step.id);
-        } else if (step.kind === "signout") {
-          await leaveDisplay(deps);
+        if (step.kind !== "switch" && step.kind !== "signout") {
+          return;
+        }
+        const { ok, reason } =
+          step.kind === "switch"
+            ? await switchTo(deps, step.id)
+            : await leaveDisplay(deps);
+        // A look that didn't reach Autodarts left its request in the ring already, and the
+        // next one comes in a minute.
+        if (reason !== "unreachable") {
+          void journal.note({
+            action: "return",
+            outcome: ok ? "ok" : reason,
+            status: null,
+          });
         }
       } catch (error) {
         if (!(error instanceof NoPageError)) {

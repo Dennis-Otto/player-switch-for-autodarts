@@ -18,6 +18,7 @@ import {
   rankTabs,
   reach,
   SETTLE_ATTEMPTS,
+  STARTING_MS,
   settleTab,
   showPage,
   type Tab,
@@ -40,8 +41,12 @@ interface FakeTab extends OpenTab {
   blocked: boolean;
   /** How many more answers until the page renews the session it started with. */
   renewsIn: number | null;
-  /** The session the page started with, which it renews. */
-  startedWith: string | null;
+  /** The session the page started with, which it renews; unknown before the tab loads. */
+  startedWith: string | null | undefined;
+  /** How many more requests the page that goes answers before the next one loads. */
+  lingersFor: number;
+  /** When its page started, on the clock of the browser. */
+  loadedAt: number;
 }
 
 interface FakeTabOptions {
@@ -67,8 +72,15 @@ class FakeBrowser implements TabsPort {
   /** What the extension did with the tabs, in order. */
   readonly log: string[] = [];
   waits = 0;
+  /** The time that the waits took, in milliseconds. */
+  private clock = 0;
   /** How many requests a tab that (re)loads lets pass before its content script answers. */
   loadingFor = 1;
+  /**
+   * How many requests the page before a (re)load still answers, as in a browser, which
+   * keeps it until the server sends the next one.
+   */
+  lingersFor = 0;
   /** How many answers a page that starts gives before it renews its session; null for never. */
   renewsAfter: number | null = 2;
   /** What the page does to renew its session. */
@@ -93,7 +105,9 @@ class FakeBrowser implements TabsPort {
       silentFor: options.silentFor ?? 0,
       blocked: options.blocked ?? false,
       renewsIn: null,
-      startedWith: null,
+      startedWith: undefined,
+      lingersFor: 0,
+      loadedAt: 0,
     });
     return this;
   }
@@ -115,6 +129,11 @@ class FakeBrowser implements TabsPort {
 
   async send(tabId: number, request: PageRequest): Promise<unknown> {
     const tab = this.tabs.find((candidate) => candidate.id === tabId);
+    if (tab !== undefined && tab.lingersFor > 0) {
+      tab.lingersFor -= 1;
+      this.log.push(`${request.action} ${tabId} before it goes`);
+      return { token: this.token };
+    }
     if (tab === undefined || tab.silentFor > 0) {
       if (tab !== undefined) {
         tab.silentFor -= 1;
@@ -128,7 +147,13 @@ class FakeBrowser implements TabsPort {
     switch (request.action) {
       case "read":
       case "take":
-        return { token: this.token };
+        return tab.startedWith === undefined
+          ? { token: this.token }
+          : {
+              token: this.token,
+              startedWith: tab.startedWith,
+              age: this.clock - tab.loadedAt,
+            };
       case "write":
         this.token = request.token;
         this.load(tab);
@@ -167,7 +192,7 @@ class FakeBrowser implements TabsPort {
         continue;
       }
       tab.renewsIn = null;
-      if (tab.startedWith !== null) {
+      if (typeof tab.startedWith === "string") {
         this.token = await this.renew(tab.startedWith);
       }
     }
@@ -199,7 +224,9 @@ class FakeBrowser implements TabsPort {
       silentFor: 0,
       blocked: false,
       renewsIn: null,
-      startedWith: null,
+      startedWith: undefined,
+      lingersFor: 0,
+      loadedAt: 0,
     };
     this.nextId += 1;
     this.load(tab);
@@ -218,11 +245,14 @@ class FakeBrowser implements TabsPort {
   wait(ms: number): Promise<void> {
     assert.equal(ms, POLL_MS);
     this.waits += 1;
+    this.clock += ms;
     return Promise.resolve();
   }
 
   private load(tab: FakeTab): void {
     tab.silentFor = this.loadingFor;
+    tab.lingersFor = this.lingersFor;
+    tab.loadedAt = this.clock;
     tab.renewsIn = this.renewsAfter;
     tab.startedWith = this.token;
   }
@@ -437,6 +467,103 @@ test("pages that reload after a write renew the new session one at a time, so no
   assert.equal(autodarts.refreshes.length, 3);
 });
 
+test("a page that still answers before it goes, and the gap after it, start no other tab too early", async () => {
+  const autodarts = new FakeAutodarts();
+  const browser = withAutodarts(autodarts, autodarts.issue("a"))
+    .add(1, { active: true })
+    .add(2);
+  browser.lingersFor = 1;
+  await createPage(browser).writeToken(autodarts.issue("b"));
+  await browser.idle();
+  // Between the two pages of a tab no content script answers: the wait goes on until the
+  // new page has renewed the session, and only then the next tab starts with it.
+  assert.deepEqual(browser.log, [
+    "write 1",
+    "read 1 before it goes",
+    "read 1",
+    "read 1",
+    "reload 2",
+    "read 2 before it goes",
+    "read 2",
+    "read 2",
+  ]);
+  assert.equal(autodarts.reuses, 0);
+  assert.equal(browser.token, autodarts.live.get("b"));
+});
+
+/** Eighteen seconds: more than twice the time of a page that can't say whether it still starts. */
+const SLOW = 2 * SETTLE_ATTEMPTS + 8;
+
+test("on a slow computer, a switch waits for each page as long as it takes to start", async () => {
+  const autodarts = new FakeAutodarts();
+  const browser = withAutodarts(autodarts, autodarts.issue("a"))
+    .add(1, { active: true })
+    .add(2);
+  browser.renewsAfter = SLOW;
+  await createPage(browser).writeToken(autodarts.issue("b"));
+  await browser.idle();
+  assert.equal(autodarts.reuses, 0);
+  assert.equal(browser.token, autodarts.live.get("b"));
+  assert.equal(autodarts.refreshes.length, 2);
+});
+
+test("a page before that answers for long, as behind a slow network, starts no other tab too early", async () => {
+  const autodarts = new FakeAutodarts();
+  const browser = withAutodarts(autodarts, autodarts.issue("a"))
+    .add(1, { active: true })
+    .add(2);
+  browser.lingersFor = SLOW;
+  await createPage(browser).writeToken(autodarts.issue("b"));
+  await browser.idle();
+  assert.equal(autodarts.reuses, 0);
+  assert.equal(browser.token, autodarts.live.get("b"));
+});
+
+test("on a slow computer, a new session is read only once its page has renewed it", async () => {
+  const autodarts = new FakeAutodarts();
+  const browser = withAutodarts(autodarts, autodarts.issue("a")).add(1, {
+    active: true,
+  });
+  browser.renewsAfter = SLOW;
+  await browser.reload(1);
+  await settleTab(browser, 1);
+  const token = await createPage(browser, 1).takeToken();
+  assert.equal(token, autodarts.live.get("a"));
+  assert.equal(autodarts.refreshes.length, 1);
+});
+
+test("a page that never renewed its session is waited for once, and no longer when it runs for long", async () => {
+  // As one that started while Autodarts couldn't be reached.
+  const browser = new FakeBrowser("t").add(1, { active: true });
+  browser.renewsAfter = null;
+  await browser.reload(1);
+  assert.equal(await createPage(browser).takeToken(), "t");
+  const waited = browser.waits;
+  assert.ok(waited * POLL_MS <= STARTING_MS, String(waited));
+  assert.equal(await createPage(browser).takeToken(), "t");
+  assert.equal(browser.waits, waited);
+});
+
+test("a tab that closes while its page loads ends the wait at once", async () => {
+  const browser = new FakeBrowser("old").add(1, { active: true }).add(2);
+  browser.lingersFor = 1;
+  const wait = browser.wait.bind(browser);
+  browser.wait = (ms) => {
+    // The person closes the tab in front right after the switch.
+    if (browser.tabs[0]?.id === 1) {
+      browser.tabs.shift();
+    }
+    return wait(ms);
+  };
+  await createPage(browser).writeToken("new");
+  assert.deepEqual(browser.log.slice(0, 3), [
+    "write 1",
+    "read 1 before it goes",
+    "reload 2",
+  ]);
+  assert.ok(browser.waits < ANSWER_ATTEMPTS);
+});
+
 test("after an update, a write goes into the tab in front without reloading it first", async () => {
   // Both tabs run the content script of the version before, which no longer answers.
   const browser = new FakeBrowser("old")
@@ -571,12 +698,12 @@ test("a page that starts renews its session before the task reads it", async () 
   assert.equal(browser.waits, 2);
 });
 
-test("a page that renews nothing is waited for a few seconds at most", async () => {
+test("a page that renews nothing is waited for until it has run for half a minute", async () => {
   const browser = new FakeBrowser("t");
   browser.loadingFor = 0;
   browser.renewsAfter = null;
   assert.equal(await preparePage(browser).then((tab) => tab?.id), 100);
-  assert.equal(browser.waits, SETTLE_ATTEMPTS);
+  assert.equal(browser.waits, STARTING_MS / POLL_MS);
 });
 
 test("a page that ends its session as it starts needs no more waiting", async () => {
@@ -746,6 +873,32 @@ test("after an update, a switch with two tabs open reloads only the other tab an
   assert.equal(store.state.activeId, "b");
 });
 
+test("a tap while the page starts waits until it has renewed its session, and spends no token twice", async () => {
+  const autodarts = new FakeAutodarts();
+  const browser = withAutodarts(autodarts, autodarts.issue("a")).add(1, {
+    active: true,
+  });
+  const store = new FakeStore(
+    setActive(park(EMPTY, bob, autodarts.issue("b"), 0), ada),
+  );
+  // The browser just started with Autodarts, whose code takes a moment, and someone taps.
+  browser.renewsAfter = 3;
+  await browser.reload(1);
+  const result = await switchTo(deps(store, browser, autodarts), "b");
+  assert.ok(result.ok);
+  await browser.idle();
+  assert.equal(autodarts.reuses, 0);
+  assert.equal(browser.token, autodarts.live.get("b"));
+  assert.equal(find(store.state, "a")?.token, autodarts.live.get("a"));
+  assert.deepEqual(browser.log.slice(0, 5), [
+    "reload 1",
+    "inject 1",
+    "read 1",
+    "take 1",
+    "release 1",
+  ]);
+});
+
 test("a tap with no Autodarts tab open opens one, switches there and keeps the player before", async () => {
   const autodarts = new FakeAutodarts();
   // Ada played last: her session is in the storage of Autodarts, with no tab open.
@@ -805,6 +958,21 @@ test("settleTab waits until a tab that just loaded has renewed its session", asy
   await settleTab(browser, 1);
   assert.equal(browser.token, "old+");
   assert.ok(browser.waits < SETTLE_ATTEMPTS);
+});
+
+test("settleTab waits for no page that has renewed its session already, or signed someone in since", async () => {
+  for (const startedWith of ["old", null]) {
+    const browser = new FakeBrowser("new").add(1, { active: true });
+    browser.send = () =>
+      Promise.resolve({ token: "new", startedWith, age: 100 });
+    await settleTab(browser, 1);
+    assert.equal(browser.waits, 0, String(startedWith));
+  }
+  // A script that came into a page that ran already can't say what the page started with:
+  // it gets the time that a page usually takes.
+  const browser = new FakeBrowser("old").add(1, { active: true });
+  await settleTab(browser, 1);
+  assert.equal(browser.waits, SETTLE_ATTEMPTS);
 });
 
 test("settleTab gives up on a tab that never answers", async () => {

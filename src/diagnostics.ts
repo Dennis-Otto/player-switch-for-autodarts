@@ -36,6 +36,7 @@ export const EVENT_ACTIONS = [
   "remove",
   "protect",
   "signout",
+  "return",
   "renewal",
   "request",
   "failure",
