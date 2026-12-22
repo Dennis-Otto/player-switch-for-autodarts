@@ -11,16 +11,15 @@ import type { FillResult, SignInForm } from "../src/signin.ts";
 import type { State } from "../src/state.ts";
 import { createStore } from "../src/storage.ts";
 import { createVault, keyStoreIn } from "../src/vault.ts";
-import {
-  type Alarm,
-  type BrowserTab,
-  type ChromeApi,
-  type MessageSender,
-  type Platform,
-  type StartedWorker,
-  type StorageChange,
-  startWorker,
-} from "../src/worker.ts";
+import type {
+  Alarm,
+  BrowserTab,
+  ChromeApi,
+  MessageSender,
+  Platform,
+  StorageChange,
+} from "../src/worker/browser.ts";
+import { type StartedWorker, startWorker } from "../src/worker.ts";
 import { FakeAutodarts } from "./helpers.ts";
 
 export const EXTENSION_ID = "extension-id";
