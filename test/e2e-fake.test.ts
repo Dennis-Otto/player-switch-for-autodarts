@@ -6,7 +6,7 @@ import { X509Certificate } from "node:crypto";
 import { test } from "node:test";
 import { createSecureContext } from "node:tls";
 
-import { parseLobby, readIdentity } from "../src/autodarts.ts";
+import { parseBoards, parseLobby, readIdentity } from "../src/autodarts.ts";
 import {
   ALICE,
   accessTokenOf,
@@ -253,6 +253,51 @@ test("the game service answers 404 for a lobby that it doesn't have", () => {
   assert.deepEqual(
     autodarts.seatsOf("0b5a1c2d-0000-4000-8000-00000000dead"),
     [],
+  );
+});
+
+test("the board service shows a board to its owner and to the accounts it is shared with, and to nobody else", () => {
+  const autodarts = new FakeAutodarts();
+  const boardsOf = (account: typeof ALICE) => {
+    const answer = autodarts.answerBoards("GET", "boards", bearerOf(account));
+    assert.equal(answer.status, 200);
+    // As the extension reads the answer of the real service.
+    return parseBoards(answer.body, account.id).map(({ owner, shared }) => ({
+      owner,
+      shared,
+    }));
+  };
+  assert.deepEqual(boardsOf(ALICE), []);
+
+  autodarts.shareBoard(ALICE, CAROL);
+  const shared = [{ owner: ALICE.id, shared: [CAROL.id] }];
+  assert.deepEqual(boardsOf(ALICE), shared);
+  assert.deepEqual(boardsOf(CAROL), shared);
+  assert.deepEqual(boardsOf(BOB), []);
+
+  // Shared anew, it is the same board, with the accounts that the owner names now.
+  autodarts.shareBoard(ALICE, BOB);
+  assert.deepEqual(boardsOf(ALICE), [{ owner: ALICE.id, shared: [BOB.id] }]);
+  assert.deepEqual(boardsOf(CAROL), []);
+  assert.equal(autodarts.count("boards", ALICE), 3);
+});
+
+test("the board service refuses a request without the access token of an account, and any other path", () => {
+  const autodarts = new FakeAutodarts();
+  for (const bearer of [undefined, "Bearer made-up"]) {
+    assert.equal(
+      autodarts.answerBoards("GET", "boards", bearer).status,
+      401,
+      String(bearer),
+    );
+  }
+  assert.equal(
+    autodarts.answerBoards("POST", "boards", bearerOf(ALICE)).status,
+    404,
+  );
+  assert.equal(
+    autodarts.answerBoards("GET", "boards/1", bearerOf(ALICE)).status,
+    404,
   );
 });
 

@@ -2,12 +2,13 @@
 // with chrome-stub.js in place of Chrome and its made-up accounts, as the pictures of
 // scripts/screenshots.sh show it (capture.py). axe-core checks the list, "Manage
 // accounts", the form of a remembered password, the question before a removal, an
-// error, the join of a lobby, the fill of the sign-in page of Autodarts and the own action of the player who plays at a venue
-// display, in every language and both color schemes, the switcher in the Autodarts page
+// error, the join of a lobby, the fill of the sign-in page of Autodarts, the question
+// for a PIN, the own action of the player who plays at a venue display and the options
+// page, in every language and both color schemes, the switcher in the Autodarts page
 // and the welcome page of the install in every language; the page itself checks that
 // every control is a target of 44 by 44 pixels, that no text is smaller than 12 pixels
-// and that no button text breaks, and that no text of a tile is cut off, in the
-// switcher on monitors upright and across at every zoom too. A walk with the
+// and that no button text breaks, and that no text of a tile or of the options page is
+// cut off, in the switcher on monitors upright and across at every zoom too. A walk with the
 // keyboard alone through every action checks where the focus lands, and the contrast
 // themes of the system and reduced motion get a look of their own.
 //
@@ -182,8 +183,14 @@ function measure(page) {
     const shown = (element) =>
       element.checkVisibility() && element.closest("[inert]") === null;
     const found = [];
-    for (const control of document.querySelectorAll("button, a[href], input")) {
-      const box = control.getBoundingClientRect();
+    for (const control of document.querySelectorAll(
+      "button, a[href], input, select",
+    )) {
+      // A finger hits a checkbox or a radio button through its label, all of it.
+      const target = ["checkbox", "radio"].includes(control.type)
+        ? (control.closest("label") ?? control)
+        : control;
+      const box = target.getBoundingClientRect();
       if (shown(control) && (box.width < 44 || box.height < 44)) {
         found.push(
           `${name(control)} is ${Math.round(box.width)}x${Math.round(box.height)} px, less than 44x44`,
@@ -233,7 +240,12 @@ function cut(page) {
     );
     for (let node = texts.nextNode(); node !== null; node = texts.nextNode()) {
       const element = node.parentElement;
-      if (node.textContent.trim() === "" || !element.checkVisibility()) {
+      if (
+        node.textContent.trim() === "" ||
+        !element.checkVisibility() ||
+        // A text for a screen reader alone, and the choices of a closed list.
+        element.closest(".visually-hidden, option") !== null
+      ) {
         continue;
       }
       const range = document.createRange();
@@ -330,6 +342,14 @@ const control = (id, kind) => `[data-id="demo-${id}"] ${kind}`;
 const LANGUAGES = readdirSync(
   new URL("../../extension/_locales/", import.meta.url),
 ).sort();
+
+// The looks of the views of the venue mode: every language in light, for its words, and
+// two of them in dark as well, for the colors, which no language changes.
+const LOOKS = [
+  ...LANGUAGES.map((lang) => [lang, "light"]),
+  ["en", "dark"],
+  ["de", "dark"],
+];
 
 suite("the popup in axe-core", { skip: browser === null }, () => {
   for (const lang of LANGUAGES) {
@@ -925,28 +945,26 @@ suite("the question for a PIN of the venue mode", {
     assert.equal(await page.locator("dialog.pin[open]").count(), 1);
   }
 
-  test("in the popup and the switcher, in both languages and color schemes", async () => {
+  test("in the popup and the switcher, in every language and both color schemes", async () => {
     for (const page of ["popup", "switcher"]) {
-      for (const lang of ["en", "de"]) {
-        for (const scheme of ["light", "dark"]) {
-          const tab = await open({ page, lang, scheme, pins: true });
-          const view = `the question for a PIN in the ${page}, ${lang}, ${scheme}`;
-          assert.equal(
-            await tab.locator(`${tile("jonasberg")} .pin-mark`).count(),
-            1,
-            "the tile of an account with a PIN shows a lock",
-          );
-          await askForPin(tab, {
-            ok: false,
-            reason: "pin",
-            pin: "player",
-            wrong: true,
-          });
-          assert.notEqual(await tab.textContent(".pin-problem"), "");
-          await check(tab, view);
-          assert.deepEqual(tab.errors, []);
-          await tab.context().close();
-        }
+      for (const [lang, scheme] of LOOKS) {
+        const tab = await open({ page, lang, scheme, pins: true });
+        const view = `the question for a PIN in the ${page}, ${lang}, ${scheme}`;
+        assert.equal(
+          await tab.locator(`${tile("jonasberg")} .pin-mark`).count(),
+          1,
+          "the tile of an account with a PIN shows a lock",
+        );
+        await askForPin(tab, {
+          ok: false,
+          reason: "pin",
+          pin: "player",
+          wrong: true,
+        });
+        assert.notEqual(await tab.textContent(".pin-problem"), "");
+        await check(tab, view);
+        assert.deepEqual(tab.errors, []);
+        await tab.context().close();
       }
     }
   });
@@ -1002,35 +1020,30 @@ suite("the question for a PIN of the venue mode", {
 
   test("the player who plays protects their account below its tile, and then may remove it", async () => {
     for (const page of ["popup", "switcher"]) {
-      for (const lang of ["en", "de"]) {
-        for (const scheme of ["light", "dark"]) {
-          const tab = await open({ page, lang, scheme, manager: true });
-          const view = `the own action of the player in the ${page}, ${lang}, ${scheme}`;
-          const own = control("miakeller", ".own");
-          assert.equal(await tab.isVisible(own), true, view);
-          // The parked players offer nothing of the kind.
-          assert.equal(
-            await tab.isVisible(control("jonasberg", ".own")),
-            false,
-          );
-          await check(tab, view);
-          await tab.click(own);
-          await settle(tab);
-          for (let ask = 0; ask < 2; ask += 1) {
-            assert.equal(await tab.locator("dialog.pin[open]").count(), 1);
-            await tab.keyboard.type("4711");
-            await press(tab, "Enter");
-          }
-          assert.equal(await tab.locator("dialog").count(), 0);
-          assert.equal(
-            await tab.locator(`${control("miakeller", ".own")}.danger`).count(),
-            1,
-            "once the account has a PIN, it offers its removal",
-          );
-          await check(tab, `${view}, with a PIN`);
-          assert.deepEqual(tab.errors, []);
-          await tab.context().close();
+      for (const [lang, scheme] of LOOKS) {
+        const tab = await open({ page, lang, scheme, manager: true });
+        const view = `the own action of the player in the ${page}, ${lang}, ${scheme}`;
+        const own = control("miakeller", ".own");
+        assert.equal(await tab.isVisible(own), true, view);
+        // The parked players offer nothing of the kind.
+        assert.equal(await tab.isVisible(control("jonasberg", ".own")), false);
+        await check(tab, view);
+        await tab.click(own);
+        await settle(tab);
+        for (let ask = 0; ask < 2; ask += 1) {
+          assert.equal(await tab.locator("dialog.pin[open]").count(), 1);
+          await tab.keyboard.type("4711");
+          await press(tab, "Enter");
         }
+        assert.equal(await tab.locator("dialog").count(), 0);
+        assert.equal(
+          await tab.locator(`${control("miakeller", ".own")}.danger`).count(),
+          1,
+          "once the account has a PIN, it offers its removal",
+        );
+        await check(tab, `${view}, with a PIN`);
+        assert.deepEqual(tab.errors, []);
+        await tab.context().close();
       }
     }
   });
@@ -1055,25 +1068,38 @@ suite("the question for a PIN of the venue mode", {
 suite("the options page with the venue mode", {
   skip: browser === null,
 }, () => {
-  test("every part, in both languages and color schemes", async () => {
-    for (const lang of ["en", "de"]) {
-      for (const scheme of ["light", "dark"]) {
-        const page = await open({ page: "options", lang, scheme, pins: true });
-        // Chrome shows the page, whose own background is transparent, in a box of
-        // the colors of its scheme; the stand-in paints that box.
-        await page.addStyleTag({ content: "html { background: Canvas; }" });
-        assert.equal(await page.isVisible("#venue"), true);
-        assert.equal(await page.isVisible("#locked"), false);
-        // The checkbox and the radio buttons are smaller than 44 pixels, but their
-        // labels are the targets: only axe-core checks this page.
-        assert.deepEqual(
-          await violations(page),
-          [],
-          `axe-core finds problems in the options page, ${lang}, ${scheme}`,
-        );
-        assert.deepEqual(page.errors, []);
-        await page.context().close();
+  test("every part, in every language and both color schemes", async () => {
+    for (const [lang, scheme] of LOOKS) {
+      const page = await open({ page: "options", lang, scheme, pins: true });
+      // Chrome shows the page, whose own background is transparent, in a box of
+      // the colors of its scheme; the stand-in paints that box.
+      await page.addStyleTag({ content: "html { background: Canvas; }" });
+      assert.equal(await page.isVisible("#venue"), true);
+      assert.equal(await page.isVisible("#locked"), false);
+      await check(page, `the options page, ${lang}, ${scheme}`);
+      assert.deepEqual(page.errors, []);
+      await page.context().close();
+    }
+  });
+
+  // The list of the house accounts was as wide as the longest name in it, and pushed the
+  // whole page beyond the box in which Chrome shows it.
+  test("no text is cut off in a narrow box, also with a long name, in every language", async () => {
+    for (const lang of LANGUAGES) {
+      const page = await open({
+        page: "options",
+        lang,
+        accounts: 4,
+        pins: true,
+        long: true,
+      });
+      for (const width of [360, 400, 640]) {
+        await page.setViewportSize({ width, height: 720 });
+        await settle(page);
+        await whole(page, `the options page, ${lang}, at ${width} pixels,`);
       }
+      assert.deepEqual(page.errors, []);
+      await page.context().close();
     }
   });
 

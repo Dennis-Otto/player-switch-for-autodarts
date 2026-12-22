@@ -56,7 +56,11 @@ tile isn't saved ([decision 0004](0004-save-a-new-sign-in-only-in-a-window.md)).
 - A tab that closes in the moment between that renewal and the write leaves a spent token
   in the page's storage. The fresh token is parked first, but the next start of Autodarts
   sends the spent one, and Autodarts may end the session for it: the account then signs
-  in again. Saving a session has the same short window.
+  in again. Saving a session has the same short window. **Note of 2026-12-22:** the
+  content script now marks the token before that renewal, and a page that loads while
+  the mark still names its token starts without it, so the spent token is never sent
+  ([development](../development.md#which-tab-a-switch-talks-to)). The account then plays
+  on with the fresh token, after a tap.
 - An answer lost after Autodarts rotated the token, such as a connection reset, looks like
   no answer, so the page keeps a spent token. Its next renewal or the next try sends that
   token again, and the account then signs in again. Saving a session and renewing a parked

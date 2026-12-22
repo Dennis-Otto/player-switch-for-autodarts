@@ -12,7 +12,13 @@ Das steht auf einer Kachel, und das Symbol in der Symbolleiste zeigt, wie viele 
 
 > Player Switch for Autodarts – neu anmelden: Ada und Bob
 
-**Was es bedeutet:** Autodarts nimmt die gespeicherte Sitzung dieses Kontos nicht mehr an, bei einer Erneuerung oder bei einem Tipp, und kein gemerktes Passwort konnte es anmelden. Eine gemerkte Anmeldung, die zu einem anderen Konto als dem der Kachel gehört, gilt ebenfalls als abgelehnt: Die Erweiterung beendet diese Sitzung sofort, damit nie der falsche Spieler unter dieser Kachel spielt. Eine Sitzung endet auch für immer, wenn sich der Spieler auf der Autodarts-Seite abmeldet: Zum Wechseln der Spieler tippst du stattdessen auf eine Kachel. Hat sich danach jemand direkt auf der Seite als anderer Spieler angemeldet, gibt der nächste Tipp oder **Konto hinzufügen** diese Sitzung an die Kachel dieses Spielers, und der abgemeldete Spieler zeigt diese Meldung. Ein Spieler mit gemerktem Passwort zeigt sie nicht: Noch hat nichts dieses Passwort versucht, darum meldet die nächste Erneuerung oder ein Tipp das Konto damit an, und **Zurück nach einer Pause** bringt das Display weiter zu ihm als Hauskonto zurück. Und wurden die Daten der Erweiterung gelöscht, muss sich jedes geparkte Konto auf einmal neu anmelden: Der Schlüssel, der die gespeicherten Sitzungen versiegelt, ging mit, darum lassen sie sich nicht mehr öffnen, und die gemerkten Passwörter sind ebenfalls vergessen.
+**Was es bedeutet:** Autodarts nimmt die gespeicherte Sitzung dieses Kontos nicht mehr an, bei einer Erneuerung oder bei einem Tipp, und kein gemerktes Passwort konnte es anmelden. Die üblichen Gründe:
+
+- **Der Spieler hat sich auf der Autodarts-Seite abgemeldet,** was eine Sitzung für immer beendet: Zum Wechseln der Spieler tippst du stattdessen auf eine Kachel. Hat sich danach jemand direkt auf der Seite als anderer Spieler angemeldet, gibt der nächste Tipp oder **Konto hinzufügen** diese Sitzung an die Kachel dieses Spielers.
+- **Die gemerkte Anmeldung gehört zu einem anderen Konto** als dem der Kachel. Die Erweiterung beendet diese Sitzung sofort, damit nie der falsche Spieler unter dieser Kachel spielt.
+- **Die Daten der Erweiterung wurden gelöscht.** Dann muss sich jedes geparkte Konto auf einmal neu anmelden: Der Schlüssel, der die gespeicherten Sitzungen versiegelt, ging mit, darum lassen sie sich nicht mehr öffnen, und die gemerkten Passwörter sind ebenfalls vergessen.
+
+Ein Spieler mit gemerktem Passwort, der sich auf der Seite abmeldet, zeigt diese Meldung nicht: Noch hat nichts dieses Passwort versucht, darum meldet die nächste Erneuerung oder ein Tipp das Konto damit an, und **Zurück nach einer Pause** bringt das Display weiter zu ihm als Hauskonto zurück.
 
 **Was du tust**, auf einem von zwei Wegen:
 
@@ -92,7 +98,14 @@ und das Popup und die Spieler auf der Autodarts-Seite sagen:
 
 > Diagnose kopiert. Füge sie in das Feld Logs der Meldung ein: Sie enthält keinen Namen, kein Token und kein Passwort.
 
-**Was es bedeutet:** **Diagnose kopieren**, unten im Popup, solange **Konten verwalten** offen ist, hat in die Zwischenablage gelegt, was die Erweiterung über ihre eigene Arbeit weiß: ihre Version, den Browser und seine Sprache, die Version des gespeicherten Formats, wie viele Konten gespeichert sind und wie jedes steht, mit seiner Nummer und nie mit seinem Namen (spielt, bereit oder neu anmelden, ob es sich ein Passwort merkt, seit wann seine Erneuerung fehlschlägt), wann die Erneuerung zuletzt geklappt hat, welche Sperren des Modus für Verein und Kneipe und welche Einstellungen an sind, und die letzten 50 Ereignisse: jeden Wechsel, Beitritt, jedes Speichern und jede Erneuerung, und jede Anfrage an Autodarts, die fehlgeschlagen ist, mit ihrer Zeit, wie sie ausging, und dem HTTP-Status. Sie enthält keinen Namen, Benutzernamen, kein Passwort, keinen Token, keine Konto-ID und keine Adresse. Die Ereignisse bleiben im Browser auf diesem Computer, und **Alle Konten vergessen** löscht sie mit allem anderen.
+**Was es bedeutet:** **Diagnose kopieren**, unten im Popup, solange **Konten verwalten** offen ist, hat in die Zwischenablage gelegt, was die Erweiterung über ihre eigene Arbeit weiß:
+
+- ihre Version, den Browser und seine Sprache und die Version des gespeicherten Formats;
+- wie viele Konten gespeichert sind und wie jedes steht, mit seiner Nummer und nie mit seinem Namen: spielt, bereit oder neu anmelden, ob es sich ein Passwort merkt, und seit wann seine Erneuerung fehlschlägt;
+- wann die Erneuerung zuletzt geklappt hat, und welche Sperren des Modus für Verein und Kneipe und welche Einstellungen an sind;
+- die letzten 50 Ereignisse: jeden Wechsel, Beitritt, jedes Speichern und jede Erneuerung, und jede Anfrage an Autodarts, die fehlgeschlagen ist, mit ihrer Zeit, wie sie ausging, und dem HTTP-Status.
+
+Sie enthält keinen Namen, keinen Benutzernamen, kein Passwort, keinen Token, keine Konto-ID und keine Adresse. Die Ereignisse bleiben im Browser auf diesem Computer, und **Alle Konten vergessen** löscht sie mit allem anderen.
 
 **Was du tust:** Wähle **Problem melden**, füge die Kopie in das Feld *Logs* des Fehlerformulars ein, und lies sie durch, bevor du sie abschickst.
 
@@ -206,7 +219,7 @@ Kann die Erweiterung die Seite nicht ausfüllen, sagt das Popup eines davon:
 
 Dasselbe sagt das Popup sofort und noch bevor sich jemand neu anmelden muss, wenn Autodarts die Erneuerung selbst abgelehnt hat, wie es das tut, wenn seine Anmeldung etwas verlangt, das die Erweiterung noch nicht schickt. Die Erweiterung behält dann jede geparkte Sitzung und erneuert sie nur nicht mehr, sodass sich die Spieler nicht neu anmelden müssen; **Konten verwalten** zeigt, seit wann die Erneuerung fehlschlägt. Aktualisiere bald, bevor Autodarts die behaltenen Sitzungen ablaufen lässt.
 
-**Was du tust:** Melde noch nicht alle neu an. **Bekannte Probleme und Updates** öffnet die Liste der bekannten Probleme. Chrome holt eine neue Version einer Erweiterung innerhalb weniger Stunden von selbst; um sie gleich zu holen, schalte unter `chrome://extensions` den **Entwicklermodus** ein und wähle **Aktualisieren**. Unten in den Spielern und im Popup steht, [welche Version läuft](#which-version). Entpackt installiert? Dann holt Chrome nichts von selbst: Ersetze den Inhalt des Ordners durch den des Zip-Archivs des [neuesten Releases](https://github.com/Dennis-Otto/player-switch-for-autodarts/releases/latest), oder hol den neuesten Quellcode (`git pull`) und führe `npm run build` aus, und wähle unter `chrome://extensions` den Pfeil zum Neuladen von Player Switch, wie im [Schnellstart der README](https://github.com/Dennis-Otto/player-switch-for-autodarts#quick-start). Ist die neue Version da, melde nur die Konten neu an, die es dann noch zeigen.
+**Was du tust:** Melde noch nicht alle neu an. **Bekannte Probleme und Updates** öffnet die Liste der bekannten Probleme. Chrome holt eine neue Version einer Erweiterung innerhalb weniger Stunden von selbst; um sie gleich zu holen, schalte unter `chrome://extensions` den **Entwicklermodus** ein und wähle **Aktualisieren**. Unten in den Spielern und im Popup steht, [welche Version läuft](#which-version). Entpackt installiert? Dann holt Chrome nichts von selbst: Ersetze den Inhalt des Ordners durch den des Zip-Archivs des [neuesten Releases](https://github.com/Dennis-Otto/player-switch-for-autodarts/releases/latest), oder hol den neuesten Quellcode (`git pull`) und führe `npm run build` aus, und wähle unter `chrome://extensions` den Pfeil zum Neuladen von Player Switch, wie [die Installation ohne den Store](index.md#install-from-a-release) es zeigt. Ist die neue Version da, melde nur die Konten neu an, die es dann noch zeigen.
 
 ### Erneuert vor 3 Stunden {#renewed}
 
@@ -437,7 +450,11 @@ Jedes Browserprofil auf jedem Computer behält seine eigenen Konten, und nichts 
 
 ### In welchen Browsern geht es?
 
-Die Erweiterung ist für Google Chrome 140 oder neuer gemacht, unter Windows, macOS, Linux und ChromeOS, und kommt aus [dem Chrome Web Store](https://chromewebstore.google.com/detail/player-switch-for-autodar/gbijblgchbbbkjeibpjaodflfgbgefam?hl=de), der jedes Update von selbst bringt. Browser, die auf Chromium aufbauen, installieren sie ebenso von dort, etwa Chromium auf einem Raspberry Pi, Brave, Opera oder Vivaldi, und Microsoft Edge, sobald unter `edge://extensions` **Erweiterungen aus anderen Stores zulassen** eingeschaltet ist. Firefox 153 oder neuer führt sie auch aus, als temporäres Add-on aus einem Release geladen, denn auf addons.mozilla.org ist sie nicht gelistet: [Welche Browser](index.md#browsers) sagt, wie. Nutze ein normales Fenster eines Browserprofils: Chrome führt in einem Gastfenster keine Erweiterung aus, und Player Switch läuft nicht in Inkognito- oder privaten Fenstern, auch nicht, wenn du Erweiterungen dort erlaubst. Ein solches Fenster hat eine eigene Autodarts-Sitzung, getrennt von der der normalen Fenster, sodass ein Wechsel dort die falsche Sitzung parken würde; öffne Autodarts stattdessen in einem normalen Fenster.
+- **Google Chrome 140 oder neuer,** unter Windows, macOS, Linux und ChromeOS, aus [dem Chrome Web Store](https://chromewebstore.google.com/detail/player-switch-for-autodar/gbijblgchbbbkjeibpjaodflfgbgefam?hl=de), der jedes Update von selbst bringt.
+- **Browser, die auf Chromium aufbauen,** installieren sie ebenso von dort, etwa Chromium auf einem Raspberry Pi, Brave, Opera oder Vivaldi, und Microsoft Edge, sobald unter `edge://extensions` **Erweiterungen aus anderen Stores zulassen** eingeschaltet ist.
+- **Firefox 153 oder neuer** führt sie auch aus, als temporäres Add-on aus einem Release geladen, denn auf addons.mozilla.org ist sie nicht gelistet: [Welche Browser](index.md#browsers) sagt, wie.
+
+Nutze ein normales Fenster eines Browserprofils. Chrome führt in einem Gastfenster keine Erweiterung aus, und Player Switch läuft nicht in Inkognito- oder privaten Fenstern, auch nicht, wenn du Erweiterungen dort erlaubst: Ein solches Fenster hat eine eigene Autodarts-Sitzung, getrennt von der der normalen Fenster, sodass ein Wechsel dort die falsche Sitzung parken würde.
 
 ### Zusammen mit Tools for Autodarts {#tools-for-autodarts}
 
@@ -451,7 +468,11 @@ Ab neun gespeicherten Konten steht über den Kacheln ein Feld **Spieler finden**
 
 ### Welche Version läuft? {#which-version}
 
-Unten in den Spielern auf der Autodarts-Seite, neben dem Hinweis zu den Tasten, und unten im Popup, unter seinen Links, steht, welche Version der Erweiterung auf diesem Display läuft, etwa *Player Switch 1.6.0*. Die Erweiterung liest sie aus sich selbst, also kann sie älter sein als die neueste Version, die der Chrome Web Store und die [Releases](https://github.com/Dennis-Otto/player-switch-for-autodarts/releases) schon zeigen: Chrome sucht nur alle paar Stunden von selbst nach Updates seiner Erweiterungen. Um ein Update gleich zu holen, schalte unter `chrome://extensions` (`edge://extensions` in Edge) den **Entwicklermodus** ein und wähle **Aktualisieren**; öffne dann die Spieler wieder, und sie zeigen die neue Nummer. Eine entpackt installierte Kopie bekommt kein Update von selbst: [Autodarts hat vielleicht geändert, wie die Anmeldung funktioniert](#sign-in-changed) sagt, wie die neue Version hineinkommt. Das temporäre Add-on in Firefox auch nicht: Lade das Zip-Archiv des neuen Releases, wie [Welche Browser](index.md#browsers) es sagt. Was jede Version geändert hat, steht im [Changelog](https://github.com/Dennis-Otto/player-switch-for-autodarts/blob/main/CHANGELOG.md).
+Unten in den Spielern auf der Autodarts-Seite, neben dem Hinweis zu den Tasten, und unten im Popup, unter seinen Links, steht, welche Version der Erweiterung auf diesem Display läuft, etwa *Player Switch 1.6.0*. Sie kann älter sein als die neueste Version, die der Chrome Web Store und die [Releases](https://github.com/Dennis-Otto/player-switch-for-autodarts/releases) schon zeigen: Chrome sucht nur alle paar Stunden von selbst nach Updates seiner Erweiterungen. Was jede Version geändert hat, steht im [Changelog](https://github.com/Dennis-Otto/player-switch-for-autodarts/blob/main/CHANGELOG.md).
+
+- **Ein Update gleich holen:** Schalte unter `chrome://extensions` (`edge://extensions` in Edge) den **Entwicklermodus** ein und wähle **Aktualisieren**; öffne dann die Spieler wieder, und sie zeigen die neue Nummer.
+- **Eine entpackt installierte Kopie** bekommt kein Update von selbst: [Ohne den Store installieren](index.md#install-from-a-release) sagt, wie die neue Version hineinkommt.
+- **Das temporäre Add-on in Firefox** auch nicht: Lade das Zip-Archiv des neuen Releases, wie [Welche Browser](index.md#browsers) es sagt.
 
 ### Alles entfernen
 

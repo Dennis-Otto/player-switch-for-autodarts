@@ -7,7 +7,8 @@
  *
  * A fake Autodarts rotates the refresh tokens as the real one does: a renewed token
  * is spent. Whatever happens, the extension keeps the rule of `switch.ts` and loses
- * no session that it could still use.
+ * no session that it could still use, and a page that loads, also after a tab was lost
+ * halfway through a switch, never sends a token that the extension has spent.
  *
  * The evenings run one action after the other. The last tests let taps and the
  * renewal overlap instead, as a double tap or the alarm during a switch do, with the
@@ -72,6 +73,8 @@ class FakeAutodarts {
   outage: "none" | "throws" | "503" = "none";
   /** The tokens sent to be renewed, in order. */
   readonly renewed: string[] = [];
+  /** The tokens that a renewal of the extension spent: sent once more, each counts as stolen. */
+  readonly rotated = new Set<string>();
   private issued = 0;
 
   /** A new session of the account, as a sign-in in the page or the extension makes one. */
@@ -119,6 +122,7 @@ class FakeAutodarts {
         return Promise.resolve(recordedResponse(REFRESH_DEAD_TOKEN));
       }
       this.spend(token);
+      this.rotated.add(token);
       return Promise.resolve(sessionResponse(account, this.issue(account)));
     }
     if (url.endsWith("/login")) {
@@ -148,7 +152,17 @@ class NoPage extends Error {}
 /** The Autodarts page, where each request of the extension can fail on its own. */
 class Page implements PagePort {
   token: string | null = null;
+  /**
+   * The token that the extension took to renew, until it writes, clears or gives it
+   * back, as `content.ts` marks it for a page that loads in between.
+   */
+  renewing: string | null = null;
   failing = new Set<PageFailure>();
+
+  /** The token that a page which loads now starts with, as `content.ts` leaves it. */
+  get start(): string | null {
+    return this.renewing === this.token ? null : this.token;
+  }
 
   readToken(): Promise<string | null> {
     return this.failing.has("read")
@@ -156,14 +170,20 @@ class Page implements PagePort {
       : Promise.resolve(this.token);
   }
 
-  takeToken(): Promise<string | null> {
-    return this.readToken();
+  async takeToken(): Promise<string | null> {
+    const token = await this.readToken();
+    if (token !== null) {
+      this.renewing = token;
+    }
+    return token;
   }
 
   releaseToken(): Promise<void> {
-    return this.failing.has("release")
-      ? Promise.reject(new NoPage())
-      : Promise.resolve();
+    if (this.failing.has("release")) {
+      return Promise.reject(new NoPage());
+    }
+    this.renewing = null;
+    return Promise.resolve();
   }
 
   writeToken(token: string): Promise<void> {
@@ -171,6 +191,7 @@ class Page implements PagePort {
       return Promise.reject(new NoPage());
     }
     this.token = token;
+    this.renewing = null;
     return Promise.resolve();
   }
 
@@ -179,6 +200,7 @@ class Page implements PagePort {
       return Promise.reject(new NoPage());
     }
     this.token = null;
+    this.renewing = null;
     return Promise.resolve();
   }
 }
@@ -284,6 +306,10 @@ const event = fc.oneof(
   },
   {
     weight: 1,
+    arbitrary: fc.record({ kind: fc.constant("pageReloads" as const) }),
+  },
+  {
+    weight: 1,
     arbitrary: fc.record({
       kind: fc.constant("sessionsEnd" as const),
       id: account,
@@ -369,6 +395,20 @@ async function saveEveryAccount(w: World): Promise<void> {
   }
 }
 
+/**
+ * The page loads anew, as when the person reloads it: it starts with the session that
+ * `content.ts` leaves it, and Autodarts renews that session as it starts.
+ */
+function load({ autodarts, page }: World): void {
+  page.token = page.start;
+  page.renewing = null;
+  const holder = autodarts.holder(page.token);
+  if (page.token !== null && holder !== null) {
+    autodarts.spend(page.token);
+    page.token = autodarts.issue(holder);
+  }
+}
+
 function happen(w: World, step: Event): void {
   const { autodarts, page } = w;
   switch (step.kind) {
@@ -393,6 +433,9 @@ function happen(w: World, step: Event): void {
         autodarts.spend(page.token);
         page.token = null;
       }
+      return;
+    case "pageReloads":
+      load(w);
       return;
     case "sessionsEnd":
       autodarts.endSessions(step.id);
@@ -448,6 +491,10 @@ async function run(w: World, step: Action): Promise<Result> {
         return await removeAccount(deps, step.id);
     }
   } catch (error) {
+    if (error instanceof NoPage) {
+      // The service worker then reloads the tab, or opens another (`withPage`).
+      load(w);
+    }
     return error as Error;
   } finally {
     page.failing = new Set();
@@ -492,6 +539,12 @@ function assertSound(w: World): void {
     state.activeId === null ? false : find(state, state.activeId)?.needsSignIn,
     false,
     "the active account needs no sign-in",
+  );
+  // A page that loads now sends the token that it finds: one that the extension has
+  // spent already would count as stolen, and Autodarts would end the session for it.
+  assert.ok(
+    page.start === null || !autodarts.rotated.has(page.start),
+    "a page that loads would send a spent token once more",
   );
   // Each session that still works has one keeper: two keepers would spend it for each other.
   const keepers = [

@@ -69,16 +69,22 @@ After the install, a welcome page opens with four steps:
   <img src="images/diagrams/adding-a-player.svg" alt="How a new player is saved by itself: After the install, which signs nobody out, or a tap on Add account, which signs the page out, the extension waits ten minutes for a new account. The new player signs in on Autodarts. Each time an Autodarts page has finished loading, the extension looks for the session. Within the ten minutes, it saves the account once, the icon shows a check mark, and the player plays on. After the ten minutes, or once a player was saved, a sign-in is never saved by itself; the icon shows a plus, and Save account in the popup saves it.">
 </picture>
 
-The extension saves a new sign-in by itself only in the ten minutes after **Add account** or the install, only once, and only while no saved account plays: a sign-in later on is never saved without a tap. **Cancel** in the popup or the switcher stops the waiting earlier. A `+` on the icon says that someone is signed in who isn't saved yet, and **Save account** in the popup saves them. **Help** and **Report a problem** at the bottom of the popup lead to the [help](help.md), which explains every message of the extension, and to the bug form, which they fill in with the versions of the extension and the browser alone; **Copy diagnostics** beside them, in **Manage accounts**, adds [the last events](help.md#report) for its field *Logs*, without a name, a token or a password. Below them, and at the bottom of the players on the Autodarts page, stands which version runs on this display, such as *Player Switch 1.6.0*: Chrome fetches an update only every few hours, and [the help](help.md#which-version) says how to fetch it at once.
+The extension saves a new sign-in by itself only in the ten minutes after **Add account** or the install, only once, and only while no saved account plays: a sign-in later on is never saved without a tap. **Cancel** in the popup or the switcher stops the waiting earlier. A `+` on the icon says that someone is signed in who isn't saved yet, and **Save account** in the popup saves them.
+
+At the bottom of the popup:
+
+- **Help** leads to the [help](help.md), which explains every message of the extension.
+- **Report a problem** opens the bug form, filled in with the versions of the extension and the browser alone. **Copy diagnostics** beside it, in **Manage accounts**, adds [the last events](help.md#report) for its field *Logs*, without a name, a token or a password.
+- **The version** that runs on this display stands there and at the bottom of the players on the Autodarts page, such as *Player Switch 1.6.0*. Chrome fetches an update only every few hours, and [the help](help.md#which-version) says how to fetch it at once.
 
 ## On the board display
 
 A board display often runs in fullscreen or as a kiosk, where the toolbar and its popup are out of reach. So the Autodarts page itself carries a round button in a corner, with the picture of the player. A tap on it shows the players over the page in large tiles for a touch screen, with everything the popup has.
 
-- **Keyboard:** <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> opens and closes the players on the page, <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> the popup; the keys <kbd>1</kbd> to <kbd>9</kbd> pick a player and <kbd>Esc</kbd> closes. Change the shortcuts under `chrome://extensions/shortcuts`.
+- **Keyboard:** <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> opens and closes the players on the page, <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> the popup; the keys <kbd>1</kbd> to <kbd>9</kbd> pick a player and <kbd>Esc</kbd> closes. **Change shortcuts** in the **Settings** of the popup changes them.
 - **Any screen:** the tiles fit a monitor upright or across, at any zoom of the page. A few players share the width of the panel, and a long name or a long text in your language wraps onto the next line; nothing is cut off.
 - **A match ends only on purpose:** on the page of a running match, a switch asks first, before it spends a token.
-- **Your corner:** **Settings** in the popup turns the button off or moves it to another corner.
+- **Your corner:** **Settings** in the popup also turns the button off or moves it to another corner.
 - **Many players:** from nine accounts, a field above the tiles finds a player as you type, and **Settings** puts the tiles by name or with the account that played last first ([the help](help.md#many-players)).
 - **Private:** the players open in a page of the extension, in a frame of its own, so the scripts of the Autodarts page can't read the saved accounts.
 
@@ -158,7 +164,13 @@ Over days and weeks, a saved account moves between these states:
 
 - **Google Chrome 140 or newer**, and other browsers built on Chromium 140 or newer, such as Brave, Opera and Vivaldi, from [the Chrome Web Store](https://chromewebstore.google.com/detail/player-switch-for-autodar/gbijblgchbbbkjeibpjaodflfgbgefam), which brings every update on its own, or [from a release](#install-from-a-release).
 - **Microsoft Edge 140 or newer** runs the same package: turn on **Allow extensions from other stores** under `edge://extensions` and install it from [the Chrome Web Store](https://chromewebstore.google.com/detail/player-switch-for-autodar/gbijblgchbbbkjeibpjaodflfgbgefam), or load it [from a release](#install-from-a-release). A listing in Edge Add-ons follows.
-- **Firefox 153 or newer**, such as Firefox 153 ESR, runs the same package, linted with `web-ext lint` and tested in a real Firefox with every change, and every morning in Firefox 153 ESR and the next Firefox. It isn't listed on addons.mozilla.org: unzip [a release](#install-from-a-release) and load its `manifest.json` as a temporary add-on in `about:debugging`, which Firefox removes when it closes. Firefox grants the access to the two Autodarts sites as it loads the add-on, so there is nothing to allow: the add-on's page in `about:addons` shows it under **Permissions and data** as two switches, which stay on ([help](help.md#firefox-site-access)). The same page lists that the add-on sends authentication information, which goes to the sign-in service of Autodarts alone. Firefox can't keep the extension's storage from its script in the Autodarts page, so a display in a club or a pub runs Chrome or Edge: [the security design](security.md#firefox) says why. Firefox for Android is not tested.
+- **Firefox 153 or newer**, such as Firefox 153 ESR, runs the same package, linted with `web-ext lint` and tested in a real Firefox with every change, and every morning in Firefox 153 ESR and the next Firefox. Firefox for Android is not tested.
+
+In Firefox, three things are different:
+
+- **It is a temporary add-on,** since it isn't listed on addons.mozilla.org: unzip [a release](#install-from-a-release), open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on…** and pick its `manifest.json`. Firefox removes it when it closes.
+- **Its access stands on the add-on's page** in `about:addons`, under **Permissions and data**: two switches for the two Autodarts sites, which Firefox turns on as it loads the add-on and which stay on ([help](help.md#firefox-site-access)), and that the add-on sends authentication information, which goes to the sign-in service of Autodarts alone.
+- **Its storage is open to its script in the Autodarts page,** which Firefox can't change, so a display in a club or a pub runs Chrome or Edge: [the security design](security.md#firefox) says why.
 
 ## Install without the store {#install-from-a-release}
 
@@ -183,7 +195,7 @@ A copy loaded this way gets no update by itself, so a display does better with t
 - **Remove account** ends the session of the account at Autodarts before it deletes it, so no copy of it keeps working, and **Forget all accounts** under **Manage accounts** does so for every account and wipes the extension before a display changes hands. Removing the extension alone signs nobody out at Autodarts: [the help](help.md#forget-all) says more.
 - The saved accounts carry the version of their format. Going back to an older version of the extension never wipes accounts that a newer one saved: the older one leaves them untouched, keeps a copy, and the popup asks you to update.
 - It speaks English, German, Dutch, French and Spanish, in the language that Chrome runs in, and English in any other. The help and this website are in English and German; **Help** in Dutch, French or Spanish leads to the English help. [Add a language](development.md#add-a-language) says how another one comes in.
-- It asks only for access to the Autodarts sites, its own storage, a timer for the renewal and the right to run its own script in the Autodarts tabs after an update, or in a tab where it stopped answering. It can't read the address or title of your other tabs, or your browsing history.
+- It asks only for access to the Autodarts sites, its own storage, a timer for the renewal and the right to run its own script in the Autodarts tabs after an update, or in a tab where it stopped answering. It sees the tab in front only after you click its icon, to fill in the sign-in page of Autodarts, and otherwise can't read the address or title of your other tabs, or your browsing history.
 - What comes in the next twelve months, and what won't, is in the [roadmap](roadmap.md).
 
 ## Also for your board {#homedarts}

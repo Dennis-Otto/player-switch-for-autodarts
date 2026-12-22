@@ -2,7 +2,7 @@
  * Properties of the switcher in the page, checked by fast-check on stored settings of
  * any shape, on any address and on any key: the settings always come out valid and
  * keep what is valid, only a match page asks before a switch, every lobby comes out of
- * its address, and a key picks a tile that exists or none.
+ * its address, and a key picks the tile of its number or none.
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -14,7 +14,9 @@ import {
   initialOf,
   isMatchPage,
   isPlayPage,
+  LOBBY_ROUTE,
   lobbyOf,
+  MATCH_ROUTE,
   mustConfirm,
   ORDERS,
   PLAY_ORIGINS,
@@ -81,10 +83,33 @@ test("initialOf answers a letter of the name or the username, never nothing", ()
   );
 });
 
+/** The addresses that only look like Autodarts Play: another scheme, port or host. */
+const lookalike = fc
+  .tuple(
+    fc.constantFrom(
+      (host: string) => `http://${host}`,
+      (host: string) => `https://${host}:8443`,
+      (host: string) => `https://${host}.example.org`,
+      (host: string) => `https://www.${host}`,
+      (host: string) => `https://example.org/${host}`,
+      (host: string) => `https://${host}@example.org`,
+    ),
+    fc.constantFrom(...PLAY_ORIGINS),
+    fc.constantFrom(MATCH_ROUTE, LOBBY_ROUTE, "lobbies"),
+    fc.uuid(),
+  )
+  .map(
+    ([dress, origin, route, id]) =>
+      `${dress(new URL(origin).host)}/${route}/${id}`,
+  );
+
 test("a page outside Autodarts Play is neither a play page, a match nor a lobby", () => {
   fc.assert(
     fc.property(
-      fc.webUrl({ withQueryParameters: true, withFragments: true }),
+      fc.oneof(
+        lookalike,
+        fc.webUrl({ withQueryParameters: true, withFragments: true }),
+      ),
       (url) => {
         fc.pre(!PLAY_ORIGINS.includes(new URL(url).origin));
         assert.ok(!isPlayPage(url));
@@ -130,16 +155,20 @@ test("every lobby of Autodarts Play comes out of its address, and asks before no
   );
 });
 
-test("a key picks a tile that exists, or none", () => {
+test("a key picks the tile of its number, and any other key or number none", () => {
+  // Mostly digits: a string of any shape is hardly ever a key that picks a tile.
+  const key = fc.oneof(
+    { weight: 3, arbitrary: fc.integer({ min: 0, max: 12 }).map(String) },
+    { weight: 1, arbitrary: fc.string() },
+  );
   fc.assert(
-    fc.property(fc.string(), fc.nat(20), (key, count) => {
-      const index = tileForKey(key, count);
-      if (index !== null) {
-        assert.ok(
-          Number.isInteger(index) && index >= 0 && index < count && index < 9,
-        );
-        assert.equal(key, String(index + 1));
-      }
+    fc.property(key, fc.nat(20), (pressed, count) => {
+      const picks = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
+      const index = picks.indexOf(pressed);
+      assert.equal(
+        tileForKey(pressed, count),
+        index !== -1 && index < count ? index : null,
+      );
     }),
   );
 });
