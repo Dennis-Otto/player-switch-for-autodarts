@@ -8,18 +8,44 @@ the next release, or lists the pull requests when there is none.
 
 ## [1.10.0](https://github.com/Dennis-Otto/player-switch-for-autodarts/compare/v1.9.0...v1.10.0) (2026-12-22)
 
-
 ### Features
 
-* show the password while it is typed into Remember password ([#410](https://github.com/Dennis-Otto/player-switch-for-autodarts/issues/410)) ([dc75d61](https://github.com/Dennis-Otto/player-switch-for-autodarts/commit/dc75d6186ac535b0ab86a7f9a591f30e1a594859))
+- **Show password:** in **Manage accounts**, a tap on **Show password** below the field of **Remember password** shows what you type, so a slip on the on-screen keyboard of a touch display shows before Autodarts refuses the password.
 
+### Changed
+
+- **A shorter README, in German too:** it says in a few lines what Player Switch is, for whom it is and how to start, and folds what only some browsers need. [README.de.md](https://github.com/Dennis-Otto/player-switch-for-autodarts/blob/main/README.de.md) says the same in German.
+- **The help and the privacy policy read better on a phone:** long paragraphs became lists, and the picture of where the data goes shows the sign-in page that **Fill in sign-in** fills in.
 
 ### Bug fixes
 
-* a README that starts with the start, in German too, and settings that hold long names ([#409](https://github.com/Dennis-Otto/player-switch-for-autodarts/issues/409)) ([fd3bd3b](https://github.com/Dennis-Otto/player-switch-for-autodarts/commit/fd3bd3b59b96fbfd5e5f87f98652a07ac69e1e94))
-* correct the texts in four languages and what the checks overlook ([#408](https://github.com/Dennis-Otto/player-switch-for-autodarts/issues/408)) ([b309f2a](https://github.com/Dennis-Otto/player-switch-for-autodarts/commit/b309f2ae4519ff4eb3f9d782fae3d569da989ded))
-* keep every session at a tap while Autodarts starts, and return to a signed-out house account ([#413](https://github.com/Dennis-Otto/player-switch-for-autodarts/issues/413)) ([0849a45](https://github.com/Dennis-Otto/player-switch-for-autodarts/commit/0849a45b817cf02938629d14998c394434134554))
-* keep the keyboard, the PINs and the filter on the player in front ([#411](https://github.com/Dennis-Otto/player-switch-for-autodarts/issues/411)) ([826a1ba](https://github.com/Dennis-Otto/player-switch-for-autodarts/commit/826a1ba0b0296a9ec9bad2237735ee9a55f67dc6))
+- On a display with nine or more accounts, a typed name that no player has no longer leads the keyboard to **Add account**, where Enter signed the display out. The next letter or Backspace goes on in the field, and Enter plays the first player that shows.
+- The field that finds a player finds names with letters that a keyboard may not have: *michal* finds *Michał*, *sorensen* finds *Sørensen* and *strauss* finds *Strauß*, also in a browser in Turkish.
+- After a click with the mouse on the number pad of a PIN, the keyboard goes on with the PIN and Enter confirms it. Until now, Enter typed the last digit once more, and the digits of the keyboard got lost.
+- The players that lie open over the Autodarts page stay usable when the page goes into fullscreen or out of it, and the page behind them takes no tap.
+- Too many wrong PINs now say how long you still wait, such as *in 42 seconds*, instead of always a minute.
+- **Remember password** starts with the username of the player, so only the password is left to type.
+- In the settings, the keyboard and a screen reader keep their place after **Remove PIN** and **Remove manager PIN**, and a changed keyboard shortcut shows as soon as you come back to the page.
+- **No lost session at a tap while Autodarts starts:** a tap in the moment after the Autodarts page loaded, as right after the computer started, could send the session of the player on the page to Autodarts twice, which ends it, and that player had to sign in again. The same could happen at a switch with a second Autodarts tab open. Player Switch now waits until the page has renewed its session, also on a slow computer whose page takes longer than eight seconds to start.
+- **A new account is saved at once:** after a sign-in on a page whose pictures load longer than its code, saving the account took about nine seconds, and the popup stayed empty for as long.
+- **The house account comes back:** with **Return after a break** in the venue mode, a display whose house account someone signed out on the Autodarts page stayed signed out until somebody opened the popup. It now returns to the house account when that account remembers its password.
+- **Nobody is sent away as they play:** the return after a break no longer switches to the house account when a player touches the display while Player Switch waits for Autodarts.
+- **Sign in again shows in time:** a player who signed out on the Autodarts page while the popup was open kept a tile that looked ready after the next switch, and only failed at the tap. The tile now says **Sign in again**, and the badge counts it.
+- **Sessions outlive a change at Autodarts:** when Autodarts changes what it says of an account, so that Player Switch can't read it until an update, a tap, **Add account** or **Save account** no longer costs the player the session.
+- **Copy diagnostics** shows the last events in Firefox again, where a failure at each start of the extension filled the list, and it now says when the display returned after a break.
+- **A clock that is set back** no longer locks the PINs for longer than a minute, or keeps the display from returning after a break, until it catches up.
+
+### Fixed
+
+- **Settings with a long player name:** in the settings of the extension, the list of the house accounts was as wide as the longest name in it, and pushed the page beyond its box. It now keeps to the width of the page.
+- **Save** in **Remember password** asks for the username or the password when its field is empty; until now, nothing happened.
+- The form of **Remember password** forgets what was typed into it as it closes, so the next person at a shared display finds no password in it.
+- **Dutch:** the hint of the keys and the texts about a PIN name the last number too: the keys 1 to 9, and 4 to 8 digits.
+- **French and German:** no line of the popup begins with a colon, a question mark or three dots any more, as these marks stay with the word before them.
+- **French, Spanish and German:** the tiles, the popup, the settings and the switcher each have one name in every text.
+- **No board shared** is as large in the players on the Autodarts page as **Join the lobby** below it, for a finger at the board.
+- **The guide for a shared display:** its checklist is a plain list now, which a screen reader reads without eight checkboxes that have no name.
+- **Firefox for Android:** the manifest asks for version 153, as for Firefox on a computer, instead of 142, which nothing tests.
 
 ## [1.9.0](https://github.com/Dennis-Otto/player-switch-for-autodarts/compare/v1.8.0...v1.9.0) (2026-12-14)
 
