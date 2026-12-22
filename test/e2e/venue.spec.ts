@@ -1,5 +1,6 @@
 // The venue mode for a club or pub, against the fake Autodarts of fixtures.ts: the
 // PINs that the service worker checks, whichever view asks it.
+import { SESSION_KEY } from "../../src/autodarts.ts";
 import {
   ALICE,
   BOB,
@@ -222,4 +223,35 @@ test("the return after a break looks once a minute while it is on, and a tap on 
   await expect
     .poll(() => display.worker.evaluate(() => chrome.alarms.get("venue-idle")))
     .toBeUndefined();
+});
+
+test("after a break, the display returns to a house account that someone signed out on the page", async ({
+  display,
+}) => {
+  const page = await display.openAutodarts();
+  const popup = await display.saveAccounts(page, [ALICE, BOB]);
+  await popup.page.evaluate(
+    (request) => chrome.runtime.sendMessage({ type: "popup", ...request }),
+    {
+      action: "remember",
+      id: BOB.id,
+      username: BOB.username,
+      password: BOB.password,
+    },
+  );
+  await venue(popup, { action: "idle", minutes: 5, house: BOB.id });
+  await popup.page.close();
+  await page.evaluate(
+    (key) => window.localStorage.removeItem(key),
+    SESSION_KEY,
+  );
+  await page.reload();
+  await expectPlayer(page, null);
+
+  // The last input was long ago, and the look of this minute comes now.
+  await display.worker.evaluate(async () => {
+    await chrome.storage.session.set({ venueActivity: 1 });
+    await chrome.alarms.create("venue-idle", { when: Date.now() });
+  });
+  await expectPlayer(page, BOB);
 });

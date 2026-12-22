@@ -562,6 +562,14 @@ function assertSound(w: World): void {
       holder === null || holder === profile.id,
       `${profile.id} keeps a session of ${holder}`,
     );
+    // Off the page, with no session and no password, only a person signs it in again.
+    if (
+      profile.id !== state.activeId &&
+      profile.token === null &&
+      profile.credentials === null
+    ) {
+      assert.ok(profile.needsSignIn, `${profile.id} only seems ready`);
+    }
   }
 }
 

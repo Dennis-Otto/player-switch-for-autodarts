@@ -318,7 +318,26 @@ test("adoptCurrentSession does nothing without a session in the page", async () 
   assert.deepEqual([result.ok, result.ok && result.identity], [true, null]);
   const { state } = result;
   assert.equal(state.activeId, null);
+  // Ada's session left the page with a sign-out there, and nothing else signs her in.
+  assert.equal(find(state, "a")?.needsSignIn, true);
   assert.equal(store.saves, 1);
+});
+
+test("adoptCurrentSession says that the account that seemed to play lost its session", async () => {
+  // Ada played, and someone signed in as Bob right in the page, or the session is dead.
+  for (const [token, playing] of [
+    ["pb", "b"],
+    ["dead", null],
+  ] as const) {
+    const store = new FakeStore(setActive(EMPTY, ada));
+    const result = await adoptCurrentSession(
+      deps(store, new FakePage(token), renewing({ pb: ["b", "fb"] })),
+    );
+    assert.ok(result.ok);
+    assert.equal(store.state.activeId, playing);
+    assert.equal(find(store.state, "a")?.token, null);
+    assert.equal(find(store.state, "a")?.needsSignIn, true, token);
+  }
 });
 
 test("adoptCurrentSession drops a dead session", async () => {
@@ -886,6 +905,25 @@ test("a session in the page that Autodarts refuses is parked nowhere, and the pa
   assert.ok(out.ok);
   assert.equal(stale.token, null);
   assert.equal(find(out.state, "a")?.needsSignIn, true);
+});
+
+test("a player who signed out on the page has to sign in again after the next switch or sign-out", async () => {
+  for (const leave of [
+    (board: Deps) => switchTo(board, "b"),
+    signOutForNewAccount,
+    leaveDisplay,
+  ]) {
+    const store = new FakeStore(adaPlays());
+    const page = new FakePage(null);
+    const result = await leave(
+      deps(store, page, renewing({ tb: ["b", "fb"] })),
+    );
+    assert.ok(result.ok);
+    // Her tile would seem ready otherwise, and fail at the tap.
+    assert.equal(find(store.state, "a")?.token, null);
+    assert.equal(find(store.state, "a")?.needsSignIn, true);
+    assert.deepEqual(store.state, result.state);
+  }
 });
 
 test("an account that remembers its password and lost its session on the page is left ready, and the renewal signs it in", async () => {
@@ -2093,6 +2131,87 @@ test("a remembered sign-in whose account can't be read ends and counts as a prob
   // The dead token stays for the next try, as on any problem that may pass.
   assert.equal(find(store.state, "a")?.token, "dead");
   assert.equal(find(store.state, "a")?.needsSignIn, false);
+});
+
+/** Autodarts after a change of its access tokens, which name no account that the extension can read. */
+const renewsUnreadable = (): Deps["fetcher"] => router({ refresh: unreadable });
+
+test("a switch keeps the fresh session of an account whose access token can't be read", async () => {
+  const store = new FakeStore(park(EMPTY, ada, "ta", 0));
+  const page = new FakePage(null);
+  const result = await switchTo(deps(store, page, renewsUnreadable()), "a");
+  assert.deepEqual([result.ok, result.reason], [false, "unreachable"]);
+  // The parked token is spent: without the fresh one, Ada would have to sign in again.
+  assert.equal(find(store.state, "a")?.token, "nobody");
+  assert.equal(find(store.state, "a")?.needsSignIn, false);
+  assert.equal(page.token, null);
+});
+
+test("the page keeps its session when nobody can say whose it is", async () => {
+  for (const act of [
+    adoptCurrentSession,
+    (board: Deps) => switchTo(board, "b"),
+    signOutForNewAccount,
+    leaveDisplay,
+  ]) {
+    const store = new FakeStore(adaPlays());
+    const page = new FakePage("pa");
+    const result = await act(
+      deps(
+        store,
+        page,
+        router({
+          refresh: (_url, init) =>
+            String(init.body).includes('"tb"')
+              ? Promise.resolve(sessionResponse("b", "fb"))
+              : unreadable(),
+        }),
+      ),
+    );
+    assert.deepEqual([result.ok, result.reason], [false, "unreachable"]);
+    // The token that the page held is spent, so it gets the fresh one and plays on.
+    assert.equal(page.token, "nobody");
+    assert.equal(page.clears, 0);
+    assert.equal(store.state.activeId, "a");
+  }
+});
+
+test("a new sign-in whose account can't be read stays on the page, and no load of the page tries again", async () => {
+  const store = new FakeStore(startAdding(EMPTY, 2000));
+  const page = new FakePage("in-page");
+  const fetcher = counting(renewsUnreadable());
+  const first = await adoptNewSignIn(deps(store, page, fetcher));
+  assert.equal(first.kind, "waiting");
+  assert.equal(page.token, "nobody");
+  // Each try reloads the page, whose load would start the next one.
+  const again = await adoptNewSignIn(deps(store, page, fetcher));
+  assert.equal(again.kind, "idle");
+  assert.equal(fetcher.calls, 1);
+  assert.deepEqual(page.writes, ["nobody"]);
+});
+
+test("a removal leaves the page signed in when nobody can say whose session it holds, and says so", async () => {
+  const store = display();
+  const page = new FakePage("ta");
+  const removal = await removeAccount(
+    deps(store, page, renewsUnreadable()),
+    "a",
+  );
+  assert.deepEqual(outcome(removal), { kind: "removed", ended: false });
+  assert.equal(page.token, "nobody");
+  assert.equal(page.clears, 0);
+  assert.equal(find(store.state, "a"), undefined);
+});
+
+test("a join keeps the fresh session of an account whose access token can't be read", async () => {
+  const store = new FakeStore(park(EMPTY, bob, "tb", 0));
+  const result = await joinLobbyAs(
+    deps(store, new FakePage(null), renewsUnreadable()),
+    "b",
+    "lobby",
+  );
+  assert.deepEqual(!result.ok && result.reason, "unreachable");
+  assert.equal(find(store.state, "b")?.token, "nobody");
 });
 
 /** The fetch of the check at "Remember password": its sign-in, and each session it ends. */

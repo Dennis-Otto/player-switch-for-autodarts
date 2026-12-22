@@ -430,8 +430,10 @@ export type PinCheck =
 /**
  * Checks the PIN that a request carries against the hash that guards it, and counts the
  * wrong ones: the fifth in a row locks every PIN for a minute. A right PIN passes but
- * leaves the count alone; the row ends a minute after its last wrong PIN. A request that nothing guards passes, and one that carries no PIN asks for
- * it, either without a check or a count.
+ * leaves the count alone; the row ends a minute after its last wrong PIN. A request that
+ * nothing guards passes, and one that carries no PIN asks for it, either without a check
+ * or a count. A clock that went back starts the minute of a lock again: it would last
+ * until the clock catches up otherwise.
  */
 export async function checkPin(
   guard: PinHash | null,
@@ -443,11 +445,15 @@ export async function checkPin(
   if (guard === null) {
     return { check: { kind: "ok" }, lockout };
   }
-  if (now < lockout.until) {
+  const locked = lockout.until - now;
+  if (locked > LOCKOUT_MS) {
     return {
-      check: { kind: "locked", retryInMs: lockout.until - now },
-      lockout,
+      check: { kind: "locked", retryInMs: LOCKOUT_MS },
+      lockout: { failures: 0, last: now, until: now + LOCKOUT_MS },
     };
+  }
+  if (locked > 0) {
+    return { check: { kind: "locked", retryInMs: locked }, lockout };
   }
   if (pin === undefined || pin === null) {
     return { check: { kind: "ask" }, lockout };
@@ -513,8 +519,9 @@ export type IdleStep =
  * ended. A lobby that waits for players stretches the break to `LOBBY_STRETCH` times
  * its length, so that nobody has to tap the screen while an opponent joins, and a lobby
  * left alone still returns the display in the end. With no input known yet, as after a
- * restart of the browser, the break starts now. A house account that has to sign in
- * again can't take over the page, so the page signs out instead.
+ * restart of the browser, the break starts now, and so it does when the clock went back
+ * behind the last input. A house account that has to sign in again can't take over the
+ * page, so the page signs out instead.
  */
 export function idleTick(input: IdleInput): {
   step: IdleStep;
@@ -527,7 +534,7 @@ export function idleTick(input: IdleInput): {
   if (input.matchRunning) {
     return { step: { kind: "match" }, lastActivity: now };
   }
-  const lastActivity = input.lastActivity ?? now;
+  const lastActivity = Math.min(input.lastActivity ?? now, now);
   const stretch = input.lobbyOpen ? LOBBY_STRETCH : 1;
   if (now - lastActivity < venue.idleMinutes * stretch * MINUTE) {
     return { step: { kind: "wait" }, lastActivity };

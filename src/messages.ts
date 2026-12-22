@@ -151,6 +151,12 @@ export type PageRequest =
 /** What the content script answers to "read" and "take": the session of the page, or null. */
 export interface TokenReply {
   readonly token: string | null;
+  /**
+   * From a script that saw the page start: the session that the page started with, or null
+   * for none. The same one in `token` says that the page has yet to renew it, another one
+   * that it has, or that someone signed in since.
+   */
+  readonly startedWith?: string | null;
 }
 
 /** What the content script answers to any other request: whether it did it. */

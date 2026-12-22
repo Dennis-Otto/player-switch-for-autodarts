@@ -188,12 +188,30 @@ async function deliver(
   throw new NoPageError();
 }
 
+/** The session of the page in the answer to a read or a take, or null for none. */
 function tokenOf(reply: unknown): string | null {
   if (typeof reply !== "object" || reply === null) {
     return null;
   }
   const { token } = reply as { token?: unknown };
   return typeof token === "string" ? token : null;
+}
+
+/**
+ * Whether the page has renewed the session that it started with, as Autodarts does when
+ * it starts, by the answer to a read or a take: "renewed" too when someone signed in or
+ * out since, or "starting" while that renewal is still to come. "unknown" from a content
+ * script that came into a page that ran already.
+ */
+function progressOf(reply: unknown): "starting" | "renewed" | "unknown" {
+  if (typeof reply !== "object" || reply === null) {
+    return "unknown";
+  }
+  const { startedWith } = reply as { startedWith?: unknown };
+  if (startedWith === undefined) {
+    return "unknown";
+  }
+  return startedWith === tokenOf(reply) ? "starting" : "renewed";
 }
 
 /**
@@ -225,6 +243,9 @@ async function change(
   }
 }
 
+const TAKE: PageRequest = { type: "page", action: "take" };
+const RELEASE: PageRequest = { type: "page", action: "release" };
+
 /**
  * The page of `switch.ts`, in the Autodarts tab in front, or in the `preferred` tab
  * while it is open, such as the one whose switcher the person tapped.
@@ -240,15 +261,20 @@ export function createPage(tabs: TabsPort, preferred?: number): PagePort {
       return tokenOf(reply);
     },
     async takeToken() {
-      const { reply } = await deliver(
-        tabs,
-        { type: "page", action: "take" },
-        preferred,
-      );
-      return tokenOf(reply);
+      const { reply, tab } = await deliver(tabs, TAKE, preferred);
+      const token = tokenOf(reply);
+      if (token === null || progressOf(reply) !== "starting") {
+        return token;
+      }
+      // The page just started and is about to renew this very session, as at a tap right
+      // after the browser started: the token would reach Autodarts twice. So the page gets
+      // it back, and the time to renew it.
+      await deliver(tabs, RELEASE, preferred);
+      await settleTab(tabs, tab.id);
+      return tokenOf((await deliver(tabs, TAKE, preferred)).reply);
     },
     async releaseToken() {
-      await deliver(tabs, { type: "page", action: "release" }, preferred);
+      await deliver(tabs, RELEASE, preferred);
     },
     writeToken(token) {
       return change(tabs, { type: "page", action: "write", token }, preferred);
@@ -295,29 +321,55 @@ export async function showPage(tabs: TabsPort): Promise<void> {
 }
 
 /**
+ * Looks at a tab until its content script answers, as while the tab loads, and gives the
+ * session that it answers, or null for none.
+ */
+async function answered(tabs: TabsPort, tabId: number): Promise<string | null> {
+  let token = await look(tabs, tabId);
+  for (let attempt = 1; token === undefined; attempt += 1) {
+    if (attempt === ANSWER_ATTEMPTS) {
+      throw new NoPageError();
+    }
+    await tabs.wait(POLL_MS);
+    token = await look(tabs, tabId);
+  }
+  return token;
+}
+
+/** Whether a tab still shows Autodarts: it is neither closed nor at another address. */
+async function isOpen(tabs: TabsPort, tabId: number): Promise<boolean> {
+  return (await tabs.query()).some((tab) => tab.id === tabId);
+}
+
+/**
  * Waits until a tab that loads can take a switch: until its content script answers,
  * and then until the page has renewed the session it started with. Autodarts renews
  * its session as it starts, which spends the token in `localStorage`; a switch that
  * parked that token before would park a spent one. When the page renews nothing,
  * the wait ends after `SETTLE_ATTEMPTS` looks.
+ *
+ * A tab that was told to reload still answers from the page before until the next one
+ * arrives, and between the two no content script answers for a moment. That gap is no
+ * end of the wait: the next page has yet to start with the session.
  */
 async function settle(tabs: TabsPort, tabId: number): Promise<void> {
-  let start = await look(tabs, tabId);
-  for (let attempt = 1; start === undefined; attempt += 1) {
-    if (attempt === ANSWER_ATTEMPTS) {
-      throw new NoPageError();
-    }
-    await tabs.wait(POLL_MS);
-    start = await look(tabs, tabId);
-  }
+  const start = await answered(tabs, tabId);
   if (start === null) {
     // No session in the page, so there is nothing that it could renew.
     return;
   }
   for (let attempt = 0; attempt < SETTLE_ATTEMPTS; attempt += 1) {
     await tabs.wait(POLL_MS);
-    if ((await look(tabs, tabId)) !== start) {
-      // Renewed, ended, or the tab went away, which the switch then finds.
+    let token = await look(tabs, tabId);
+    if (token === undefined) {
+      if (!(await isOpen(tabs, tabId))) {
+        // The tab went away, which the switch then finds.
+        return;
+      }
+      token = await answered(tabs, tabId);
+    }
+    if (token !== start) {
+      // Renewed, or ended.
       return;
     }
   }
@@ -326,10 +378,17 @@ async function settle(tabs: TabsPort, tabId: number): Promise<void> {
 /**
  * Waits until an Autodarts tab that just loaded has renewed the session it started
  * with, or until it has had time to: then its token can be read without racing the
- * page. A tab that doesn't answer ends the wait as well.
+ * page. A page that has renewed it already, as one whose pictures load longer than its
+ * code does, needs no wait, and a tab that doesn't answer ends the wait as well. Not for
+ * a tab that is told to reload: its page before still answers for a moment (`settle`).
  */
-export function settleTab(tabs: TabsPort, tabId: number): Promise<void> {
-  return settle(tabs, tabId).catch(() => undefined);
+export async function settleTab(tabs: TabsPort, tabId: number): Promise<void> {
+  const reply = await tabs
+    .send(tabId, { type: "page", action: "read" })
+    .catch(() => null);
+  if (progressOf(reply) !== "renewed") {
+    await settle(tabs, tabId).catch(() => undefined);
+  }
 }
 
 /**

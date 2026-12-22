@@ -185,6 +185,9 @@ test("a browser that can't keep the storage from the content scripts leaves a tr
   assert.deepEqual(fake.logs, [
     "Player Switch: keeping the saved accounts from the Autodarts page failed.",
   ]);
+  // Firefox fails so at each start of the worker, once a minute while the venue mode
+  // returns the display: its ring of events would soon hold nothing else.
+  assert.equal(fake.local.data.has(DIAGNOSTICS_KEY), false);
 
   const failing = browser();
   failing.action.setBadgeTextColor = () => Promise.reject(new Error("old"));
@@ -302,9 +305,10 @@ test("a renewal whose request Autodarts refuses itself keeps the sessions, retri
   assert.equal(reply.view.updateHint, true);
 });
 
-test("Autodarts gets at most 20 seconds for a request", async () => {
+test("Autodarts gets at most 20 seconds for a request", async (t) => {
   const fake = browser();
   await twoPlayers(fake);
+  const timeout = t.mock.method(AbortSignal, "timeout");
   const signals: (AbortSignal | null | undefined)[] = [];
   const platform = fake.platform();
   const fetcher = counting((url, init) => {
@@ -315,8 +319,11 @@ test("Autodarts gets at most 20 seconds for a request", async () => {
   await startWorker(fake, { ...platform, fetch: fetcher }).ready;
   fake.alarms.onAlarm.fire({ name: REFRESH_ALARM });
   await until(() => fetcher.calls === 1, "the request");
-  assert.ok(signals[0] instanceof AbortSignal);
   assert.equal(REQUEST_TIMEOUT_MS, 20_000);
+  const [limit] = timeout.mock.calls;
+  assert.deepEqual(limit?.arguments, [REQUEST_TIMEOUT_MS]);
+  assert.ok(signals[0] instanceof AbortSignal);
+  assert.equal(signals[0], limit?.result);
 });
 
 test("a request with a shorter limit of its own, as that of the boards, ends at the sooner one", async () => {
@@ -348,7 +355,17 @@ test("the install waits for the first account, opens the welcome page and gives 
 
 test("an update seals the accounts in the format of this version and gives the open tabs the new script, without a welcome", async () => {
   const fake = browser();
-  await twoPlayers(fake);
+  // A version up to 0.2.0 kept each session and password in plain text.
+  fake.local.data.set(ACCOUNTS_KEY, {
+    profiles: [
+      {
+        ...bob,
+        token: "rt-in-plain-text",
+        credentials: { username: "bob", password: "pw-in-plain-text" },
+      },
+    ],
+    activeId: null,
+  });
   await started(fake);
   const tab = fake.addTab({ blocked: true, answers: false });
   fake.runtime.onInstalled.fire({ reason: "update" });
@@ -356,6 +373,12 @@ test("an update seals the accounts in the format of this version and gives the o
   await settle();
   assert.deepEqual(fake.opened, []);
   assert.deepEqual(fake.logs, []);
+  const stored = fake.local.data.get(ACCOUNTS_KEY) as { version?: number };
+  assert.equal(stored.version, STATE_VERSION);
+  assert.ok(!JSON.stringify(stored).includes("in-plain-text"));
+  const sealed = find(await accounts(fake), "bob");
+  assert.equal(sealed?.token, "rt-in-plain-text");
+  assert.equal(sealed?.credentials?.password, "pw-in-plain-text");
 });
 
 test("failures of an install or an update leave a trace", async () => {
@@ -1631,6 +1654,39 @@ test("after a break the display returns to the house account, never during a mat
   await settle();
   assert.equal((await accounts(fake)).activeId, "bob");
   assert.equal(fake.autodarts.reuses, 0);
+  // A report of a display that changed by itself says when it returned, once.
+  assert.deepEqual(fake.local.data.get(DIAGNOSTICS_KEY), [
+    { at: fake.clock, action: "return", outcome: "ok", status: null },
+  ]);
+});
+
+test("a house account that Autodarts turns away leaves its trace in the ring, and one that it can't reach only its request", async () => {
+  const fake = browser();
+  await twoPlayers(fake);
+  fake.local.data.set(VENUE_KEY, { idleMinutes: 5, house: "bob" });
+  fake.sessionArea.data.set(ACTIVITY_KEY, fake.clock - 10 * MINUTE);
+  fake.addTab();
+  await started(fake);
+  const events = () =>
+    ((fake.local.data.get(DIAGNOSTICS_KEY) ?? []) as DiagnosticEvent[]).map(
+      ({ action, outcome }) => [action, outcome],
+    );
+
+  fake.broken.add("fetch");
+  fake.alarms.onAlarm.fire({ name: IDLE_ALARM });
+  await until(() => events().length > 0, "the request");
+  await settle();
+  assert.deepEqual(events(), [["request", "TypeError"]]);
+
+  fake.broken.delete("fetch");
+  fake.autodarts.live.delete("bob");
+  fake.alarms.onAlarm.fire({ name: IDLE_ALARM });
+  await until(() => events().length > 2, "the return");
+  assert.deepEqual(events().slice(1), [
+    ["request", "http"],
+    ["return", "signin"],
+  ]);
+  assert.equal(find(await accounts(fake), "bob")?.needsSignIn, true);
 });
 
 test("a lobby that waits for players holds the display past the break, and the list of lobbies doesn't", async () => {
@@ -1727,12 +1783,79 @@ test("the return after a break does nothing while it is off or with no Autodarts
   assert.equal((await accounts(fake)).activeId, "ada");
   assert.deepEqual(fake.logs, []);
 
+  fake.addTab();
   fake.sessionArea.failing.get = true;
   fake.alarms.onAlarm.fire({ name: IDLE_ALARM });
   await until(() => fake.logs.length === 1, "the trace");
   assert.deepEqual(fake.logs, [
     "Player Switch: the return after a break failed.",
   ]);
+});
+
+test("after a break a display whose house account signed out on the page returns to it with its remembered password", async () => {
+  const fake = browser();
+  await twoPlayers(fake, (state) =>
+    rememberCredentials(state, "ada", { username: "ada", password: "pw" }),
+  );
+  fake.autodarts.passwords.set("ada", { id: "ada", password: "pw" });
+  fake.local.data.set(VENUE_KEY, { idleMinutes: 5, house: "ada" });
+  fake.sessionArea.data.set(ACTIVITY_KEY, fake.clock - 10 * MINUTE);
+  fake.addTab();
+  await started(fake);
+  // Someone signed out on the Autodarts page and left, and nobody opened the popup since.
+  fake.pageToken = null;
+
+  fake.alarms.onAlarm.fire({ name: IDLE_ALARM });
+  await until(() => fake.pageToken?.startsWith("ada") === true, "the return");
+  await settle();
+  assert.equal((await accounts(fake)).activeId, "ada");
+  assert.deepEqual(fake.autodarts.logins, ["ada"]);
+});
+
+test("the look for the end of a break says when a player signed out on the page, who then has to sign in again", async () => {
+  const fake = browser();
+  await twoPlayers(fake);
+  fake.local.data.set(VENUE_KEY, { idleMinutes: 5 });
+  fake.sessionArea.data.set(ACTIVITY_KEY, fake.clock - 10 * MINUTE);
+  fake.addTab();
+  await started(fake);
+  fake.pageToken = null;
+
+  fake.alarms.onAlarm.fire({ name: IDLE_ALARM });
+  await until(() => fake.badge.text === "1", "the badge");
+  assert.equal(find(await accounts(fake), "ada")?.needsSignIn, true);
+  assert.equal(fake.badge.title, "badgeTitle: ada");
+});
+
+test("a player who touches the display while the look waits for a renewal isn't sent away", async () => {
+  const fake = browser();
+  await twoPlayers(fake);
+  fake.local.data.set(VENUE_KEY, { idleMinutes: 5, house: "bob" });
+  fake.sessionArea.data.set(ACTIVITY_KEY, fake.clock - 10 * MINUTE);
+  const tab = fake.addTab();
+  const platform = fake.platform();
+  let answer: () => void = () => {};
+  const slow = new Promise<void>((resolve) => {
+    answer = resolve;
+  });
+  const fetcher = counting(async (url, init) => {
+    await slow;
+    return fake.autodarts.fetch(url, init);
+  });
+  const { startWorker } = await import("../src/worker.ts");
+  await startWorker(fake, { ...platform, fetch: fetcher }).ready;
+  await settle();
+  // Bob's renewal holds the accounts as the break ends, and the look waits behind it.
+  fake.alarms.onAlarm.fire({ name: REFRESH_ALARM });
+  await until(() => fetcher.calls === 1, "the renewal");
+  fake.alarms.onAlarm.fire({ name: IDLE_ALARM });
+  await settle();
+  await fake.send({ type: "activity" }, { id: EXTENSION_ID, url: PLAY, tab });
+  answer();
+  await settle(100);
+  assert.equal((await accounts(fake)).activeId, "ada");
+  assert.ok(fake.pageToken?.startsWith("ada"));
+  assert.equal(fake.sessionArea.data.get(ACTIVITY_KEY), fake.clock);
 });
 
 test("the keyboard shortcut toggles the switcher in the Autodarts tab in front, also in a tab from before an update", async () => {
@@ -1862,6 +1985,24 @@ test("a page that loaded without a new sign-in keeps the badge current a few tim
   fake.tabs.onUpdated.fire(tab.id, { status: "complete" }, tab);
   await until(() => fake.logs.length === 1, "the trace");
   assert.deepEqual(fake.logs, ["Player Switch: saving a new sign-in failed."]);
+});
+
+test("a match that loads while an account is being added is left alone at once, so no tap waits for it", async () => {
+  const fake = browser();
+  await fake.seed(startAdding(EMPTY, fake.clock + ADD_WINDOW_MS));
+  const tab = fake.addTab({ url: MATCH });
+  fake.pageToken = fake.autodarts.issue("ada");
+  await started(fake);
+  fake.tabs.onUpdated.fire(tab.id, { status: "complete" }, tab);
+  await until(
+    () => PICK_UP_DELAYS_MS.every((delay) => fake.waits.includes(delay)),
+    "the looks",
+  );
+  await settle();
+  // It waits between its looks alone, never for the page with the accounts held.
+  assert.deepEqual(fake.waits, [...PICK_UP_DELAYS_MS]);
+  assert.equal((await accounts(fake)).profiles.length, 0);
+  assert.deepEqual(fake.autodarts.refreshes, []);
 });
 
 test("a check mark that shows while the badge is read stays", async () => {

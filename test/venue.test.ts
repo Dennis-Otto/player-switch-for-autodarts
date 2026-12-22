@@ -489,6 +489,24 @@ test("five wrong PINs in a row lock every PIN for a minute", async () => {
   );
 });
 
+test("a clock that goes back locks the PINs for a minute at most", async () => {
+  const guard = await hash("1234");
+  // The clock ran two hours ahead as the fifth wrong PIN came.
+  const ahead = 120 * MINUTE;
+  const lockout: Lockout = {
+    failures: 0,
+    last: ahead,
+    until: ahead + LOCKOUT_MS,
+  };
+  const locked = await checkPin(guard, "1234", lockout, MINUTE);
+  assert.deepEqual(locked, {
+    check: { kind: "locked", retryInMs: LOCKOUT_MS },
+    lockout: { failures: 0, last: MINUTE, until: MINUTE + LOCKOUT_MS },
+  });
+  const after = await checkPin(guard, "1234", locked.lockout, 2 * MINUTE);
+  assert.equal(after.check.kind, "ok");
+});
+
 const ada: IdleAccount = { id: "a", active: false, needsSignIn: false };
 const bob: IdleAccount = { id: "b", active: false, needsSignIn: false };
 const playing = (account: IdleAccount): IdleAccount => ({
@@ -556,6 +574,13 @@ test("with no input known yet, as after a restart, the break starts now", () => 
     step: { kind: "wait" },
     lastActivity: 99 * MINUTE,
   });
+});
+
+test("a clock that goes back starts the break again instead of holding the display until it catches up", () => {
+  assert.deepEqual(
+    idleTick(input({ lastActivity: 120 * MINUTE, now: 10 * MINUTE })),
+    { step: { kind: "wait" }, lastActivity: 10 * MINUTE },
+  );
 });
 
 /**
