@@ -465,10 +465,15 @@
       });
   }
 
-  /** The session of the page, and the one that it started with, where this script knows it. */
+  /**
+   * The session of the page, and, where this script saw the page start, the one that it
+   * started with and how long ago that was.
+   */
   function session(): import("./messages.ts").TokenReply {
     const token = window.localStorage.getItem(SESSION_KEY);
-    return startedWith === undefined ? { token } : { token, startedWith };
+    return startedWith === undefined
+      ? { token }
+      : { token, startedWith, age: performance.now() };
   }
 
   /** Does what the service worker asks, and answers it. */

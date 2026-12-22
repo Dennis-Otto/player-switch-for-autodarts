@@ -126,6 +126,7 @@ function page({
   });
   const chrome = new FakeChrome();
   const clock = { now: 1_000_000 };
+  const startedAt = clock.now;
   const reloads: string[] = [];
   const questions: string[] = [];
   const pageWindow = {
@@ -150,6 +151,7 @@ function page({
     HTMLElement: window.HTMLElement,
     chrome,
     Date: { now: () => clock.now },
+    performance: { now: () => clock.now - startedAt },
   });
   return {
     window,
@@ -284,11 +286,12 @@ test("a read says what the page started with, so that the worker sees when the p
   storage.setItem(SESSION_KEY, "started");
   tab.run();
   assert.deepEqual(tab.tell(read).answers, [
-    { token: "started", startedWith: "started" },
+    { token: "started", startedWith: "started", age: 0 },
   ]);
   storage.setItem(SESSION_KEY, "renewed");
+  tab.clock.now += 1500;
   assert.deepEqual(tab.tell(read).answers, [
-    { token: "renewed", startedWith: "started" },
+    { token: "renewed", startedWith: "started", age: 1500 },
   ]);
 
   // A page that starts without the session that the worker took starts with none.
@@ -297,7 +300,7 @@ test("a read says what the page started with, so that the worker sees when the p
   after.window.localStorage.setItem(RENEWING_KEY, "spent");
   after.run();
   assert.deepEqual(after.tell(read).answers, [
-    { token: null, startedWith: null },
+    { token: null, startedWith: null, age: 0 },
   ]);
 });
 

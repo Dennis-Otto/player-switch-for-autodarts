@@ -157,6 +157,8 @@ export interface TokenReply {
    * that it has, or that someone signed in since.
    */
   readonly startedWith?: string | null;
+  /** With `startedWith`: how long ago the page started, in milliseconds. */
+  readonly age?: number;
 }
 
 /** What the content script answers to any other request: whether it did it. */

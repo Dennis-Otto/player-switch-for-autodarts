@@ -33,8 +33,17 @@ export const PLAY_URL = `${PLAY_ORIGIN}/`;
 export const POLL_MS = 250;
 /** How often to look for the content script of a tab that loads: 30 seconds. */
 export const ANSWER_ATTEMPTS = 120;
-/** How often to look for the page to renew the session it started with: 8 seconds. */
+/**
+ * How often to look for a page to renew its session when its content script can't say
+ * whether it still starts: 8 seconds, longer than a page usually takes.
+ */
 export const SETTLE_ATTEMPTS = 32;
+/**
+ * How long a page counts as starting while it hasn't renewed the session it started with,
+ * from its start on: a slow computer at the board takes its time. One that runs longer
+ * renews nothing by itself any more, such as one that started without a network.
+ */
+export const STARTING_MS = 30_000;
 
 /** What the extension needs to know of a tab; a `chrome.tabs.Tab` has it. */
 export interface Tab {
@@ -188,30 +197,31 @@ async function deliver(
   throw new NoPageError();
 }
 
-/** The session of the page in the answer to a read or a take, or null for none. */
-function tokenOf(reply: unknown): string | null {
-  if (typeof reply !== "object" || reply === null) {
-    return null;
-  }
-  const { token } = reply as { token?: unknown };
-  return typeof token === "string" ? token : null;
+/** What a page answers to a read or a take. */
+interface PageState {
+  /** The session that the page holds, or null for none. */
+  token: string | null;
+  /**
+   * Whether the page still starts, and is about to renew the session that it started with,
+   * as Autodarts does; or it has done so, or someone signed in or out since ("settled").
+   * "unknown" from a content script that came into a page that ran already.
+   */
+  progress: "starting" | "settled" | "unknown";
 }
 
-/**
- * Whether the page has renewed the session that it started with, as Autodarts does when
- * it starts, by the answer to a read or a take: "renewed" too when someone signed in or
- * out since, or "starting" while that renewal is still to come. "unknown" from a content
- * script that came into a page that ran already.
- */
-function progressOf(reply: unknown): "starting" | "renewed" | "unknown" {
+/** Reads the answer of a page; no session and nothing known from anything else. */
+function stateOf(reply: unknown): PageState {
   if (typeof reply !== "object" || reply === null) {
-    return "unknown";
+    return { token: null, progress: "unknown" };
   }
-  const { startedWith } = reply as { startedWith?: unknown };
-  if (startedWith === undefined) {
-    return "unknown";
+  const fields = reply as Record<string, unknown>;
+  const token = typeof fields.token === "string" ? fields.token : null;
+  const { startedWith, age } = fields;
+  if (startedWith === undefined || typeof age !== "number") {
+    return { token, progress: "unknown" };
   }
-  return startedWith === tokenOf(reply) ? "starting" : "renewed";
+  const starting = token !== null && startedWith === token && age < STARTING_MS;
+  return { token, progress: starting ? "starting" : "settled" };
 }
 
 /**
@@ -231,7 +241,7 @@ async function change(
 ): Promise<void> {
   const { tab, others } = await deliver(tabs, request, preferred);
   // The session is in the page already; a tab that doesn't come back fails no switch.
-  await settle(tabs, tab.id).catch(() => undefined);
+  await settle(tabs, tab.id, true).catch(() => undefined);
   for (const other of others) {
     try {
       await tabs.reload(other.id);
@@ -239,7 +249,7 @@ async function change(
       // A tab that closed in the meantime needs no reload.
       continue;
     }
-    await settle(tabs, other.id).catch(() => undefined);
+    await settle(tabs, other.id, true).catch(() => undefined);
   }
 }
 
@@ -258,12 +268,12 @@ export function createPage(tabs: TabsPort, preferred?: number): PagePort {
         { type: "page", action: "read" },
         preferred,
       );
-      return tokenOf(reply);
+      return stateOf(reply).token;
     },
     async takeToken() {
       const { reply, tab } = await deliver(tabs, TAKE, preferred);
-      const token = tokenOf(reply);
-      if (token === null || progressOf(reply) !== "starting") {
+      const { token, progress } = stateOf(reply);
+      if (progress !== "starting") {
         return token;
       }
       // The page just started and is about to renew this very session, as at a tap right
@@ -271,7 +281,7 @@ export function createPage(tabs: TabsPort, preferred?: number): PagePort {
       // it back, and the time to renew it.
       await deliver(tabs, RELEASE, preferred);
       await settleTab(tabs, tab.id);
-      return tokenOf((await deliver(tabs, TAKE, preferred)).reply);
+      return stateOf((await deliver(tabs, TAKE, preferred)).reply).token;
     },
     async releaseToken() {
       await deliver(tabs, RELEASE, preferred);
@@ -285,16 +295,13 @@ export function createPage(tabs: TabsPort, preferred?: number): PagePort {
   };
 }
 
-/**
- * What one tab answers to a read: its session, `null` for none, or `undefined` when
- * its content script doesn't answer.
- */
+/** What one tab answers to a read, or `undefined` when its content script doesn't answer. */
 async function look(
   tabs: TabsPort,
   tabId: number,
-): Promise<string | null | undefined> {
+): Promise<PageState | undefined> {
   try {
-    return tokenOf(await tabs.send(tabId, { type: "page", action: "read" }));
+    return stateOf(await tabs.send(tabId, { type: "page", action: "read" }));
   } catch {
     return undefined;
   }
@@ -320,20 +327,17 @@ export async function showPage(tabs: TabsPort): Promise<void> {
   }
 }
 
-/**
- * Looks at a tab until its content script answers, as while the tab loads, and gives the
- * session that it answers, or null for none.
- */
-async function answered(tabs: TabsPort, tabId: number): Promise<string | null> {
-  let token = await look(tabs, tabId);
-  for (let attempt = 1; token === undefined; attempt += 1) {
+/** Looks at a tab until its content script answers, as while the tab loads. */
+async function answered(tabs: TabsPort, tabId: number): Promise<PageState> {
+  let page = await look(tabs, tabId);
+  for (let attempt = 1; page === undefined; attempt += 1) {
     if (attempt === ANSWER_ATTEMPTS) {
       throw new NoPageError();
     }
     await tabs.wait(POLL_MS);
-    token = await look(tabs, tabId);
+    page = await look(tabs, tabId);
   }
-  return token;
+  return page;
 }
 
 /** Whether a tab still shows Autodarts: it is neither closed nor at another address. */
@@ -345,50 +349,50 @@ async function isOpen(tabs: TabsPort, tabId: number): Promise<boolean> {
  * Waits until a tab that loads can take a switch: until its content script answers,
  * and then until the page has renewed the session it started with. Autodarts renews
  * its session as it starts, which spends the token in `localStorage`; a switch that
- * parked that token before would park a spent one. When the page renews nothing,
- * the wait ends after `SETTLE_ATTEMPTS` looks.
+ * parked that token before would park a spent one. The page says whether it still starts,
+ * so a slow computer gets the time that it needs, and a page that is done needs none; one
+ * that can't say gets `SETTLE_ATTEMPTS` looks.
  *
- * A tab that was told to reload still answers from the page before until the next one
- * arrives, and between the two no content script answers for a moment. That gap is no
- * end of the wait: the next page has yet to start with the session.
+ * A tab that was told to reload (`reloading`) still answers from the page before until the
+ * next one arrives, and what that page says of itself tells nothing of the next one; and
+ * between the two no content script answers for a moment. Neither ends the wait: the next
+ * page has yet to start with the session.
  */
-async function settle(tabs: TabsPort, tabId: number): Promise<void> {
-  const start = await answered(tabs, tabId);
-  if (start === null) {
-    // No session in the page, so there is nothing that it could renew.
-    return;
-  }
-  for (let attempt = 0; attempt < SETTLE_ATTEMPTS; attempt += 1) {
+async function settle(
+  tabs: TabsPort,
+  tabId: number,
+  reloading = false,
+): Promise<void> {
+  let page = await answered(tabs, tabId);
+  const { token } = page;
+  // Without a session in the page, there is nothing that it could renew.
+  const isDone = () =>
+    token === null ||
+    page.token !== token ||
+    (page.progress === "settled" && !reloading);
+  const limit = () =>
+    page.progress === "unknown" && !reloading
+      ? SETTLE_ATTEMPTS
+      : ANSWER_ATTEMPTS;
+  for (let attempt = 0; !isDone() && attempt < limit(); attempt += 1) {
     await tabs.wait(POLL_MS);
-    let token = await look(tabs, tabId);
-    if (token === undefined) {
-      if (!(await isOpen(tabs, tabId))) {
-        // The tab went away, which the switch then finds.
-        return;
-      }
-      token = await answered(tabs, tabId);
-    }
-    if (token !== start) {
-      // Renewed, or ended.
+    const next = await look(tabs, tabId);
+    if (next === undefined && !(await isOpen(tabs, tabId))) {
+      // The tab went away, which the switch then finds.
       return;
     }
+    page = next ?? (await answered(tabs, tabId));
   }
 }
 
 /**
- * Waits until an Autodarts tab that just loaded has renewed the session it started
- * with, or until it has had time to: then its token can be read without racing the
- * page. A page that has renewed it already, as one whose pictures load longer than its
- * code does, needs no wait, and a tab that doesn't answer ends the wait as well. Not for
- * a tab that is told to reload: its page before still answers for a moment (`settle`).
+ * Waits until the page of an Autodarts tab has renewed the session it started with, or
+ * until it has had time to: then its token can be read without racing the page. A page
+ * that is done, as one whose pictures load longer than its code does, needs no wait, and
+ * a tab that doesn't answer ends the wait as well.
  */
-export async function settleTab(tabs: TabsPort, tabId: number): Promise<void> {
-  const reply = await tabs
-    .send(tabId, { type: "page", action: "read" })
-    .catch(() => null);
-  if (progressOf(reply) !== "renewed") {
-    await settle(tabs, tabId).catch(() => undefined);
-  }
+export function settleTab(tabs: TabsPort, tabId: number): Promise<void> {
+  return settle(tabs, tabId).catch(() => undefined);
 }
 
 /**
