@@ -31,7 +31,7 @@ would find the tokens and passwords there only encrypted
 - **The settings of the button on the Autodarts page:** whether it shows, and in
   which corner, and the order of the tiles.
 - **When each saved account last played,** so that the tiles can show the account
-  that played last first.
+  that played last first, and **Manage accounts** says when it was.
 - **The last 50 events of the extension, for a bug report:** the time of each
   switch, join, save and renewal and of each request to Autodarts that failed, how
   it ended and its HTTP status. Never a name, a username, a password, a token, the
@@ -40,7 +40,8 @@ would find the tokens and passwords there only encrypted
   report.
 - **Only in the venue mode for a club or pub, once you turn it on:** a salted hash of
   the manager PIN and of each player's PIN, never a PIN itself, the length of the
-  break and the house account. While the browser runs, and only while the return
+  break and the house account, which accounts are those of guests, and after how many
+  days without a game they leave. While the browser runs, and only while the return
   after a break is on, also the time of the last tap, click, scroll or key on the
   Autodarts page: never where or what it was. The browser forgets that time, and the count of
   wrong PINs, as it closes.
@@ -51,8 +52,9 @@ would find the tokens and passwords there only encrypted
   is there only for the hint **No board shared** on a tile, and it goes with the
   account.
 - **Who joined which lobby from this display,** while the browser runs: the ids of
-  the last few lobbies and of the saved accounts that the extension seated in each,
-  so that their tiles say "In the lobby". No token and no name; the browser forgets
+  the last few lobbies, of the saved accounts that the extension seated in each and of
+  the one that played on the page then, so that their tiles say "In the lobby" and the
+  next lobby offers to seat them again. No token and no name; the browser forgets
   it as it closes.
 - **The time of the last renewal**, and whether Autodarts turned every account
   away in it, so the extension can catch up after the computer was off and tell you

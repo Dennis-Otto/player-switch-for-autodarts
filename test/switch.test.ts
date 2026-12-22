@@ -28,6 +28,7 @@ import {
   refreshParked,
   rememberPassword,
   removeAccount,
+  removeByItself,
   signOutForNewAccount,
   startAddingAccount,
   stopAddingAccount,
@@ -504,8 +505,10 @@ test("leaveDisplay parks the account that was playing and waits for no new one",
 test("leaveDisplay ends a wait for a new account that nobody finished", async () => {
   // Someone signed in on the page while an account was being added, and walked away.
   const store = new FakeStore(startAdding(EMPTY, 5000));
-  const page = new FakePage("unsaved");
-  const { state } = await leaveDisplay(deps(store, page, router()));
+  const page = new FakePage("guest");
+  const { state } = await leaveDisplay(
+    deps(store, page, renewing({ guest: ["g", "fg"] })),
+  );
   assert.equal(state.addingUntil, null);
   assert.equal(page.token, null);
 });
@@ -714,9 +717,134 @@ test("a switch to a saved account ends the adding", async () => {
 test("signOutForNewAccount does not park a session it can't place", async () => {
   const store = new FakeStore(EMPTY);
   const page = new FakePage("orphan");
-  const { state } = await signOutForNewAccount(deps(store, page, router()));
+  const { state } = await signOutForNewAccount(
+    deps(store, page, renewing({ orphan: ["g", "fg"] })),
+  );
   assert.equal(state.profiles.length, 0);
   assert.equal(page.token, null);
+});
+
+/** Nobody plays as far as the extension knows; Bob is parked, and Cy has to sign in again. */
+function nobodyPlays() {
+  return endSession(park(park(EMPTY, bob, "tb", 0), cy, "tc", 0), "c");
+}
+
+test("a saved player who signed in right on the page while nobody played keeps that session when the page lets go of it", async () => {
+  // The display was signed out, such as after a break, and Cy signed in on Autodarts.
+  for (const leave of [
+    (board: Deps) => switchTo(board, "b"),
+    signOutForNewAccount,
+    leaveDisplay,
+  ]) {
+    const store = new FakeStore(nobodyPlays());
+    const page = new FakePage("pc");
+    const result = await leave(
+      deps(store, page, renewing({ tb: ["b", "fb"], pc: ["c", "fc"] })),
+    );
+    assert.ok(result.ok);
+    assert.equal(find(result.state, "c")?.token, "fc");
+    assert.equal(find(result.state, "c")?.needsSignIn, false);
+    assert.notEqual(page.token, "pc");
+    assert.deepEqual(store.state, result.state);
+  }
+});
+
+test("a page that held no session, or a dead one, while nobody played changes no other account", async () => {
+  for (const token of [null, "dead"]) {
+    const store = new FakeStore(nobodyPlays());
+    const page = new FakePage(token);
+    const result = await switchTo(
+      deps(store, page, renewing({ tb: ["b", "fb"] })),
+      "b",
+    );
+    assert.ok(result.ok);
+    assert.equal(result.state.activeId, "b");
+    assert.equal(page.token, "fb");
+    assert.equal(find(result.state, "c")?.needsSignIn, true);
+  }
+});
+
+test("while Autodarts can't say whose session is in the page, a page on which nobody played stays signed in", async () => {
+  for (const leave of [
+    (board: Deps) => switchTo(board, "b"),
+    signOutForNewAccount,
+    leaveDisplay,
+  ]) {
+    const page = new FakePage("pc");
+    const result = await leave(
+      deps(
+        new FakeStore(nobodyPlays()),
+        page,
+        renewing({ tb: ["b", "fb"], pc: "offline" }),
+      ),
+    );
+    assert.deepEqual([result.ok, result.reason], [false, "unreachable"]);
+    assert.equal(page.token, "pc");
+  }
+});
+
+test("a tap on the tile of a player who signed in right on the page plays them, though their tile had to sign in again", async () => {
+  const store = new FakeStore(nobodyPlays());
+  const page = new FakePage("pc");
+  const result = await switchTo(
+    deps(store, page, renewing({ pc: ["c", "fc"] })),
+    "c",
+  );
+  assert.ok(result.ok);
+  assert.equal(result.state.activeId, "c");
+  assert.equal(page.token, "fc");
+  assert.equal(find(result.state, "c")?.token, null);
+  assert.equal(find(result.state, "c")?.needsSignIn, false);
+  assert.equal(find(result.state, "c")?.lastPlayedAt, 1000);
+  assert.deepEqual(store.state, result.state);
+});
+
+test("a tap on a tile that has to sign in again leaves the session of anyone else in the page, fresh", async () => {
+  const store = new FakeStore(nobodyPlays());
+  const page = new FakePage("guest");
+  const result = await switchTo(
+    deps(store, page, renewing({ guest: ["g", "fg"] })),
+    "c",
+  );
+  assert.deepEqual([result.ok, result.reason], [false, "signin"]);
+  assert.equal(page.token, "fg");
+  assert.equal(result.state.activeId, null);
+  assert.equal(find(result.state, "g"), undefined);
+  assert.equal(find(result.state, "c")?.needsSignIn, true);
+});
+
+test("a tap on a tile that has to sign in again lets another saved player who signed in on the page play on", async () => {
+  const store = new FakeStore(nobodyPlays());
+  const page = new FakePage("pb");
+  const result = await switchTo(
+    deps(store, page, renewing({ pb: ["b", "fp"] })),
+    "c",
+  );
+  assert.deepEqual([result.ok, result.reason], [false, "signin"]);
+  assert.equal(page.token, "fp");
+  assert.equal(result.state.activeId, "b");
+  assert.equal(find(result.state, "c")?.needsSignIn, true);
+
+  // A page that goes away before it takes the fresh token costs Bob no session.
+  const again = new FakeStore(nobodyPlays());
+  await assert.rejects(
+    switchTo(
+      deps(again, new FakePage("pb", ["write"]), renewing({ pb: ["b", "fp"] })),
+      "c",
+    ),
+  );
+  assert.equal(find(again.state, "b")?.token, "fp");
+});
+
+test("a tap on a tile that has to sign in again waits while Autodarts can't say whose session is in the page", async () => {
+  const store = new FakeStore(nobodyPlays());
+  const page = new FakePage("pc");
+  const result = await switchTo(
+    deps(store, page, renewing({ pc: "offline" })),
+    "c",
+  );
+  assert.deepEqual([result.ok, result.reason], [false, "unreachable"]);
+  assert.equal(page.token, "pc");
 });
 
 /** Ada plays as far as the extension knows; Bob and Cy are parked, each with a session. */
@@ -1699,6 +1827,51 @@ test("removeAccount of an account without a session ends nothing, and one that i
   });
   assert.equal(fetcher.calls, 0);
   assert.equal(store.saves, 1);
+});
+
+test("removeByItself ends the session of a parked account at Autodarts and then forgets it", async () => {
+  const store = new FakeStore(park(EMPTY, bob, "tb", 0));
+  const ended: string[] = [];
+  const board = deps(
+    store,
+    new FakePage(null),
+    router({
+      logout: (_url, init) => {
+        assert.equal(store.state.profiles.length, 1, "it is forgotten last");
+        ended.push(String(init.body));
+        return Promise.resolve(jsonResponse({}));
+      },
+    }),
+  );
+  assert.equal(
+    await removeByItself(board, "b", async ({ id }) => id === "b"),
+    "removed",
+  );
+  assert.deepEqual(ended, ['{"refresh_token":"tb"}']);
+  assert.deepEqual(store.state.profiles, []);
+});
+
+test("removeByItself keeps an account that plays, that stays or that is gone, and asks Autodarts nothing", async () => {
+  const store = new FakeStore(setActive(park(EMPTY, bob, "tb", 0), ada));
+  const fetcher = counting(router());
+  const board = deps(store, new FakePage("pa"), fetcher);
+  assert.equal(await removeByItself(board, "a", async () => true), "kept");
+  assert.equal(await removeByItself(board, "b", async () => false), "kept");
+  assert.equal(await removeByItself(board, "z", async () => true), "kept");
+  assert.equal(fetcher.calls, 0);
+  assert.equal(store.saves, 0);
+});
+
+test("removeByItself keeps an account whose session Autodarts can't end now, and forgets one without a session at once", async () => {
+  const store = new FakeStore(nobodyPlays());
+  const board = deps(store, new FakePage(null), router({ logout: offline }));
+  assert.equal(
+    await removeByItself(board, "b", async () => true),
+    "unreachable",
+  );
+  assert.equal(find(store.state, "b")?.token, "tb");
+  assert.equal(await removeByItself(board, "c", async () => true), "removed");
+  assert.equal(find(store.state, "c"), undefined);
 });
 
 test("forgetAll ends every session, signs the page out, forgets every account and then wipes", async () => {

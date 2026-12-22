@@ -86,7 +86,7 @@ The extension renews every parked session every 12 hours, while the browser runs
 
 ## 7. In a club or pub: the venue mode {#venue-mode}
 
-At home, everyone at the display may play under any saved account, which is the point. In a club or a pub, not everyone at the board knows everyone else. The venue mode, under **Settings** → **For a club or pub**, adds three locks for the people at the display. Each one is off until you turn it on.
+At home, everyone at the display may play under any saved account, which is the point. In a club or a pub, not everyone at the board knows everyone else. The venue mode, under **Settings** → **For a club or pub**, adds three locks for the people at the display, and [guests leave by themselves](#guests) if you like. Each one is off until you turn it on.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/venue-mode.dark.svg">
@@ -116,9 +116,17 @@ The manager PIN changes or clears, by itself, only the PINs that were set while 
 1. **Protect with a PIN,** below the tile of the player who plays, while their account has no PIN: it asks for a PIN of 4 to 8 digits, twice. From then on, the tile shows a lock and asks for the PIN before anyone plays under the account.
 2. **Remove my account,** below the same tile once the account has a PIN: it asks for a yes and that PIN, then signs the account out at Autodarts and removes it from the display, as **Remove account** does. A player whose account is parked switches to it first, with their PIN.
 
-Only an account that was added while the manager PIN was set gets a first PIN this way, while it plays, and never a second one: a PIN that an account has changes only under **PINs of the players**, with the manager PIN and, unless the manager PIN set it, that PIN ([who changes a PIN](#change-a-pin)). The accounts of the regulars, saved before the manager PIN, never get one from whoever plays under them, who could then remove them; the manager takes on an account added later by setting or clearing its PIN under **PINs of the players**. The house account belongs to the manager: it gets no PIN and no removal this way. A wrong PIN counts towards the five that lock every PIN for a minute.
+Only an account that was added while the manager PIN was set gets a first PIN this way, while it plays, and never a second one: a PIN that an account has changes only under **PINs of the players**, with the manager PIN and, unless the manager PIN set it, that PIN ([who changes a PIN](#change-a-pin)). The accounts of the regulars, saved before the manager PIN, never get one from whoever plays under them, who could then remove them; the manager takes on an account added later with **Keep for good**, or by setting or clearing its PIN, under **PINs of the players**. The house account belongs to the manager: it gets no PIN and no removal this way. A wrong PIN counts towards the five that lock every PIN for a minute.
 
 A PIN is a lock for the people at the display, not a protection against someone who can use the computer: whoever can open `chrome://extensions` can remove the extension, and a program that reads the profile of the browser can try every 4-digit PIN against its hash. The [security design](security.md#venue-mode) says more.
+
+### Guests leave by themselves {#guests}
+
+An account that someone adds at the display while the manager PIN is set is a guest's. A guest who forgets to remove it leaves a session behind, on a screen that everyone reaches. Under **Settings** → **For a club or pub** → **Accounts of guests**, you choose after how many days without a game, from 3 to 90, such an account leaves by itself: the extension ends its session at Autodarts and then removes it, with its PIN. It is off until you turn it on.
+
+- **The days** count from the last game of the account, and at the earliest from when you chose them, so the choice removes nobody at once. The extension looks before each renewal, every 12 hours.
+- **Keep for good,** beside a guest in **PINs of the players**, makes them a regular who never leaves by themselves; so does a PIN that you set or clear there.
+- **Who stays anyway:** the accounts saved before the manager PIN, the house account and whoever plays on the page at the moment. While Autodarts can't be reached, a guest stays until their session can end.
 
 ### A forgotten manager PIN {#forgotten-manager-pin}
 

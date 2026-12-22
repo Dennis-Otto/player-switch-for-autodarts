@@ -510,8 +510,9 @@ function usable(w: World): Set<string> {
     const credentials = profile.credentials;
     if (
       autodarts.holder(profile.token) === profile.id ||
-      (profile.id === state.activeId &&
-        autodarts.holder(page.token) === profile.id) ||
+      // The one in the page counts whoever seems to play: a player may have signed in
+      // right there, and finds that session under their tile once the page lets go of it.
+      autodarts.holder(page.token) === profile.id ||
       (credentials !== null &&
         autodarts.passwords.get(credentials.username) === credentials.password)
     ) {
@@ -703,12 +704,11 @@ function assertKept(
     }
   }
   // The session that leaves the page goes to the account it belongs to, whichever
-  // account played last, as long as that account has a tile.
+  // account played last, or none, as long as that account has a tile.
   if (
     replaces &&
     !(result instanceof Error) &&
     page.token !== before.page &&
-    before.state.activeId !== null &&
     before.playing !== null &&
     find(after, before.playing) !== undefined
   ) {
@@ -778,8 +778,12 @@ function assertKept(
       assert.equal(page.token, before.page);
     } else {
       assert.equal(find(after, extension.id)?.needsSignIn, true);
+      // A tap that fails spends no token of the page while another account seems to play,
+      // so it doesn't see that its player signed in right there meanwhile.
+      const unseen =
+        before.state.activeId !== null && before.playing === extension.id;
       assert.ok(
-        !before.usable.has(extension.id),
+        unseen || !before.usable.has(extension.id),
         `${extension.id} could still play`,
       );
     }

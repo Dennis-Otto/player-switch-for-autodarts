@@ -134,7 +134,7 @@ The [guide for a shared display](https://dennis-otto.github.io/player-switch-for
 
 ### Two players at one board, each with their own stats
 
-Autodarts counts a match for each account in its lobby, but the page plays under one account only. So one of you opens a lobby on Autodarts, at the board of the display, and the tile of every other saved player shows **Join the lobby**. A tap seats that player: no switch, no phone, and the match counts for both. [The help](https://dennis-otto.github.io/player-switch-for-autodarts/help.html#two-players) goes through it step by step.
+Autodarts counts a match for each account in its lobby, but the page plays under one account only. So one of you opens a lobby on Autodarts, at the board of the display, and the tile of every other saved player shows **Join the lobby**. A tap seats that player: no switch, no phone, and the match counts for both. In the next lobby, **Seat all again** seats the same players with one tap. [The help](https://dennis-otto.github.io/player-switch-for-autodarts/help.html#two-players) goes through it step by step.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/lobby.dark.png">
@@ -162,6 +162,7 @@ At home, everyone may tap every tile. Where not everyone knows everyone, turn on
 - **A manager PIN** guards **Manage accounts** and the settings.
 - **A PIN for each player who wants one:** nobody else plays under their account.
 - **A return after a break:** the display goes back to a house account, or signs out, never during a match.
+- **Guests who leave by themselves:** the account of a guest goes after some days without a game, and its session at Autodarts ends.
 
 A PIN stops the people at the display, not someone who can use the computer.
 

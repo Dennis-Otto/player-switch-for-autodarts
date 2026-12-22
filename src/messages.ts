@@ -119,7 +119,11 @@ export type VenueAction =
       readonly action: "idle";
       readonly minutes: number | null;
       readonly house: string | null;
-    };
+    }
+  /** After how many days without a game the account of a guest leaves; null for never. */
+  | { readonly action: "guestDays"; readonly days: number | null }
+  /** The manager keeps the account of a guest: it is a regular's from now on. */
+  | { readonly action: "keepGuest"; readonly id: string };
 
 export type VenueRequest = { readonly type: "venue" } & VenueAction &
   VenueAnswers;
@@ -205,9 +209,13 @@ export interface PlayersView extends View {
   updateHint: boolean;
   /**
    * The lobby that the Autodarts tab of the request shows, with the accounts that the
-   * extension seated there, or null on any other page: the tiles then offer no join.
+   * extension seated there, and the players of the lobby before it (`group`), or null on
+   * any other page: the tiles then offer no join.
    */
-  lobby: { readonly seated: readonly string[] } | null;
+  lobby: {
+    readonly seated: readonly string[];
+    readonly group: readonly string[];
+  } | null;
   /**
    * Whether the tab in front is the sign-in page of Autodarts, which the browser lets the
    * extension see only while the popup is open there: the tiles of the accounts with a
@@ -312,6 +320,8 @@ export interface VenueAccount {
   readonly name: string;
   readonly username: string;
   readonly pin: boolean;
+  /** Saved while a manager PIN was set, and not kept by the manager since. */
+  readonly guest: boolean;
 }
 
 /** What the options page shows of the venue mode: never a hash of a PIN. */
@@ -319,6 +329,7 @@ export interface VenueStatus {
   readonly manager: boolean;
   readonly idleMinutes: number | null;
   readonly house: string | null;
+  readonly guestDays: number | null;
   readonly accounts: readonly VenueAccount[];
 }
 
@@ -392,6 +403,8 @@ const VENUE_FIELDS: Readonly<
   managerPin: { pin: isStringOrNull },
   playerPin: { id: isString, pin: isStringOrNull },
   idle: { minutes: isNumberOrNull, house: isStringOrNull },
+  guestDays: { days: isNumberOrNull },
+  keepGuest: { id: isString },
 };
 
 /** Whether an action is one of the table, and the message has each field it needs. */

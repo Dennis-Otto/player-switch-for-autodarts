@@ -279,6 +279,33 @@ test("a page that loads starts without the session that the worker took and didn
   }
 });
 
+test("a page that the browser shows again as it was loads anew when the session changed meanwhile", () => {
+  const cases = [
+    // A switch in another tab brought the next player on, or signed the page out.
+    { persisted: true, session: "bob", reloads: 1 },
+    { persisted: true, session: null, reloads: 1 },
+    // Nothing changed, or the page loads anew anyway.
+    { persisted: true, session: "ada", reloads: 0 },
+    { persisted: false, session: "bob", reloads: 0 },
+  ];
+  for (const { persisted, session, reloads } of cases) {
+    const tab = page();
+    const storage = tab.window.localStorage;
+    storage.clear();
+    storage.setItem(SESSION_KEY, "ada");
+    tab.run();
+    tab.window.dispatchEvent(new tab.window.Event("pagehide"));
+    storage.clear();
+    if (session !== null) {
+      storage.setItem(SESSION_KEY, session);
+    }
+    const shown = new tab.window.Event("pageshow");
+    Object.defineProperty(shown, "persisted", { value: persisted });
+    tab.window.dispatchEvent(shown);
+    assert.equal(tab.reloads.length, reloads, `${persisted} ${session}`);
+  }
+});
+
 test("a read says what the page started with, so that the worker sees when the page has renewed it", () => {
   const read = { type: "page", action: "read" };
   const tab = page({ loading: true });

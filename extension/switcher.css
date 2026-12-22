@@ -143,6 +143,7 @@ h1 {
 
 .unshared,
 .join,
+.sign-in,
 .own {
   min-height: 52px;
   font-size: 15px;
@@ -181,6 +182,7 @@ input {
   font-size: 15px;
 }
 
+#group p,
 #unsaved p {
   font-size: 15px;
 }

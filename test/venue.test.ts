@@ -8,6 +8,8 @@ import {
   currentPinFor,
   forgetAccount,
   forgetGuest,
+  GUEST_DAYS,
+  guestLeaves,
   HASH_BYTES,
   hashPin,
   IDLE_MINUTES,
@@ -35,6 +37,7 @@ import {
   protectsItself,
   returnsAfterBreak,
   SALT_BYTES,
+  setGuestDays,
   setIdle,
   setManagerPin,
   setPlayerPin,
@@ -157,6 +160,8 @@ test("parseVenue is off for nothing or for a value it doesn't know", () => {
     idleMinutes: null,
     house: null,
     guests: [],
+    guestDays: null,
+    guestDaysSetAt: null,
     managed: [],
   });
 });
@@ -178,6 +183,8 @@ test("parseVenue keeps what is valid and drops the rest", async () => {
       idleMinutes: 15,
       house: "a",
       guests: ["a", "b"],
+      guestDays: null,
+      guestDaysSetAt: null,
       managed: ["a"],
     },
   );
@@ -686,4 +693,67 @@ test("a PIN never sits in the stored settings", async () => {
   );
   assert.equal(JSON.stringify(venue).includes("8642"), false);
   assert.deepEqual(parseVenue(JSON.parse(JSON.stringify(venue))), venue);
+});
+
+const DAY = 24 * 60 * MINUTE;
+
+test("a guest leaves once the days without a game are over, which count from now at the earliest", async () => {
+  const manager = await hash("9999");
+  const since = 100 * DAY;
+  const venue = setGuestDays(
+    { ...NO_VENUE, manager, guests: ["a", "b"], house: "b" },
+    7,
+    since,
+  );
+  assert.deepEqual([venue.guestDays, venue.guestDaysSetAt], [7, since]);
+  const ada = { id: "a", lastPlayedAt: 10 * DAY };
+  // Ada played long ago: her days count from when the manager chose them.
+  assert.equal(guestLeaves(venue, ada, since), false);
+  assert.equal(guestLeaves(venue, ada, since + 7 * DAY - 1), false);
+  assert.equal(guestLeaves(venue, ada, since + 7 * DAY), true);
+  // A game since then starts them again, and one at no known time counts as none.
+  const played = { ...ada, lastPlayedAt: since + 5 * DAY };
+  assert.equal(guestLeaves(venue, played, since + 11 * DAY), false);
+  assert.equal(guestLeaves(venue, played, since + 12 * DAY), true);
+  const unknown = { ...ada, lastPlayedAt: null };
+  assert.equal(guestLeaves(venue, unknown, since + 6 * DAY), false);
+  assert.equal(guestLeaves(venue, unknown, since + 7 * DAY), true);
+  // A clock that went back removes nobody.
+  assert.equal(guestLeaves(venue, ada, 0), false);
+
+  const late = since + 1000 * DAY;
+  // The house account, a regular and an account that the manager keeps never leave.
+  assert.equal(guestLeaves(venue, { ...ada, id: "b" }, late), false);
+  assert.equal(guestLeaves(venue, { ...ada, id: "c" }, late), false);
+  assert.equal(guestLeaves(forgetGuest(venue, "a"), ada, late), false);
+  assert.equal(guestLeaves(setGuestDays(venue, null, late), ada, late), false);
+});
+
+test("only a display with a manager PIN removes guests, after days that the options page offers", async () => {
+  const manager = await hash("9999");
+  const guarded = { ...NO_VENUE, manager };
+  for (const days of GUEST_DAYS) {
+    assert.equal(setGuestDays(guarded, days, 5).guestDays, days);
+    assert.equal(setGuestDays(NO_VENUE, days, 5).guestDays, null);
+  }
+  for (const days of [0, 1, -7, 7.5, "7", undefined, null]) {
+    const venue = setGuestDays(guarded, days, 5);
+    assert.deepEqual([venue.guestDays, venue.guestDaysSetAt], [null, null]);
+  }
+  // Without the manager PIN, nobody is a guest any more, so the days go as well.
+  const open = setManagerPin(setGuestDays(guarded, 7, 5), null);
+  assert.deepEqual([open.guestDays, open.guestDaysSetAt], [null, null]);
+});
+
+test("the days of the guests are stored with the time from which they count", () => {
+  const read = (stored: object) => {
+    const { guestDays, guestDaysSetAt } = parseVenue(stored);
+    return [guestDays, guestDaysSetAt];
+  };
+  assert.deepEqual(read({ guestDays: 30, guestDaysSetAt: 5 }), [30, 5]);
+  // Days from no known time, or that no version offers, remove nobody.
+  assert.deepEqual(read({ guestDays: 30 }), [null, null]);
+  assert.deepEqual(read({ guestDays: 30, guestDaysSetAt: "5" }), [null, null]);
+  assert.deepEqual(read({ guestDays: 31, guestDaysSetAt: 5 }), [null, null]);
+  assert.deepEqual(read({}), [null, null]);
 });

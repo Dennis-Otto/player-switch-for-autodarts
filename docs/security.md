@@ -35,13 +35,15 @@ and never leaves it except to Autodarts itself:
   of an account or an address.
 - **The settings of the venue mode, once a person turns it on:** a salted PBKDF2
   hash of the manager PIN and of each player's PIN, never a PIN itself, the length
-  of the break and the house account (see [the venue mode](#venue-mode)). In
+  of the break and the house account, which accounts are those of guests, and after
+  how many days without a game they leave (see [the venue mode](#venue-mode)). In
   `chrome.storage.session`, which the browser empties as it closes: the count of
   wrong PINs in a row, and the time of the last input on the Autodarts page, which
   says only that there was one.
 - **Who joined which lobby from this display,** in `chrome.storage.session`: the
-  ids of the last eight lobbies and of the accounts that the extension seated in
-  each, for "In the lobby" on their tiles. It holds no token and no name.
+  ids of the last eight lobbies, of the accounts that the extension seated in
+  each and of the one that played on the page then, for "In the lobby" on their tiles
+  and **Seat all again** in the next lobby. It holds no token and no name.
 - **Whom the boards of each account are shared with,** as Autodarts last answered for
   it: the ids of the boards, of their owners and of the accounts that they are shared
   with, for **No board shared** on a tile, never the name of a board, its address or
@@ -230,6 +232,12 @@ someone who can use the computer.
   PIN or taken on by the manager, gets no PIN and so no removal from whoever plays
   under it. What remains: whoever plays under a guest's account that is still without
   a PIN can give it one, and with that PIN remove it and sign it out at Autodarts.
+- **A guest's account leaves by itself,** once the manager chose after how many days
+  without a game ([decision 0416](decisions/0416-decide-what-becomes-of-a-session-that-nobody-looks-after.md)).
+  The service worker ends its session at Autodarts before it removes the account, and
+  keeps the account until that works. Only accounts saved while the manager PIN was set
+  leave, never the house account or the one that plays, and the days count from the
+  choice at the earliest.
 - **A player's PIN changes only with itself**
   ([decision 0019](decisions/0019-let-a-player-pin-hold-by-itself.md)). Once an account
   has a PIN, the service worker changes or clears it only with that PIN, from the
@@ -320,6 +328,7 @@ stored data is ready for that:
 | Someone at the display guesses a PIN by hand | Five wrong PINs in a row lock every PIN for a minute, counted in the service worker, not in the popup |
 | A PIN is read out of the storage | The storage holds a salted PBKDF2 hash of 600,000 rounds, never the PIN, and only the service worker and the pages of the extension can read it, [in Firefox](#firefox) the content script as well |
 | A player leaves, and the next games count for their account | The venue mode returns the display to a house account, or signs it out, after a break without input, parking the session of the player; a match that runs counts as input and is never interrupted, and a lobby that waits for players stretches the break to three times its length |
+| A guest leaves their account on a public display, and its session with it | With a manager PIN, the manager can let the accounts of guests leave after some days without a game, which ends their sessions at Autodarts |
 | An older browser installs the extension and then fails as it runs | The manifest asks for Chrome 140 or newer (`minimum_chrome_version`), the first version in which `chrome.storage.local.setAccessLevel` keeps the accounts from the content script, and Firefox 153 or newer (`strict_min_version`), the oldest ESR that Mozilla supports, which shows at the install the data that the add-on sends; `scripts/check-extension.mjs` fails on a lower Chrome, a test on a minimum that no check runs, and the check *oldest-browsers* runs the tests in both minimums every morning, so a change that needs a newer browser shows before a release ([decision 0021](decisions/0021-test-the-oldest-and-the-next-browsers-every-morning.md)) |
 
 ## Residual risks

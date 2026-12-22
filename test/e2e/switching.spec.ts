@@ -2,8 +2,15 @@
 // fake Autodarts of fixtures.ts, which fails every test that sends a refresh token
 // a second time.
 import type { Frame, Page } from "@playwright/test";
-import { SESSION_KEY } from "../../src/autodarts.ts";
+import {
+  SESSION_KEY,
+  SIGN_IN_ORIGIN,
+  SIGN_IN_PATH,
+} from "../../src/autodarts.ts";
+import { PLAY_URL } from "../../src/tabs.ts";
 import { ALICE, BOB, CAROL, expect, expectPlayer, test } from "./fixtures.ts";
+
+const SIGN_IN_PAGE = `${SIGN_IN_ORIGIN}${SIGN_IN_PATH}`;
 
 test("a tap switches A to B and back, with the session of each kept fresh", async ({
   autodarts,
@@ -58,6 +65,34 @@ test("a session signed in right in the page goes to the tile of its own account 
   await popup.tap(ALICE);
   await expectPlayer(page, ALICE);
   await popup.expectAccounts([ALICE, BOB, CAROL], ALICE);
+});
+
+test("a saved player who signs in right on the page while nobody plays keeps that session at the next tap", async ({
+  autodarts,
+  display,
+}) => {
+  const page = await display.openAutodarts();
+  const popup = await display.saveAccounts(page, [ALICE, BOB]);
+  // Bob signs out on the page, so nobody plays, and signs in there again himself.
+  await page.evaluate(
+    (key) => window.localStorage.removeItem(key),
+    SESSION_KEY,
+  );
+  await page.reload();
+  await expectPlayer(page, null);
+  await popup.reopen();
+  await expect(popup.tile(BOB).locator(".chip")).toHaveText(
+    display.t("needsSignIn"),
+  );
+  await display.signIn(page, BOB);
+
+  await popup.tap(ALICE);
+  await expectPlayer(page, ALICE);
+  await popup.expectAccounts([ALICE, BOB], ALICE);
+  await expect(popup.tile(BOB).locator(".chip")).toBeHidden();
+  await popup.tap(BOB);
+  await expectPlayer(page, BOB);
+  expect(autodarts.sessionsOf(ALICE)).toBe(1);
 });
 
 test("a player who signed out on the page while the popup was open has to sign in again after the next tap", async ({
@@ -211,4 +246,28 @@ test("the open switcher takes taps when the page goes into fullscreen and out of
     .filter({ hasText: ALICE.name })
     .click();
   await expectPlayer(page, ALICE);
+});
+
+test.describe("in a browser that keeps the pages that a person left", () => {
+  test.use({ keepsPages: true });
+
+  test("a page that comes back shows the player of now, not the one from before the switch", async ({
+    display,
+  }) => {
+    const page = await display.openAutodarts();
+    const popup = await display.saveAccounts(page, [ALICE, BOB]);
+    await expectPlayer(page, BOB);
+
+    // The tab goes to another page, and Alice comes on in a new one meanwhile.
+    await page.goto(SIGN_IN_PAGE);
+    await popup.tap(ALICE);
+    await expectPlayer(await display.openedAutodarts(), ALICE);
+
+    // The browser shows the page of Bob again without a load.
+    await page.evaluate(() => window.history.back());
+    await expect
+      .poll(() => new URL(page.url()).host)
+      .toBe(new URL(PLAY_URL).host);
+    await expectPlayer(page, ALICE);
+  });
 });

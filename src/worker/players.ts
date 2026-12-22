@@ -33,11 +33,11 @@ export function createPlayers(
 
   /**
    * The lobby that the Autodarts tab of a request shows, with the accounts that the
-   * extension seated there, or null when the tab shows none.
+   * extension seated there and in the one before, or null when the tab shows none.
    */
   async function lobbyView(tab: RequestTab): Promise<PlayersView["lobby"]> {
     const lobby = lobbyOf((await tab)?.url);
-    return lobby === null ? null : { seated: await seats.in(lobby) };
+    return lobby === null ? null : seats.of(lobby);
   }
 
   /**

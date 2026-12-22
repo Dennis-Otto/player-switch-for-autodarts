@@ -14,7 +14,7 @@ Das steht auf einer Kachel, und das Symbol in der Symbolleiste zeigt, wie viele 
 
 **Was es bedeutet:** Autodarts nimmt die gespeicherte Sitzung dieses Kontos nicht mehr an, bei einer Erneuerung oder bei einem Tipp, und kein gemerktes Passwort konnte es anmelden. Die üblichen Gründe:
 
-- **Der Spieler hat sich auf der Autodarts-Seite abgemeldet,** was eine Sitzung für immer beendet: Zum Wechseln der Spieler tippst du stattdessen auf eine Kachel. Hat sich danach jemand direkt auf der Seite als anderer Spieler angemeldet, gibt der nächste Tipp oder **Konto hinzufügen** diese Sitzung an die Kachel dieses Spielers.
+- **Der Spieler hat sich auf der Autodarts-Seite abgemeldet,** was eine Sitzung für immer beendet: Zum Wechseln der Spieler tippst du stattdessen auf eine Kachel. Wer sich danach direkt auf der Seite anmeldet, dieser Spieler oder ein anderer mit einer Kachel, behält diese Sitzung: Der nächste Tipp oder **Konto hinzufügen** gibt sie an die Kachel dieses Spielers.
 - **Die gemerkte Anmeldung gehört zu einem anderen Konto** als dem der Kachel. Die Erweiterung beendet diese Sitzung sofort, damit nie der falsche Spieler unter dieser Kachel spielt.
 - **Die Daten der Erweiterung wurden gelöscht.** Dann muss sich jedes geparkte Konto auf einmal neu anmelden: Der Schlüssel, der die gespeicherten Sitzungen versiegelt, ging mit, darum lassen sie sich nicht mehr öffnen, und die gemerkten Passwörter sind ebenfalls vergessen.
 
@@ -22,18 +22,18 @@ Ein Spieler mit gemerktem Passwort, der sich auf der Seite abmeldet, zeigt diese
 
 **Was du tust**, auf einem von zwei Wegen:
 
-1. Wähle **Konto hinzufügen**, im Popup oder bei den Spielern auf der Autodarts-Seite, und melde dich auf Autodarts als dieser Spieler an, mit Passwort, Google oder Apple. Die Erweiterung erkennt das Konto wieder: Dieselbe Kachel ist bereit, und ein gemerktes Passwort bleibt.
+1. Tippe unter der Kachel auf **Jetzt anmelden**, im Popup oder bei den Spielern auf der Autodarts-Seite. Die Seite meldet sich ab, wobei die Sitzung des Spielers dort erhalten bleibt, und dieser Spieler meldet sich einmal auf Autodarts an, mit Passwort, Google oder Apple. Die Erweiterung speichert die Sitzung von selbst: Dieselbe Kachel ist bereit, und ein gemerktes Passwort bleibt.
 2. Für ein Konto mit Autodarts-Passwort: Wähle unter **Konten verwalten** für das Konto **Passwort merken** und tippe dann auf seine Kachel. Die Erweiterung [prüft das Passwort bei Autodarts](#remember-password), während sie es speichert, und meldet das Konto von selbst an, jetzt und jedes Mal, wenn seine Sitzung wieder endet.
 
 Ein Tipp auf so eine Kachel sagt dasselbe:
 
-> Bob muss sich neu anmelden: über „Konto hinzufügen“ einmal auf Autodarts anmelden, oder das Passwort merken.
+> Bob muss sich neu anmelden: unter der Kachel auf „Jetzt anmelden“ tippen und einmal auf Autodarts anmelden, oder das Passwort merken.
 
 Ein Konto, das sich sein Passwort merkt und sich trotzdem neu anmelden muss, hat ein Passwort, das Autodarts nicht mehr annimmt, etwa nach einer Änderung des Passworts, oder die Anmeldung eines anderen Kontos, gemerkt, bevor die Erweiterung sie geprüft hat: Wähle **Passwort nicht mehr merken** und dann **Passwort merken** mit dem richtigen. Müssen sich alle gespeicherten Konten auf einmal neu anmelden? Dann lies zuerst [Autodarts hat vielleicht geändert, wie die Anmeldung funktioniert](#sign-in-changed).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/sign-in-again.de.dark.svg">
-  <img src="images/diagrams/sign-in-again.de.svg" alt="Was tun, wenn eine Kachel Neu anmelden zeigt: Zeigen es alle gespeicherten Konten auf einmal, schau zuerst nach einem Update der Erweiterung. Sonst wählt ein Konto, das sich mit Google oder Apple anmeldet, oder eines ohne gemerktes Passwort, Konto hinzufügen und meldet sich einmal auf Autodarts als dieser Spieler an; dieselbe Kachel ist wieder bereit. Ein Konto mit Autodarts-Passwort kann sich stattdessen das Passwort merken lassen und auf die Kachel tippen, und die Erweiterung meldet es von selbst an. Merkt es sich schon ein Passwort, geht dieses nicht mehr: nicht mehr merken und das neue merken.">
+  <img src="images/diagrams/sign-in-again.de.svg" alt="Was tun, wenn eine Kachel Neu anmelden zeigt: Zeigen es alle gespeicherten Konten auf einmal, schau zuerst nach einem Update der Erweiterung. Sonst tippt ein Konto, das sich mit Google oder Apple anmeldet, oder eines ohne gemerktes Passwort, unter der Kachel auf Jetzt anmelden und meldet sich einmal auf Autodarts als dieser Spieler an; dieselbe Kachel ist wieder bereit. Ein Konto mit Autodarts-Passwort kann sich stattdessen das Passwort merken lassen und auf die Kachel tippen, und die Erweiterung meldet es von selbst an. Merkt es sich schon ein Passwort, geht dieses nicht mehr: nicht mehr merken und das neue merken.">
 </picture>
 
 ### Passwort merken {#remember-password}
@@ -68,7 +68,7 @@ und das Popup und die Spieler auf der Autodarts-Seite sagen:
 
 > Auf Autodarts ist jemand angemeldet, der hier noch nicht gespeichert ist.
 
-**Was es bedeutet:** Jemand hat sich auf Autodarts angemeldet, und die Erweiterung behält dieses Konto nicht. Sie speichert eine neue Anmeldung nur in den zehn Minuten nach **Konto hinzufügen** oder der Installation von selbst, nur einmal und nur, solange kein gespeichertes Konto spielt; jede andere Anmeldung wartet auf einen Tipp, damit niemand aus Versehen gespeichert wird.
+**Was es bedeutet:** Jemand hat sich auf Autodarts angemeldet, und die Erweiterung behält dieses Konto nicht. Sie speichert eine neue Anmeldung nur in den zehn Minuten nach **Konto hinzufügen** oder der Installation von selbst, nur einmal und nur, solange kein gespeichertes Konto spielt; jede andere Anmeldung wartet auf einen Tipp, damit niemand aus Versehen gespeichert wird. Es kann auch ein Spieler sein, der schon eine Kachel hat: Nur Autodarts kann sagen, wem eine Sitzung gehört, und die Erweiterung fragt, sobald die Seite sie hergibt. Die Kachel dieses Spielers behält die Sitzung dann, ohne **Konto speichern**.
 
 **Was du tust:** **Konto speichern** speichert es, und eine Kachel für diesen Spieler erscheint. Jemand, der nicht gespeichert werden soll: Lass es so, dann wird nichts gespeichert. Das `+` verschwindet, sobald der Autodarts-Tab geschlossen wird oder sich diese Person auf der Seite abmeldet.
 
@@ -431,6 +431,8 @@ Autodarts zählt ein Match für jedes Konto, das in seiner Lobby sitzt, während
 3. Seine Kachel zeigt **In der Lobby**. Nichts wechselt und nichts lädt neu: Die Seite bleibt beim Spieler, der dort spielt.
 4. Starte das Match wie gewohnt auf der Seite. Es zählt für das eigene Konto jedes Spielers.
 
+**Das nächste Match, mit denselben Spielern:** In der nächsten Lobby stehen die Namen derer, die in der letzten saßen, über den Kacheln, und **Alle wieder in die Lobby** setzt sie nacheinander hinein. Wer auf der Seite spielt oder sich neu anmelden muss, bleibt außen vor, ein Spieler mit PIN tippt sie unterwegs ein, und der erste Platz, den Autodarts ablehnt, beendet es mit dem Grund. Es zeigt sich ab zwei Spielern, bis der Browser schließt.
+
 Die Erweiterung setzt den Spieler mit der Sitzung, die sie für ihn geparkt hält, an das Board des Displays, und diese Sitzung gelangt nie in die Seite. Eine Kachel, die **Neu anmelden** zeigt, bietet keinen Beitritt an, bis sich dieses Konto neu angemeldet hat. Die Kachel zeigt **In der Lobby**, bis der Browser schließt oder der Tab eine andere Lobby zeigt, auch wenn jemand den Spieler bei Autodarts aus der Lobby nimmt: Die Erweiterung beobachtet die Lobby nicht. Dann tippe auf **Erneut beitreten** unter der Kachel: Es setzt den Spieler noch einmal in die Lobby und ändert nichts für einen Spieler, der noch dort sitzt.
 
 <picture>
@@ -445,6 +447,10 @@ Jede Person an diesem Display kann zu jedem dort gespeicherten Konto wechseln: D
 ### Das Display hat von selbst zu einem anderen Spieler gewechselt {#returned-after-break}
 
 Der [Modus für Verein und Kneipe](shared-display.md#venue-mode) kann das Display nach einer Pause ohne Tippen, Klicken oder Taste auf der Autodarts-Seite zu einem Hauskonto zurückbringen oder abmelden, damit die nächsten Spiele nicht für den Spieler zählen, der gegangen ist. Ein Match unterbricht er nie: Die Pause beginnt erst, wenn es zu Ende ist. Eine Lobby, die auf Spieler wartet, hält das Display dreimal so lang wie die Pause. Der Spieler davor behält seine Sitzung geparkt, ein Tipp holt ihn zurück. **Einstellungen** → **Für Verein und Kneipe** → **Zurück nach einer Pause** legt fest, wie lang die Pause ist, oder schaltet es aus.
+
+### Das Konto eines Gastes ist weg {#guest-left}
+
+An einem Display mit Manager-PIN kann der Manager die Konten von Gästen nach einigen Tagen ohne Spiel, 3 bis 90, von selbst gehen lassen: **Einstellungen** → **Für Verein und Kneipe** → **Konten von Gästen**. Auch die Sitzung bei Autodarts endet dabei, so bleibt vom Konto nichts zurück. Um wieder zu spielen, wähle **Konto hinzufügen** und melde dich einmal an; der Manager behält das Konto dann mit **Dauerhaft behalten** ([der Leitfaden](shared-display.md#guests)).
 
 ### Mehrere Displays
 
@@ -466,7 +472,7 @@ Player Switch läuft neben anderen Erweiterungen für Autodarts, etwa Tools for 
 
 Ab neun gespeicherten Konten steht über den Kacheln ein Feld **Spieler finden**, im Popup und in den Spielern auf der Autodarts-Seite. Es findet ein Konto am Namen oder am Benutzernamen, egal ob groß oder klein und mit oder ohne Akzent, so findet *zoe* auch *Zoë* und *michal* auch *Michał*. Auf der Autodarts-Seite tippst du einfach los: Die Buchstaben landen im Feld, die Rücktaste nimmt einen weg, und die Tasten 1 bis 9 wählen dann unter den Kacheln, die zu sehen sind, so ist jeder Spieler mit einer Taste erreichbar. Im Feld spielt Enter die erste Kachel, die zu sehen ist, der Pfeil nach unten führt zu den Kacheln, und Esc leert es.
 
-**Einstellungen** → **Die Spieler** → **Reihenfolge der Kacheln** ordnet die Kacheln **Nach Namen**, dem Namen, den eine Kachel zuerst zeigt, oder **Zuletzt gespielt zuerst**, damit die Stammspieler eines Vereins sich oben finden. Ein Konto hat gespielt, wenn ein Tipp es auf die Seite bringt oder ein Beitritt es in eine Lobby setzt.
+**Einstellungen** → **Die Spieler** → **Reihenfolge der Kacheln** ordnet die Kacheln **Nach Namen**, dem Namen, den eine Kachel zuerst zeigt, oder **Zuletzt gespielt zuerst**, damit die Stammspieler eines Vereins sich oben finden. Ein Konto hat gespielt, wenn ein Tipp es auf die Seite bringt oder ein Beitritt es in eine Lobby setzt. **Konten verwalten** sagt bei jedem, wann das zuletzt war, etwa *Zuletzt gespielt vor 3 Tagen*.
 
 ### Welche Version läuft? {#which-version}
 

@@ -5,14 +5,15 @@
  * thinking happens in the worker, and what the page decides is in `popup-model.ts`. On
  * a page with a lobby, each parked player's tile offers "Join the lobby", which seats
  * that player there while the page plays on (decision 0016), and "Join again" once it
- * says "In the lobby". On the sign-in page of Autodarts, the tile of each account with a
- * remembered password offers "Fill in sign-in", which has the worker fill in that page
- * (decision 0384). In the venue mode, the
- * worker asks for a PIN before a switch, a join or a change in "Manage accounts"; this
- * module then asks the person, with a number pad for a touch screen, and sends the
- * request again. Below the tile of the player who plays, it offers that player to
- * protect their account with a PIN, or to remove it with that PIN, without the manager
- * (decision 0018).
+ * says "In the lobby"; a button above the tiles seats the players of the lobby before
+ * again, one after the other. The tile of a player who has to sign in again offers "Sign
+ * in now", which signs the page out for that sign-in. On the sign-in page of Autodarts,
+ * the tile of each account with a remembered password offers "Fill in sign-in", which has
+ * the worker fill in that page (decision 0384). In the venue mode, the worker asks for a
+ * PIN before a switch, a join or a change in "Manage accounts"; this module then asks the
+ * person, with a number pad for a touch screen, and sends the request again. Below the
+ * tile of the player who plays, it offers that player to protect their account with a
+ * PIN, or to remove it with that PIN, without the manager (decision 0018).
  */
 import { diagnosticsText } from "../diagnostics.ts";
 import type {
@@ -28,14 +29,17 @@ import {
   answered,
   filledIn,
   filterTiles,
+  groupToSeat,
   keptManagerPin,
   type Manage,
   matchQuestion,
   mustUnlock,
+  namesOf,
   pinQuestion,
   questionOf,
   rememberRefused,
   type Status,
+  seated,
   showsEmpty,
   showsFillHint,
   showsFilter,
@@ -92,7 +96,7 @@ function pinMark(): HTMLSpanElement {
 
 // The controls that send a request to the service worker.
 const REQUEST_CONTROLS =
-  ".tile, .join, .fill, .own, .toggle-remember, .remove, .save-remember, #adopt, #add, #open-page, #stop-adding, #forget-all, #diagnostics";
+  ".tile, .join, .fill, .sign-in, .own, .toggle-remember, .remove, .save-remember, #join-group, #adopt, #add, #open-page, #stop-adding, #forget-all, #diagnostics";
 
 // The controls of a tile, so that the focus comes back to the same one when the tiles
 // are drawn anew after a request.
@@ -100,6 +104,7 @@ const TILE_CONTROLS = [
   ".tile",
   ".join",
   ".fill",
+  ".sign-in",
   ".own",
   ".toggle-remember",
   ".remove",
@@ -226,6 +231,9 @@ export function mountPlayers({
   // "Open Autodarts", which only the popup has: the switcher is in an Autodarts page.
   const openPageButton = document.querySelector<HTMLElement>("#open-page");
   const adding = find("#adding");
+  // The players of the lobby before, and the button that seats them in a new one.
+  const groupBox = find("#group");
+  const groupNames = find("#group-names");
   const addButton = find("#add");
   // "Forget all accounts", which shows in "Manage accounts" while an account is saved.
   const forgetAllButton = document.querySelector<HTMLElement>("#forget-all");
@@ -255,6 +263,8 @@ export function mountPlayers({
   };
   // The lobby that the page shows, with the accounts seated there, or null.
   let lobby: PlayersView["lobby"] = null;
+  // The players of the lobby before whom one tap seats again.
+  let group: PlayerView[] = [];
   // Whether the tab in front is the sign-in page of Autodarts.
   let signIn = false;
 
@@ -401,6 +411,9 @@ export function mountPlayers({
     venue = view.venue;
     lobby = view.lobby;
     signIn = view.signIn;
+    group = groupToSeat(view);
+    groupBox.hidden = group.length === 0;
+    groupNames.textContent = t("groupBefore", namesOf(group, language));
     drawTiles();
     unsaved.hidden = !view.unsaved;
     adding.hidden = !view.adding;
@@ -627,6 +640,25 @@ export function mountPlayers({
       }
     });
 
+    // "Sign in now" signs the page out, as "Add account" does, which parks the player
+    // there: the sign-in of this player that follows on Autodarts is saved by itself.
+    const signInNow = find<HTMLButtonElement>(".sign-in", node);
+    signInNow.hidden = view.signInNow === null;
+    if (view.signInNow !== null) {
+      signInNow.textContent = view.signInNow.text;
+      signInNow.setAttribute("aria-label", view.signInNow.label);
+    }
+    signInNow.addEventListener("click", async () => {
+      if (busy || manage.managing) {
+        return;
+      }
+      showStatus("");
+      const reply = await send({ action: "signout" });
+      if (reply !== undefined && "ok" in reply && reply.ok) {
+        showStatus(t("signInWaiting", profile.name));
+      }
+    });
+
     // At a display with a manager PIN, the player who plays looks after their own
     // account: "Protect with a PIN" gives it a first PIN, asked twice, and "Remove my
     // account", once it has one, removes it after a yes and that PIN.
@@ -657,8 +689,14 @@ export function mountPlayers({
     menu.hidden = !manage.managing;
     menu.setAttribute("aria-label", profile.name);
 
-    // Shows in the manage view that the renewal of a parked session works, or since
-    // when it fails, while the extension keeps trying.
+    // Shows in the manage view when the account last played, which says who can go, and
+    // that the renewal of a parked session works, or since when it fails, while the
+    // extension keeps trying.
+    if (view.played !== null) {
+      const played = find(".played", node);
+      played.textContent = view.played;
+      played.hidden = false;
+    }
     if (view.renewed !== null) {
       const renewed = find(".renewed", node);
       renewed.textContent = view.renewed;
@@ -846,6 +884,24 @@ export function mountPlayers({
     } catch {
       showStatus(t("diagnosticsNotCopied"), true);
     }
+  });
+
+  // Seats the players of the lobby before one after the other, each with their PIN where
+  // they have one. The first that doesn't get a seat, such as in a full lobby, ends it:
+  // the status line says why, and the tiles who sits there.
+  find("#join-group").addEventListener("click", async () => {
+    if (busy || manage.managing) {
+      return;
+    }
+    const players = group;
+    for (const { id, name } of players) {
+      showStatus(t("joining", name));
+      const reply = await send({ action: "join", id }, t("switchSignIn", name));
+      if (!seated(reply)) {
+        return;
+      }
+    }
+    showStatus(t("joinedGroup", namesOf(players, language)));
   });
 
   find("#adopt").addEventListener("click", () => {

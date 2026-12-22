@@ -3,7 +3,8 @@
  * shows it: what the status line says after an answer of the service worker, which
  * question an answer asks of the person, what a tile shows, such as "Join the lobby" or
  * "Join again" on a page with a lobby, "Fill in sign-in" on the sign-in page of Autodarts,
- * or what a player at a venue display does with their own account, and when "Manage
+ * "Sign in now" for a player who has to sign in again, or what a player at a venue display
+ * does with their own account, whom a new lobby offers to seat again, and when "Manage
  * accounts" opens. `pages/players.ts` draws it and sends the taps; the end-to-end tests check the
  * two together in the real extension.
  *
@@ -389,6 +390,54 @@ export function typedInto(query: string, key: string): string | null {
   return query + key;
 }
 
+/**
+ * From how many players of the lobby before a new lobby offers to seat them all with one
+ * tap: a single one has that tap below their tile already.
+ */
+export const GROUP_FROM = 2;
+
+/**
+ * The players whom a new lobby offers to seat again: those of the lobby before who can
+ * take a seat now. None plays on the page, has to sign in again or sits there already, and
+ * a single one is no group.
+ */
+export function groupToSeat(
+  view: Pick<PlayersView, "profiles" | "lobby">,
+): PlayerView[] {
+  const { profiles, lobby } = view;
+  if (lobby === null) {
+    return [];
+  }
+  const free = profiles.filter(
+    ({ id, active, needsSignIn }) =>
+      lobby.group.includes(id) &&
+      !active &&
+      !needsSignIn &&
+      !lobby.seated.includes(id),
+  );
+  return free.length < GROUP_FROM ? [] : free;
+}
+
+/** The names of players as a list in the language of the texts, such as "Bob and Cy". */
+export function namesOf(
+  players: readonly { name: string }[],
+  language: string,
+): string {
+  return new Intl.ListFormat(language, { type: "conjunction" }).format(
+    players.map(({ name }) => name),
+  );
+}
+
+/** Whether a join ended with the player in the lobby, so that the next one can follow. */
+export function seated(reply: PlayersReply | undefined): boolean {
+  return (
+    reply !== undefined &&
+    !("error" in reply) &&
+    reply.ok &&
+    typeof reply.joined === "string"
+  );
+}
+
 /** What a tile shows of an account. */
 export interface Tile {
   /** The key that picks it, "1" to "9", or null. */
@@ -414,6 +463,13 @@ export interface Tile {
    */
   fill: { text: string; label: string } | null;
   /**
+   * The button "Sign in now" below the tile of an account that has to sign in again: a tap
+   * signs the page out, which parks the player there, and the sign-in that follows is
+   * saved by itself, as after "Add account". Null for every other tile, and on the sign-in
+   * page of Autodarts. `label` is its name for a screen reader, with the name of the account.
+   */
+  signInNow: { text: string; label: string } | null;
+  /**
    * The button below the tile of the player who plays, at a display with a manager PIN,
    * with which that player looks after their own account (decision 0018): "Protect with
    * a PIN" for the account that the view names as `protectable`, and "Remove my account"
@@ -429,6 +485,8 @@ export interface Tile {
    * name of the account. Null for every other tile, also when nothing is known.
    */
   unshared: { text: string; label: string } | null;
+  /** In "Manage accounts": when the account last came on to play. */
+  played: string | null;
   /** In "Manage accounts": when the renewal of the parked session last worked. */
   renewed: string | null;
   /** In "Manage accounts": since when the renewal fails, while the extension keeps trying. */
@@ -509,6 +567,10 @@ export function tileOf(
       options.signIn === true && profile.remembersPassword
         ? { text: t("fillSignIn"), label: t("fillSignInAs", profile.name) }
         : null,
+    signInNow:
+      profile.needsSignIn && !profile.active && options.signIn !== true
+        ? { text: t("signInNow"), label: t("signInNowAs", profile.name) }
+        : null,
     own: ownOf(profile, options.venue, t),
     unshared: profile.unshared
       ? {
@@ -516,6 +578,13 @@ export function tileOf(
           label: t("boardNotSharedAs", profile.name),
         }
       : null,
+    played:
+      profile.active || profile.lastPlayedAt === null
+        ? null
+        : t(
+            "lastPlayed",
+            renewedAgo(profile.lastPlayedAt, options.now, language),
+          ),
     renewed:
       profile.renewedAt === null
         ? null

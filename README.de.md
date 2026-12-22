@@ -134,7 +134,7 @@ Die [Anleitung für ein gemeinsames Display](https://dennis-otto.github.io/playe
 
 ### Zwei Spieler an einem Board, jeder mit eigener Statistik
 
-Autodarts zählt ein Match für jedes Konto in seiner Lobby, aber die Seite spielt nur unter einem Konto. Darum öffnet einer von euch bei Autodarts eine Lobby, am Board des Displays, und die Kachel jedes anderen gespeicherten Spielers zeigt **Der Lobby beitreten**. Ein Tipp setzt diesen Spieler hinein: kein Wechsel, kein Handy, und das Match zählt für beide. [Die Hilfe](https://dennis-otto.github.io/player-switch-for-autodarts/de/help.html#two-players) geht es Schritt für Schritt durch.
+Autodarts zählt ein Match für jedes Konto in seiner Lobby, aber die Seite spielt nur unter einem Konto. Darum öffnet einer von euch bei Autodarts eine Lobby, am Board des Displays, und die Kachel jedes anderen gespeicherten Spielers zeigt **Der Lobby beitreten**. Ein Tipp setzt diesen Spieler hinein: kein Wechsel, kein Handy, und das Match zählt für beide. In der nächsten Lobby setzt **Alle wieder in die Lobby** dieselben Spieler mit einem Tipp hinein. [Die Hilfe](https://dennis-otto.github.io/player-switch-for-autodarts/de/help.html#two-players) geht es Schritt für Schritt durch.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/lobby.de.dark.png">
@@ -162,6 +162,7 @@ Zu Hause darf jeder auf jede Kachel tippen. Wo nicht jeder jeden kennt, schaltes
 - **Eine Manager-PIN** schützt **Konten verwalten** und die Einstellungen.
 - **Eine PIN für jeden Spieler, der eine möchte:** Niemand sonst spielt unter seinem Konto.
 - **Zurück nach einer Pause:** Das Display kehrt zu einem Hauskonto zurück oder meldet sich ab, nie während eines Matches.
+- **Gäste, die von selbst gehen:** Das Konto eines Gastes verschwindet nach einigen Tagen ohne Spiel, und seine Sitzung bei Autodarts endet.
 
 Eine PIN hält die Leute am Display auf, nicht jemanden, der den Computer benutzen kann.
 

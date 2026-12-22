@@ -38,14 +38,16 @@ verlässt ihn nie, außer an Autodarts selbst:
   ein Name, ein Token, ein Passwort, die ID eines Kontos oder eine Adresse.
 - **Die Einstellungen des Modus für Verein und Kneipe, sobald jemand ihn einschaltet:**
   ein gesalzener PBKDF2-Hash der Manager-PIN und der PIN jedes Spielers, nie eine PIN
-  selbst, die Länge der Pause und das Hauskonto (siehe [den Modus für Verein und
+  selbst, die Länge der Pause und das Hauskonto, welche Konten die von Gästen sind, und
+  nach wie vielen Tagen ohne Spiel sie gehen (siehe [den Modus für Verein und
   Kneipe](#venue-mode)). In `chrome.storage.session`, das der Browser beim Schließen
   leert: die Zahl der falschen PINs in Folge und die Zeit der letzten Eingabe auf der
   Autodarts-Seite, die nur sagt, dass es eine gab.
 - **Wer von diesem Display aus welcher Lobby beigetreten ist,** in
-  `chrome.storage.session`: die IDs der letzten acht Lobbys und der Konten, die die
-  Erweiterung in jede gesetzt hat, für „In der Lobby“ auf ihren Kacheln. Das enthält
-  keinen Token und keinen Namen.
+  `chrome.storage.session`: die IDs der letzten acht Lobbys, der Konten, die die
+  Erweiterung in jede gesetzt hat, und dessen, das dabei auf der Seite spielte, für „In
+  der Lobby“ auf ihren Kacheln und **Alle wieder in die Lobby** in der nächsten Lobby.
+  Das enthält keinen Token und keinen Namen.
 - **Mit wem die Boards jedes Kontos geteilt sind,** wie Autodarts zuletzt für es
   geantwortet hat: die IDs der Boards, ihrer Besitzer und der Konten, mit denen sie
   geteilt sind, für **Kein Board geteilt** auf einer Kachel, nie der Name eines Boards,
@@ -245,6 +247,13 @@ kann.
   keine PIN und wird so auch nicht entfernt. Was bleibt: Wer unter dem Konto eines
   Gastes spielt, das noch keine PIN hat, kann ihm eine geben und es mit dieser PIN
   entfernen und bei Autodarts abmelden.
+- **Das Konto eines Gastes geht von selbst,** sobald der Manager gewählt hat, nach wie
+  vielen Tagen ohne Spiel
+  ([Entscheidung 0416](decisions/0416-decide-what-becomes-of-a-session-that-nobody-looks-after.md), auf Englisch).
+  Der Service Worker beendet seine Sitzung bei Autodarts, bevor er das Konto entfernt,
+  und behält das Konto, bis das gelingt. Nur Konten, die gespeichert wurden, während die
+  Manager-PIN gesetzt war, gehen so, nie das Hauskonto oder das, das gerade spielt, und
+  die Tage zählen frühestens ab der Wahl.
 - **Die PIN eines Spielers ändert sich nur mit ihr selbst**
   ([Entscheidung 0019](decisions/0019-let-a-player-pin-hold-by-itself.md), auf Englisch).
   Sobald ein Konto eine PIN hat, ändert oder löscht der Service Worker sie nur mit
@@ -339,6 +348,7 @@ die gespeicherten Daten sind darauf vorbereitet:
 | Jemand am Display rät eine PIN von Hand | Fünf falsche PINs in Folge sperren jede PIN für eine Minute, gezählt im Service Worker, nicht im Popup |
 | Eine PIN wird aus dem Speicher gelesen | Der Speicher hält einen gesalzenen PBKDF2-Hash mit 600.000 Runden, nie die PIN, und nur der Service Worker und die Seiten der Erweiterung können ihn lesen, [in Firefox](#firefox) auch das Content-Skript |
 | Ein Spieler geht, und die nächsten Spiele zählen für sein Konto | Der Modus für Verein und Kneipe bringt das Display nach einer Pause ohne Eingabe zu einem Hauskonto zurück oder meldet es ab und parkt die Sitzung des Spielers; ein laufendes Match zählt als Eingabe und wird nie unterbrochen, und eine Lobby, die auf Spieler wartet, streckt die Pause auf das Dreifache |
+| Ein Gast lässt sein Konto an einem öffentlichen Display zurück, und mit ihm dessen Sitzung | Mit einer Manager-PIN kann der Manager die Konten von Gästen nach einigen Tagen ohne Spiel gehen lassen, was ihre Sitzungen bei Autodarts beendet |
 | Ein älterer Browser installiert die Erweiterung und scheitert dann im Betrieb | Das Manifest verlangt Chrome 140 oder neuer (`minimum_chrome_version`), die erste Version, in der `chrome.storage.local.setAccessLevel` die Konten vor dem Content-Skript verbirgt, und Firefox 153 oder neuer (`strict_min_version`), die älteste ESR, die Mozilla noch pflegt, die bei der Installation die Daten zeigt, die das Add-on sendet; `scripts/check-extension.mjs` scheitert an einem niedrigeren Chrome, ein Test an einer Mindestversion, die keine Prüfung ausführt, und die Prüfung *oldest-browsers* führt die Tests jeden Morgen in beiden Mindestversionen aus, sodass eine Änderung, die einen neueren Browser braucht, vor einem Release auffällt ([Entscheidung 0021](decisions/0021-test-the-oldest-and-the-next-browsers-every-morning.md)) |
 
 ## Verbleibende Risiken

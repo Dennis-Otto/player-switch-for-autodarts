@@ -37,6 +37,7 @@ export const EVENT_ACTIONS = [
   "protect",
   "signout",
   "return",
+  "guest",
   "renewal",
   "request",
   "failure",
@@ -310,6 +311,8 @@ export interface Diagnostics {
     readonly playerPins: number;
     readonly idleMinutes: number | null;
     readonly houseAccount: boolean;
+    readonly guests: number;
+    readonly guestDays: number | null;
   };
   readonly settings: PageSettings;
   readonly events: readonly DiagnosticEvent[];
@@ -388,6 +391,12 @@ function venueLine(venue: Diagnostics["venue"]): string {
     on.push(
       `return after ${venue.idleMinutes} minutes ${venue.houseAccount ? "to the house account" : "by signing out"}`,
     );
+  }
+  if (venue.guests > 0) {
+    on.push(`${venue.guests} guest${venue.guests === 1 ? "" : "s"}`);
+  }
+  if (venue.guestDays !== null) {
+    on.push(`guests leave after ${venue.guestDays} days`);
   }
   return on.length === 0 ? "off" : on.join(", ");
 }

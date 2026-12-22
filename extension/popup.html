@@ -29,6 +29,11 @@
         <button type="button" id="stop-adding" class="link" data-i18n="cancel">Cancel</button>
       </section>
 
+      <section id="group" hidden>
+        <p id="group-names"></p>
+        <button type="button" id="join-group" class="primary" aria-describedby="group-names" data-i18n="joinGroup">Seat all again</button>
+      </section>
+
       <label id="filter-box" class="filter" hidden>
         <span data-i18n="filterLabel">Find a player</span>
         <input type="search" id="filter" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" aria-controls="profiles" />
@@ -70,9 +75,11 @@
         <a class="unshared" href="https://dennis-otto.github.io/player-switch-for-autodarts/help.html#board-not-shared" target="_blank" rel="noopener noreferrer" data-i18n="boardNotShared" hidden>No board shared</a>
         <button type="button" class="join" data-i18n="joinLobby" hidden>Join the lobby</button>
         <button type="button" class="fill" data-i18n="fillSignIn" hidden>Fill in sign-in</button>
+        <button type="button" class="sign-in" data-i18n="signInNow" hidden>Sign in now</button>
         <button type="button" class="own" hidden></button>
         <!-- biome-ignore lint/a11y/useSemanticElements: the menu groups the notices and actions of one tile and is no form; a fieldset would bring a frame, a padding and a minimum width of its own. -->
         <div class="menu" role="group" hidden>
+          <p class="played" hidden></p>
           <p class="renewed" hidden></p>
           <p class="renewal-failing" hidden></p>
           <div class="actions">

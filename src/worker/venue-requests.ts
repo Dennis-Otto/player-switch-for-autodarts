@@ -12,6 +12,7 @@ import { readView } from "../switch.ts";
 import {
   currentPinFor,
   forgetGuest,
+  setGuestDays,
   setIdle,
   setManagerPin,
   setPlayerPin,
@@ -27,7 +28,7 @@ export function createVenueRequests(
   pins: Pins,
   breaks: BreakReturn,
 ): (message: VenueRequest) => Promise<VenueReply> {
-  const { loadVenue, changeVenue, anyPage, logFailure } = context;
+  const { platform, loadVenue, changeVenue, anyPage, logFailure } = context;
 
   /** What the options page shows of the venue mode: never a hash of a PIN. */
   async function venueStatus(): Promise<VenueStatus> {
@@ -36,8 +37,15 @@ export function createVenueRequests(
       manager: venue.manager !== null,
       idleMinutes: venue.idleMinutes,
       house: venue.house,
+      guestDays: venue.guestDays,
       accounts: withPins(view.profiles, venue).map(
-        ({ id, name, username, pin }) => ({ id, name, username, pin }),
+        ({ id, name, username, pin }) => ({
+          id,
+          name,
+          username,
+          pin,
+          guest: venue.guests.includes(id),
+        }),
       ),
     };
   }
@@ -101,6 +109,14 @@ export function createVenueRequests(
         await changeVenue((venue) => setIdle(venue, minutes, house));
         return { ok: true };
       }
+      case "guestDays":
+        await changeVenue((venue) =>
+          setGuestDays(venue, message.days, platform.now()),
+        );
+        return { ok: true };
+      case "keepGuest":
+        await changeVenue((venue) => forgetGuest(venue, message.id));
+        return { ok: true };
       default:
         // "status", and "unlock", with which the options page opens.
         return { ok: true };

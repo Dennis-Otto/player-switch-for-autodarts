@@ -14,7 +14,7 @@ A tile says this, and the icon in the toolbar shows how many accounts have to si
 
 **What it means:** Autodarts no longer accepts the saved session of this account, in a renewal or at a tap, and no remembered password could sign it in. The usual reasons:
 
-- **The player signed out on the Autodarts page,** which ends a session for good: to change players, tap a tile instead. If someone then signed in as another player right on the page, the next tap or **Add account** gives that session to the tile of that player.
+- **The player signed out on the Autodarts page,** which ends a session for good: to change players, tap a tile instead. Whoever signs in right on the page afterwards, this player or another one with a tile, keeps that session: the next tap or **Add account** gives it to the tile of that player.
 - **The remembered sign-in belongs to another account** than the tile's. The extension ends that session at once, so the wrong player never plays under this tile.
 - **The data of the extension was cleared.** Every parked account has to sign in again at once then: the key that seals the saved sessions went with it, so they no longer open, and the remembered passwords are forgotten too.
 
@@ -22,18 +22,18 @@ A player who remembers a password and signs out on the page doesn't show this me
 
 **What to do**, in one of two ways:
 
-1. Choose **Add account**, in the popup or in the players on the Autodarts page, and sign in on Autodarts as that player, with a password, Google or Apple. The extension knows the account again: the same tile is ready, and a remembered password stays.
+1. Tap **Sign in now** below the tile, in the popup or in the players on the Autodarts page. The page signs out, which keeps the session of the player there, and that player signs in on Autodarts once, with a password, Google or Apple. The extension saves the session by itself: the same tile is ready, and a remembered password stays.
 2. For an account with an Autodarts password: under **Manage accounts**, choose **Remember password** for it, then tap its tile. The extension [checks the password with Autodarts](#remember-password) as it saves it and signs the account in by itself, now and whenever its session ends again.
 
 A tap on such a tile says the same:
 
-> Bob has to sign in again: use Add account to sign in once on Autodarts, or remember the password.
+> Bob has to sign in again: tap Sign in now below the tile and sign in once on Autodarts, or remember the password.
 
 An account that remembers its password and still has to sign in again has a password that Autodarts no longer takes, such as after a change of the password, or the sign-in of another account, remembered before the extension checked it: choose **Forget password**, then **Remember password** with the right one. Do all saved accounts have to sign in again at once? Then read [Autodarts may have changed how it signs in](#sign-in-changed) first.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/sign-in-again.dark.svg">
-  <img src="images/diagrams/sign-in-again.svg" alt="What to do when a tile says Sign in again: When every saved account says it at once, look for an update of the extension first. Otherwise, an account that signs in with Google or Apple, or one without a remembered password, chooses Add account and signs in once on Autodarts as that player; the same tile is ready again. An account with an Autodarts password can instead remember its password and tap the tile, and the extension signs it in by itself. When it remembers a password already, that password no longer works: forget it and remember the new one.">
+  <img src="images/diagrams/sign-in-again.svg" alt="What to do when a tile says Sign in again: When every saved account says it at once, look for an update of the extension first. Otherwise, an account that signs in with Google or Apple, or one without a remembered password, taps Sign in now below the tile and signs in once on Autodarts as that player; the same tile is ready again. An account with an Autodarts password can instead remember its password and tap the tile, and the extension signs it in by itself. When it remembers a password already, that password no longer works: forget it and remember the new one.">
 </picture>
 
 ### Remember password {#remember-password}
@@ -68,7 +68,7 @@ and the popup and the players on the Autodarts page say:
 
 > Someone is signed in on Autodarts who isn't saved here yet.
 
-**What it means:** someone signed in on Autodarts, and the extension doesn't keep that account. It saves a new sign-in by itself only in the ten minutes after **Add account** or the install, only once, and only while no saved account plays; any other sign-in waits for a tap, so nobody is saved by surprise.
+**What it means:** someone signed in on Autodarts, and the extension doesn't keep that account. It saves a new sign-in by itself only in the ten minutes after **Add account** or the install, only once, and only while no saved account plays; any other sign-in waits for a tap, so nobody is saved by surprise. It may be a player who has a tile already: only Autodarts can say whose a session is, and the extension asks once the page lets go of it. That player's tile then keeps the session, without **Save account**.
 
 **What to do:** **Save account** saves it, and a tile for that player appears. Someone who shouldn't be saved: leave it, and nothing is stored. The `+` goes once the Autodarts tab closes or that person signs out on the page.
 
@@ -431,6 +431,8 @@ Autodarts counts a match for each account that sits in its lobby, while the page
 3. Their tile says **In the lobby**. Nothing switches and nothing reloads: the page stays with the player who plays there.
 4. Start the match on the page as usual. It counts for every player's own account.
 
+**The next match, with the same players:** in the next lobby, the names of those who sat in the last one show above the tiles, and **Seat all again** seats them one after the other. It leaves out who plays on the page and who has to sign in again, a player with a PIN types it on the way, and the first seat that Autodarts refuses ends it with the reason. It shows from two players on, until the browser closes.
+
 The extension seats the player with the session that it keeps parked for them, at the board of the display, and that session never reaches the page. A tile that says **Sign in again** offers no join until that account signs in again. The tile keeps saying **In the lobby** until the browser closes or the tab shows another lobby, also when someone takes the player out of the lobby on Autodarts: the extension doesn't watch the lobby. Then tap **Join again** below the tile: it seats the player once more, and changes nothing for a player who still sits there.
 
 <picture>
@@ -445,6 +447,10 @@ Anyone at that display can switch to any account saved on it: it is made for a d
 ### The display switched to another player by itself {#returned-after-break}
 
 The [venue mode](shared-display.md#venue-mode) can return the display to a house account, or sign it out, after a break without a tap, a click or a key on the Autodarts page, so that the next games don't count for the player who left. It never interrupts a match: the break starts once the match has ended. A lobby that waits for players holds the display for three times the break. The player before keeps their session parked, and a tap brings them back. **Settings** → **For a club or pub** → **Return after a break** sets how long the break is, or turns it off.
+
+### A guest's account is gone {#guest-left}
+
+At a display with a manager PIN, the manager can let the accounts of guests leave by themselves after some days without a game, from 3 to 90: **Settings** → **For a club or pub** → **Accounts of guests**. The session at Autodarts ends as well, so nothing of the account stays behind. To play again, choose **Add account** and sign in once; the manager then keeps the account with **Keep for good** ([the guide](shared-display.md#guests)).
 
 ### Several displays
 
@@ -466,7 +472,7 @@ Player Switch runs beside other extensions for Autodarts, such as Tools for Auto
 
 From nine saved accounts, a field **Find a player** shows above the tiles, in the popup and in the players on the Autodarts page. It finds an account by the name or the username, without regard to capitals and accents, so *zoe* finds *Zoë* and *michal* finds *Michał*. On the Autodarts page, just type: the letters go into the field, Backspace takes one away, and the keys 1 to 9 then pick among the tiles that show, so every player is within reach of a key. In the field, Enter plays the first tile that shows, the arrow down leads to the tiles, and Esc empties it.
 
-**Settings** → **The players** → **Order of the tiles** puts the tiles **By name**, the name that a tile shows first, or **Last played first**, so that the regulars of a club find themselves at the top. An account counts as played when a tap brings it onto the page or a join seats it in a lobby.
+**Settings** → **The players** → **Order of the tiles** puts the tiles **By name**, the name that a tile shows first, or **Last played first**, so that the regulars of a club find themselves at the top. An account counts as played when a tap brings it onto the page or a join seats it in a lobby. **Manage accounts** says of each one when that was last, such as *Last played 3 days ago*.
 
 ### Which version runs? {#which-version}
 

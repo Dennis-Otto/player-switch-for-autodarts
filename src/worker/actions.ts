@@ -197,7 +197,7 @@ async function join(
     // seat is taken all the same when the note fails: the tile then offers the
     // join once more, which keeps the seat and sends no second one.
     await seats
-      .note(lobby, message.id)
+      .note(lobby, message.id, result.state.activeId)
       .catch(context.logFailure("noting the seat in the lobby"));
     return result.kept
       ? { ok: true, joined: result.seated.name, kept: true }

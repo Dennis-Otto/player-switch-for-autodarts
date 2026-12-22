@@ -3,7 +3,9 @@
  * knows everyone else: a manager PIN that guards "Manage accounts" and the settings, a
  * PIN for each account that wants one, asked before a switch to it and with which its
  * player looks after the account without the manager (decision 0018), and the return to a
- * house account, or a sign-out, after a break without input on the Autodarts page.
+ * house account, or a sign-out, after a break without input on the Autodarts page. The
+ * accounts of guests leave the display by themselves after some days without a game, when
+ * the manager wants them to (decision 0416).
  * Everything is off until a person turns it on, on the options page.
  *
  * A PIN is a lock for the people at the display, not a protection against someone who
@@ -39,6 +41,9 @@ export const HASH_BYTES = 32;
 /** The breaks after which the display returns, in minutes, as the options page offers them. */
 export const IDLE_MINUTES: readonly number[] = [5, 10, 15, 30, 60];
 
+/** After how many days without a game a guest leaves, as the options page offers them. */
+export const GUEST_DAYS: readonly number[] = [3, 7, 14, 30, 90];
+
 /**
  * How many times the set break a lobby that waits for players holds the display: long
  * enough for an opponent or the rest of a group to join without a tap, but not for ever,
@@ -51,6 +56,7 @@ export const MAX_FAILURES = 5;
 export const LOCKOUT_MS = 60_000;
 
 const MINUTE = 60_000;
+const DAY = 24 * 60 * MINUTE;
 
 /** A PIN as the extension keeps it: a salted hash, and the rounds that made it. */
 export interface PinHash {
@@ -75,6 +81,13 @@ export interface Venue {
    * first PIN without the manager.
    */
   guests: readonly string[];
+  /** After how many days without a game a guest leaves the display; null when none does. */
+  guestDays: number | null;
+  /**
+   * When the manager last set those days, in milliseconds, or null: they count from then
+   * at the earliest, so that a slip of the finger removes nobody at once.
+   */
+  guestDaysSetAt: number | null;
   /**
    * The accounts whose PIN was set while the manager PIN guarded the display, since that
    * manager PIN was first set: the manager PIN changes or takes away only these. Every
@@ -91,6 +104,8 @@ export const NO_VENUE: Venue = {
   idleMinutes: null,
   house: null,
   guests: [],
+  guestDays: null,
+  guestDaysSetAt: null,
   managed: [],
 };
 
@@ -189,8 +204,16 @@ export function parseVenue(stored: unknown): Venue {
   if (stored === null || typeof stored !== "object") {
     return NO_VENUE;
   }
-  const { manager, players, idleMinutes, house, guests, managed } =
-    stored as Record<string, unknown>;
+  const {
+    manager,
+    players,
+    idleMinutes,
+    house,
+    guests,
+    guestDays,
+    guestDaysSetAt,
+    managed,
+  } = stored as Record<string, unknown>;
   const pins: Record<string, PinHash> = {};
   if (players !== null && typeof players === "object") {
     for (const [id, value] of Object.entries(players)) {
@@ -201,15 +224,17 @@ export function parseVenue(stored: unknown): Venue {
     }
   }
   const guard = parsePinHash(manager);
+  // Days without the time they were set at count from no known moment: nobody leaves.
+  const setAt = parseActivity(guestDaysSetAt);
+  const days = setAt === null ? null : offered(guestDays, GUEST_DAYS);
   return {
     manager: guard,
     players: pins,
-    idleMinutes:
-      typeof idleMinutes === "number" && IDLE_MINUTES.includes(idleMinutes)
-        ? idleMinutes
-        : null,
+    idleMinutes: offered(idleMinutes, IDLE_MINUTES),
     house: typeof house === "string" && house !== "" ? house : null,
     guests: ids(guests),
+    guestDays: days,
+    guestDaysSetAt: days === null ? null : setAt,
     // Settings of a version before decision 0019 note no such accounts: their manager
     // PIN changed every PIN, as it still does for the PINs that it set.
     managed: Array.isArray(managed)
@@ -218,6 +243,11 @@ export function parseVenue(stored: unknown): Venue {
         ? []
         : Object.keys(pins),
   };
+}
+
+/** A number of those that the options page offers, or null for anything else. */
+function offered(value: unknown, choices: readonly number[]): number | null {
+  return typeof value === "number" && choices.includes(value) ? value : null;
 }
 
 /** The ids of accounts that a stored list holds, without what isn't one. */
@@ -229,14 +259,22 @@ function ids(stored: unknown): string[] {
 
 /**
  * Sets the manager PIN, or takes it away with null. Without a manager PIN, nobody is a
- * guest: the accounts saved until then were saved while anyone could manage them. A
+ * guest, and none leaves by themselves: the accounts saved until then were saved while
+ * anyone could manage them. A
  * first manager PIN, which anyone at the display may set, and taking it away leave the
  * manager no PIN of a player to change: only a new manager PIN, which the one before
  * opened, keeps those that it set (decision 0019).
  */
 export function setManagerPin(venue: Venue, pin: PinHash | null): Venue {
   if (pin === null) {
-    return { ...venue, manager: pin, guests: [], managed: [] };
+    return {
+      ...venue,
+      manager: pin,
+      guests: [],
+      guestDays: null,
+      guestDaysSetAt: null,
+      managed: [],
+    };
   }
   return venue.manager === null
     ? { ...venue, manager: pin, managed: [] }
@@ -255,8 +293,8 @@ export function addGuests(venue: Venue, ids: readonly string[]): Venue {
 }
 
 /**
- * Takes an account off the guests: the manager took it on by setting or clearing its PIN
- * under "PINs of the players", or it was removed.
+ * Takes an account off the guests: the manager took it on with "Keep for good", or by
+ * setting or clearing its PIN under "PINs of the players", or it was removed.
  */
 export function forgetGuest(venue: Venue, id: string): Venue {
   return venue.guests.includes(id)
@@ -294,12 +332,43 @@ export function setPlayerPin(
 export function setIdle(venue: Venue, minutes: unknown, house: unknown): Venue {
   return {
     ...venue,
-    idleMinutes:
-      typeof minutes === "number" && IDLE_MINUTES.includes(minutes)
-        ? minutes
-        : null,
+    idleMinutes: offered(minutes, IDLE_MINUTES),
     house: typeof house === "string" && house !== "" ? house : null,
   };
+}
+
+/**
+ * Sets after how many days without a game a guest leaves the display, of those the
+ * options page offers, or never with null or any other value. Only a display with a
+ * manager PIN knows who is a guest.
+ */
+export function setGuestDays(venue: Venue, days: unknown, now: number): Venue {
+  const guestDays = venue.manager === null ? null : offered(days, GUEST_DAYS);
+  return {
+    ...venue,
+    guestDays,
+    guestDaysSetAt: guestDays === null ? null : now,
+  };
+}
+
+/**
+ * Whether an account is a guest's who leaves the display now: it hasn't played for the
+ * days that the manager set, which count from the last game, and from when the manager
+ * set them at the earliest. The house account never leaves.
+ */
+export function guestLeaves(
+  venue: Venue,
+  account: { readonly id: string; readonly lastPlayedAt: number | null },
+  now: number,
+): boolean {
+  const { guestDays, guestDaysSetAt } = venue;
+  return (
+    guestDays !== null &&
+    guestDaysSetAt !== null &&
+    venue.guests.includes(account.id) &&
+    venue.house !== account.id &&
+    now - Math.max(account.lastPlayedAt ?? 0, guestDaysSetAt) >= guestDays * DAY
+  );
 }
 
 /**

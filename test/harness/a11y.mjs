@@ -113,6 +113,8 @@ async function open({
   pins = false,
   manager = false,
   lobby = false,
+  group = false,
+  guests = false,
   signin = false,
   long = false,
   trouble = false,
@@ -137,7 +139,7 @@ async function open({
   const errors = [];
   tab.on("pageerror", (error) => errors.push(error));
   await tab.goto(
-    `${ORIGIN}/extension/${page}.html?lang=${lang}&accounts=${accounts}${pins ? "&pins=1" : ""}${manager ? "&manager=1" : ""}${lobby ? "&lobby=1" : ""}${signin ? "&signin=1" : ""}${long ? "&long=1" : ""}${trouble ? "&trouble=1" : ""}${pointer ? "&by=pointer" : ""}`,
+    `${ORIGIN}/extension/${page}.html?lang=${lang}&accounts=${accounts}${pins ? "&pins=1" : ""}${manager ? "&manager=1" : ""}${lobby ? "&lobby=1" : ""}${group ? "&group=1" : ""}${guests ? "&guests=1" : ""}${signin ? "&signin=1" : ""}${long ? "&long=1" : ""}${trouble ? "&trouble=1" : ""}${pointer ? "&by=pointer" : ""}`,
   );
   // The options page draws its accounts also while a manager PIN keeps them hidden,
   // and the welcome page has its texts once its script has run, before the load.
@@ -596,6 +598,111 @@ suite("a lobby on the Autodarts page", { skip: browser === null }, () => {
     await tabTo(page, "#manage", true);
     await press(page, "Enter");
     assert.equal(await page.isVisible(control("lenavogt", ".join")), false);
+    await page.context().close();
+  });
+});
+
+suite("a new lobby after the one before", { skip: browser === null }, () => {
+  test("one tap seats the same players again, in every language and both color schemes", async () => {
+    for (const [lang, scheme] of LOOKS) {
+      for (const page of ["popup", "switcher"]) {
+        const tab = await open({
+          page,
+          lang,
+          scheme,
+          lobby: true,
+          group: true,
+        });
+        assert.equal(await tab.isVisible("#join-group"), true);
+        await check(tab, `the ${page} on the next lobby, ${lang}, ${scheme}`);
+        await tab.click("#join-group");
+        await settle(tab);
+        assert.equal(await tab.isVisible("#join-group"), false);
+        await check(tab, `the group in the lobby, ${page}, ${lang}, ${scheme}`);
+        assert.deepEqual(tab.errors, []);
+        await tab.context().close();
+      }
+    }
+  });
+
+  test("the button names the players, and a seat that Autodarts refuses ends it with the reason", async () => {
+    const page = await open({ lobby: true, group: true });
+    assert.equal(
+      await page.textContent("#group-names"),
+      "In the last lobby: Jonas Berg and Lena Vogt",
+    );
+    await page.evaluate(() =>
+      window.harness.refuse({ ok: false, reason: "refused" }),
+    );
+    await page.click("#join-group");
+    await settle(page);
+    assert.match(await page.textContent("#problem"), /^Autodarts didn't seat/);
+    assert.equal(await page.locator(".chip.lobby").count(), 0);
+
+    await page.click("#join-group");
+    await settle(page);
+    assert.equal(await page.locator(".chip.lobby").count(), 2);
+    assert.equal(
+      await page.textContent("#status"),
+      "Jonas Berg and Lena Vogt are in the lobby now, and the match counts for their own accounts.",
+    );
+    // The button went, so the focus is on the player who plays.
+    assert.equal(await focused(page), "demo-miakeller .tile");
+    await page.context().close();
+  });
+
+  test("a player with a PIN types it on the way, and a cancel seats nobody else", async () => {
+    const page = await open({ lobby: true, group: true, accounts: 4 });
+    await page.evaluate(() =>
+      window.harness.refuse({
+        ok: false,
+        reason: "pin",
+        pin: "player",
+        wrong: false,
+      }),
+    );
+    await page.click("#join-group");
+    await page.waitForSelector("dialog.pin[open]");
+    await press(page, "Escape");
+    assert.equal(await page.locator(".chip.lobby").count(), 0);
+    assert.equal(await page.isVisible("#join-group"), true);
+    await page.context().close();
+  });
+});
+
+suite("a player who has to sign in again", { skip: browser === null }, () => {
+  test("Sign in now below the tile signs the page out and says who signs in there", async () => {
+    const page = await open({ trouble: true });
+    await tabTo(page, control("jonasberg", ".sign-in"));
+    assert.equal(
+      await page.getAttribute(control("jonasberg", ".sign-in"), "aria-label"),
+      "Sign in now as Jonas Berg",
+    );
+    assert.equal(await page.isVisible(control("lenavogt", ".sign-in")), false);
+    await press(page, "Enter");
+    assert.equal(await focused(page), "demo-jonasberg .sign-in");
+    assert.equal(await page.isVisible("#adding"), true);
+    assert.equal(
+      await page.textContent("#status"),
+      "Now sign in on Autodarts as Jonas Berg, once: the extension saves the session by itself.",
+    );
+    // In "Manage accounts", it steps aside with the tiles.
+    await tabTo(page, "#manage", true);
+    await press(page, "Enter");
+    assert.equal(await page.isVisible(control("jonasberg", ".sign-in")), false);
+    await page.context().close();
+  });
+
+  test("while Autodarts can't be reached, Sign in now says so and nothing else", async () => {
+    const page = await open({ trouble: true });
+    await page.evaluate(() =>
+      window.harness.refuse({ ok: false, reason: "unreachable", page: true }),
+    );
+    await page.click(control("jonasberg", ".sign-in"));
+    await settle(page);
+    assert.match(await page.textContent("#problem"), /can't be reached/);
+    assert.equal(await page.textContent("#status"), "");
+    assert.equal(await page.isVisible("#adding"), false);
     await page.context().close();
   });
 });
@@ -1230,6 +1337,47 @@ suite("the options page with the venue mode", {
     assert.equal(await page.isVisible("#remove-manager"), false);
     assert.equal(await focused(page), "#set-manager");
     await page.context().close();
+  });
+
+  test("the guests leave after the days that the manager picks, and one stays for good", async () => {
+    // Without a manager PIN, the display knows no guests: the page says so.
+    const open_ = await open({ page: "options" });
+    assert.equal(await open_.isDisabled("#guest-days"), true);
+    assert.match(
+      await open_.textContent("#guests-hint"),
+      /needs a manager PIN/,
+    );
+    await open_.context().close();
+
+    for (const [lang, scheme] of LOOKS) {
+      const page = await open({
+        page: "options",
+        lang,
+        scheme,
+        manager: true,
+        guests: true,
+      });
+      await page.addStyleTag({ content: "html { background: Canvas; }" });
+      await page.click("#unlock");
+      await settle(page);
+      assert.equal(await page.isDisabled("#guest-days"), false);
+      await page.selectOption("#guest-days", "30");
+      await settle(page);
+      assert.equal(await page.inputValue("#guest-days"), "30");
+      await check(page, `the guests on the options page, ${lang}, ${scheme}`);
+
+      assert.equal(await page.locator('[data-focus^="keep:"]').count(), 2);
+      await page.focus('[data-focus="keep:demo-jonasberg"]');
+      await press(page, "Enter");
+      assert.equal(await page.locator('[data-focus^="keep:"]').count(), 1);
+      // The control went with the guest, so the focus is on the one beside it.
+      assert.equal(
+        await page.evaluate(() => document.activeElement?.dataset.focus),
+        "set:demo-jonasberg",
+      );
+      assert.deepEqual(page.errors, []);
+      await page.context().close();
+    }
   });
 
   test("the shortcuts show anew once the person comes back from changing them", async () => {

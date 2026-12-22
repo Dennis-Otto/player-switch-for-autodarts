@@ -56,6 +56,10 @@
       }
     }
   },
+  "lastPlayed": {
+    "message": "Última partida $WHEN$",
+    "placeholders": { "when": { "content": "$1" } }
+  },
   "updateHintText": {
     "message": "Puede que Autodarts haya cambiado su forma de iniciar sesión. Comprueba si hay una actualización de Player Switch."
   },
@@ -183,12 +187,23 @@
     }
   },
   "switchSignIn": {
-    "message": "$NAME$ tiene que volver a iniciar sesión: usa Añadir cuenta para iniciar sesión una vez en Autodarts, o elige Recordar contraseña.",
+    "message": "$NAME$ tiene que volver a iniciar sesión: toca Iniciar sesión ahora debajo de la tarjeta e inicia sesión una vez en Autodarts, o elige Recordar contraseña.",
     "placeholders": {
       "name": {
         "content": "$1"
       }
     }
+  },
+  "signInNow": {
+    "message": "Iniciar sesión ahora"
+  },
+  "signInNowAs": {
+    "message": "Iniciar sesión ahora como $NAME$",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "signInWaiting": {
+    "message": "Inicia ahora sesión una vez en Autodarts como $NAME$: la extensión guarda la sesión sola.",
+    "placeholders": { "name": { "content": "$1" } }
   },
   "joinLobby": {
     "message": "Unirse al lobby"
@@ -230,6 +245,17 @@
         "content": "$1"
       }
     }
+  },
+  "groupBefore": {
+    "message": "En el último lobby: $NAMES$",
+    "placeholders": { "names": { "content": "$1" } }
+  },
+  "joinGroup": {
+    "message": "Todos otra vez al lobby"
+  },
+  "joinedGroup": {
+    "message": "$NAMES$ ya están en el lobby, y la partida cuenta para sus propias cuentas.",
+    "placeholders": { "names": { "content": "$1" } }
   },
   "fillSignIn": {
     "message": "Rellenar inicio de sesión"
@@ -623,6 +649,12 @@
       }
     }
   },
+  "guest": {
+    "message": "invitado"
+  },
+  "keepGuest": {
+    "message": "Conservar para siempre"
+  },
   "newPinText": {
     "message": "Elige de 4 a 8 dígitos que puedas recordar."
   },
@@ -660,5 +692,21 @@
   },
   "idleHint": {
     "message": "Una pausa es el tiempo sin un toque, un clic ni una tecla en la página de Autodarts. Una partida nunca se interrumpe: la pausa empieza cuando ha terminado. Un lobby que espera jugadores mantiene la pantalla el triple de tiempo. El jugador anterior mantiene su sesión aparcada, así que un toque lo trae de vuelta."
+  },
+  "guestsHeading": {
+    "message": "Cuentas de invitados"
+  },
+  "guestsAfter": {
+    "message": "Eliminar a un invitado tras"
+  },
+  "guestsDays": {
+    "message": "$COUNT$ días sin jugar",
+    "placeholders": { "count": { "content": "$1" } }
+  },
+  "guestsHint": {
+    "message": "Un invitado es una cuenta que alguien añadió en esta pantalla mientras había un PIN de gestión. Tras esos días sin jugar, su sesión en Autodarts termina y la cuenta desaparece de la pantalla. Los días cuentan desde la última partida y, como muy pronto, desde ahora. Conservar para siempre, en la lista de arriba, convierte a un invitado en jugador habitual."
+  },
+  "guestsNeedPin": {
+    "message": "Para esto hace falta un PIN de gestión: desde entonces, una cuenta que alguien añade en la pantalla es de un invitado, hasta que la conserves para siempre."
   }
 }

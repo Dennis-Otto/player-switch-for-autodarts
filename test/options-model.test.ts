@@ -4,6 +4,8 @@ import { test } from "node:test";
 import type { VenueStatus } from "../src/messages.ts";
 import {
   cornerChoices,
+  guestChoices,
+  guestRequest,
   houseChoices,
   idleChoices,
   idleRequest,
@@ -14,7 +16,7 @@ import {
   venueReport,
 } from "../src/options-model.ts";
 import type { Translate } from "../src/popup-model.ts";
-import { IDLE_MINUTES } from "../src/venue.ts";
+import { GUEST_DAYS, IDLE_MINUTES } from "../src/venue.ts";
 
 /** The key of a text, and what fills its placeholders, in their order; "locale" is English. */
 const t: Translate = (key, substitution) => {
@@ -30,9 +32,10 @@ const STATUS: VenueStatus = {
   manager: false,
   idleMinutes: null,
   house: null,
+  guestDays: null,
   accounts: [
-    { id: "a", name: "Ada", username: "ada", pin: true },
-    { id: "b", name: "Bob", username: "bob", pin: false },
+    { id: "a", name: "Ada", username: "ada", pin: true, guest: false },
+    { id: "b", name: "Bob", username: "bob", pin: false, guest: false },
   ],
 };
 
@@ -122,6 +125,23 @@ test("each account says whether it has a PIN, and only one with a PIN offers to 
     change: "setPin",
     removable: false,
   });
+  // The manager sees who is a guest, and so may leave by themselves.
+  assert.equal(
+    playerRowView({ ...bob, guest: true }, t).state,
+    "bob · noPin · guest",
+  );
+});
+
+test("a guest leaves never or after one of the days, which make one request", () => {
+  const choices = guestChoices(t);
+  assert.deepEqual(choices[0], { value: "", text: "idleNever" });
+  assert.deepEqual(
+    choices.slice(1).map((choice) => choice.value),
+    GUEST_DAYS.map(String),
+  );
+  assert.equal(choices[1]?.text, `guestsDays: ${GUEST_DAYS[0]}`);
+  assert.deepEqual(guestRequest(""), { action: "guestDays", days: null });
+  assert.deepEqual(guestRequest("7"), { action: "guestDays", days: 7 });
 });
 
 test("the return after a break offers never and each break, and returns to a sign-out or an account", () => {

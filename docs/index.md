@@ -107,6 +107,7 @@ Autodarts counts a match for each account that sits in its lobby, while the page
 - **No switch, no reload:** the page stays with the player who plays there, and the match counts for every player's own account, without a phone or a new sign-in.
 - **Only on a lobby:** the tiles offer it only while the Autodarts tab shows a lobby, so a running match is never touched.
 - **Join again:** the extension doesn't watch the lobby, so a tile goes on saying **In the lobby** after the host took that player out. **Join again** below it seats them once more, and changes nothing for a player who still sits there ([help](help.md#join-lobby)).
+- **The same players again:** the next lobby names those of the last one above the tiles, and **Seat all again** seats them all with one tap ([help](help.md#two-players)).
 - **Private:** the extension seats the player with the session that it keeps parked for them, which never reaches the page ([decision 0016](decisions/0016-join-a-lobby-with-a-parked-session.md)).
 
 <picture>
@@ -155,7 +156,7 @@ Over days and weeks, a saved account moves between these states:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/account-states.dark.svg">
-  <img src="images/diagrams/account-states.svg" alt="The life of a saved account: An account that signs in on the page is saved by itself after Add account or the install, or with Save account, and it plays. When another player comes on, or Add account signs the page out, its session is parked, still valid at Autodarts, and a tap brings it back. Every 12 hours the extension renews each parked session, with its token or a remembered password. When it signs out on the page and remembers its password, the next renewal or tap signs it in with that password. When Autodarts turns an account away, in a renewal or at a tap, or it signs out on the page without a remembered password, it has to sign in again, and the toolbar badge counts it: remember its password and tap it, or sign in once with Add account. Remove account signs an account out at Autodarts and then deletes it with its token and password, whatever its state.">
+  <img src="images/diagrams/account-states.svg" alt="The life of a saved account: An account that signs in on the page is saved by itself after Add account or the install, or with Save account, and it plays. When another player comes on, or Add account signs the page out, its session is parked, still valid at Autodarts, and a tap brings it back. Every 12 hours the extension renews each parked session, with its token or a remembered password. When it signs out on the page and remembers its password, the next renewal or tap signs it in with that password. When Autodarts turns an account away, in a renewal or at a tap, or it signs out on the page without a remembered password, it has to sign in again, and the toolbar badge counts it: remember its password and tap it, or sign in once with Sign in now. Remove account signs an account out at Autodarts and then deletes it with its token and password, whatever its state.">
 </picture>
 
 [Decision 0002](decisions/0002-swap-the-session-not-the-login.md) records why it works this way, and the [security design](security.md) what it stores and the risks that remain.
