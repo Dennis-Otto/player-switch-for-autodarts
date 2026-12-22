@@ -8,7 +8,8 @@ says how to report a vulnerability and how to verify a release.
 
 A browser extension that keeps the sign-in of several Autodarts accounts on one
 computer, so a shared display can switch between them with a tap. It is meant for a
-screen that the members of a household share and trust.
+screen that the members of a household, a club or a pub share and trust; where not
+everyone knows everyone, [the venue mode](#venue-mode) adds PINs.
 
 ## What it keeps, and where
 
@@ -41,6 +42,13 @@ and never leaves it except to Autodarts itself:
 - **Who joined which lobby from this display,** in `chrome.storage.session`: the
   ids of the last eight lobbies and of the accounts that the extension seated in
   each, for "In the lobby" on their tiles. It holds no token and no name.
+- **Whom the boards of each account are shared with,** as Autodarts last answered for
+  it: the ids of the boards, of their owners and of the accounts that they are shared
+  with, for **No board shared** on a tile, never the name of a board, its address or
+  the name of another account
+  ([decision 0023](decisions/0023-say-that-a-board-isnt-shared-only-where-the-owner-proves-it.md)).
+- **Until when a new account is being added,** for ten minutes after **Add account** or
+  the install.
 - **When the renewal last ran,** and whether Autodarts turned every parked account
   away in it or refused one of its requests itself, so that the extension catches up
   on a renewal it missed while the computer was off and can suggest an update of
@@ -110,6 +118,8 @@ When Autodarts can't be reached, the account is deleted all the same, the popup
 says that its session lasts until it expires, and the extension keeps no copy of
 it to try again later. A session that had ended already counts as ended.
 
+### Only the extension reads it {#who-reads-the-storage}
+
 Only the extension itself can read this storage: its service worker and its own
 pages, the popup, the options page and the switcher. Chrome lets the content scripts
 of an extension read `chrome.storage.local` as well unless the extension says
@@ -125,7 +135,7 @@ as `extension/lib/content.js`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/data-flow.dark.svg">
-  <img src="images/diagrams/data-flow.svg" alt="Where the data goes: Everything stays in the browser on this computer. The popup and the switcher ask the service worker, which keeps a token per account, a password only when one is remembered, the settings of the button and the order of the tiles, when each account last played, the last 50 events of the extension without a name or a secret, the time of the last renewal, whether Autodarts turned every account away in it, and until when a new account is being added, and the ids of the boards each account sees and of the accounts they are shared with, never their names, in chrome.storage.local. It moves a session into the Autodarts page and reads the outgoing one out of it only through content.js, the one script that reads or writes the session in the page's localStorage. To renew a token, sign in with a password, end a session, read the boards that an account sees or seat a saved player in the lobby on the display, with a fresh token, the username and the account id of that player, it talks to api.autodarts.com over HTTPS, the same service the Autodarts page itself uses. The popup and the switcher show each player's picture from the address Autodarts gives for it. Nothing else goes anywhere: no server of the developer, no analytics; Help and Report a problem only open a page in a new tab.">
+  <img src="images/diagrams/data-flow.svg" alt="Where the data goes: Everything stays in the browser on this computer. The popup and the switcher ask the service worker, which keeps a token per account, a password only when one is remembered, the settings of the button and the order of the tiles, when each account last played, the last 50 events of the extension without a name or a secret, the time of the last renewal, whether Autodarts turned every account away in it, and until when a new account is being added, and the ids of the boards each account sees and of the accounts they are shared with, never their names, in chrome.storage.local. It moves a session into the Autodarts page and reads the outgoing one out of it only through content.js, the one script that reads or writes the session in the page's localStorage. To renew a token, sign in with a password, end a session, read the boards that an account sees or seat a saved player in the lobby on the display, with a fresh token, the username and the account id of that player, it talks to api.autodarts.com over HTTPS, the same service the Autodarts page itself uses. Only after a tap on Fill in sign-in does it type a remembered username and password into the sign-in page of Autodarts in front, auth.autodarts.io, which sends them to that service itself. The popup and the switcher show each player's picture from the address Autodarts gives for it. Nothing else goes anywhere: no server of the developer, no analytics; Help and Report a problem only open a page in a new tab.">
 </picture>
 
 ## Trust boundaries
@@ -302,7 +312,7 @@ stored data is ready for that:
 | The scripts of the Autodarts page read the saved accounts out of the switcher | The switcher is a page of the extension in a frame of another origin, inside a closed shadow root; the content script gets only the player on the button from the service worker |
 | A script of the Autodarts page changes the address of the tab, so a join seats a player in another lobby | Only a page of the extension can ask for a join, in the venue mode behind the PIN of that player; the worker reads the lobby from the address that the browser reports, the token never reaches the page, and the player only takes a seat in a lobby, at the board of the display, nothing else ([decision 0016](decisions/0016-join-a-lobby-with-a-parked-session.md)) |
 | A switch during a match ends it by surprise | On a match page, the service worker refuses a switch or a sign-out until the person confirms, before it spends a token |
-| A change adds a permission or a host, and after the update Chrome disables the extension on a kiosk display until someone accepts the new warning | `scripts/check-extension.mjs` fails `scripts/check.sh` unless `store/permissions.json` allows the permission with its reason and both store listings justify it. It also refuses `externally_connectable`, optional permissions, a content script in the world of the page and a content security policy that runs scripts from elsewhere |
+| A change adds a permission or a host, and after the update Chrome disables the extension on a kiosk display until someone accepts the new warning | `scripts/check-extension.mjs` fails `scripts/check.sh` unless `store/permissions.json` allows the permission with its reason and the store listing of every language justifies it. It also refuses `externally_connectable`, optional permissions, a content script in the world of the page and a content security policy that runs scripts from elsewhere |
 | Someone who got hold of the sign-in of the Chrome Web Store publishes an update of their own to every user | The jobs of the workflow that delivers a release reach only the hosts that they need and run no npm package beside the sign-in. Once the sign-in without a secret is set up, they need no stored secret: Google trades the OIDC token of GitHub for an access token of 20 minutes, and only for a run of `publish-store.yml` on `main` of this repository, so no secret is left to steal ([decision 0010](decisions/0010-sign-in-to-the-store-without-a-stored-secret.md)). Google reviews every version before it reaches the users |
 | A compromised package or runner changes what reaches the store, somewhere between the tag and the upload | The store gets only the zip of the release, which the build of the release makes from the signed tag and attests. That build runs `npm ci --ignore-scripts` and `npm run build` in the job that holds the OIDC token for the attestation, so a compromised package of the build could attest a file of its own; what stands against that is the lock file and the check *dependency-review* of each update ([decision 0014](decisions/0014-take-the-chrome-extension-kind-of-the-blueprint.md)). The workflow of the store builds nothing and runs no package of npm: it checks the provenance and the version. With the same build of zlib, the same commit makes the same zip, so anybody can build it from the tag and compare it ([decision 0013](decisions/0013-send-the-store-the-zip-that-the-release-attests.md)) |
 | Someone at a club or pub display plays under another player's account | In the venue mode, an account can ask for a PIN, which the service worker checks before it spends a token of that account; the PIN changes or goes only with itself, unless the manager PIN set it |
@@ -310,7 +320,7 @@ stored data is ready for that:
 | Someone at the display guesses a PIN by hand | Five wrong PINs in a row lock every PIN for a minute, counted in the service worker, not in the popup |
 | A PIN is read out of the storage | The storage holds a salted PBKDF2 hash of 600,000 rounds, never the PIN, and only the service worker and the pages of the extension can read it, [in Firefox](#firefox) the content script as well |
 | A player leaves, and the next games count for their account | The venue mode returns the display to a house account, or signs it out, after a break without input, parking the session of the player; a match that runs counts as input and is never interrupted, and a lobby that waits for players stretches the break to three times its length |
-| An older browser installs the extension and then fails as it runs | The manifest asks for Chrome 140 or newer (`minimum_chrome_version`), the first version in which `chrome.storage.local.setAccessLevel` keeps the accounts from the content script, and Firefox 153 or newer (`strict_min_version`), the oldest ESR that Mozilla supports, which shows at the install the data that the add-on sends; `scripts/check-extension.mjs` fails on a lower one, and the check *oldest-browsers* runs the tests in both minimums every morning, so a change that needs a newer browser shows before a release ([decision 0021](decisions/0021-test-the-oldest-and-the-next-browsers-every-morning.md)) |
+| An older browser installs the extension and then fails as it runs | The manifest asks for Chrome 140 or newer (`minimum_chrome_version`), the first version in which `chrome.storage.local.setAccessLevel` keeps the accounts from the content script, and Firefox 153 or newer (`strict_min_version`), the oldest ESR that Mozilla supports, which shows at the install the data that the add-on sends; `scripts/check-extension.mjs` fails on a lower Chrome, a test on a minimum that no check runs, and the check *oldest-browsers* runs the tests in both minimums every morning, so a change that needs a newer browser shows before a release ([decision 0021](decisions/0021-test-the-oldest-and-the-next-browsers-every-morning.md)) |
 
 ## Residual risks
 

@@ -10,7 +10,7 @@
 //
 // lang      the language of the texts, from extension/_locales: en (the default), de,
 //           nl, fr or es
-// accounts  how many of the demo accounts are saved, 1 to 4 (3); the first one plays
+// accounts  how many of the demo accounts are saved, 1 to 12 (3); the first one plays
 // pins      1 gives the second account a PIN, as the venue mode does (none)
 // manager   1 sets a manager PIN, which "Manage accounts" then asks for (none)
 // lobby     1 shows a lobby on the Autodarts page, which the parked players join (none)
@@ -23,7 +23,8 @@
 //
 // The accounts are made up and their pictures generated: no real people. The answers
 // are those of the service worker, worker.ts, for the requests that pages/players.ts
-// sends, and for those of the venue mode that pages/options.ts sends. `window.harness` lets a driver catch the moment between a tap and the answer:
+// sends, and for those of the venue mode that pages/options.ts sends. `window.harness`
+// lets a driver catch the moment between a tap and the answer:
 // harness.hold() keeps the next request waiting until harness.release(),
 // harness.drawn() resolves once the page has drawn what changed, and harness.idle()
 // once no request waits either. harness.refuse(reply) answers the next request with

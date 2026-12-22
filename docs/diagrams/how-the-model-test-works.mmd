@@ -11,10 +11,10 @@ flowchart TB
     subgraph steps ["Each step, in any order"]
         direction TB
         extension["The extension<br>a tap on an account, Add account,<br>adopt, sync, the background refresh,<br>a password kept, wrong or dropped"]
-        world["Around it<br>the page signs in, renews and signs out,<br>Autodarts ends sessions, changes a password<br>or can't be reached"]
+        world["Around it<br>the page signs in, renews, reloads<br>and signs out,<br>Autodarts ends sessions, changes a password<br>or can't be reached"]
     end
     fakes["The fakes<br>an Autodarts page whose requests can fail,<br>a storage that keeps JSON,<br>an Autodarts that rotates every refresh token"]
-    rules["The rules after every step<br>no account loses a session it could still use,<br>only adopting renews the page's token,<br>no session is kept twice or under another account"]
+    rules["The rules after every step<br>no account loses a session it could still use,<br>the page keeps its own token or gets a fresh one,<br>no page that loads sends a spent token,<br>no session is kept twice or under another account"]
     shrunk["fast-check shrinks the evening<br>to the shortest one that breaks the rule<br>and prints it with the seed to run it again"]
 
     evening --> steps --> fakes --> rules

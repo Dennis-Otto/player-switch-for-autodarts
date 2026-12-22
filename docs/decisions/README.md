@@ -2,7 +2,7 @@
 
 The decisions that shape this project, each with its reasons, so that a later change can see why things are as they are. A decision that changes an earlier one gets a new record, and the earlier one says which record replaces it.
 
-Copy [the template](0000-template.md) to the next free number and describe the decision in the pull request that makes it.
+Copy [the template](0000-template.md) to a file named after the number of the pull request that makes the decision, or of the issue that it fixes, as [CONTRIBUTING.md](https://github.com/Dennis-Otto/player-switch-for-autodarts/blob/main/CONTRIBUTING.md#records-of-decisions) describes. The release adds its row here.
 
 | Record | Decision | Status |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ Copy [the template](0000-template.md) to the next free number and describe the d
 | [0009](0009-watch-autodarts-and-the-next-chrome-before-the-players-do.md) | Watch Autodarts and the next Chrome before the players do | accepted, extended by [0017](0017-compare-the-texts-of-the-store-every-morning.md), which compares the texts of the store as well |
 | [0010](0010-sign-in-to-the-store-without-a-stored-secret.md) | Sign in to the Chrome Web Store with GitHub's OIDC token instead of a stored secret | accepted, and the workflow now that of the blueprint, with the same sign-in, by [0014](0014-take-the-chrome-extension-kind-of-the-blueprint.md) |
 | [0011](0011-write-every-line-that-ships-in-typescript.md) | Write every line that ships in TypeScript, the service worker and the content script too | accepted |
-| [0012](0012-run-one-package-in-chrome-edge-and-firefox.md) | Run one package in Chrome, Edge and Firefox | accepted; the lint with addons-linter alone and the check by hand replaced by |
+| [0012](0012-run-one-package-in-chrome-edge-and-firefox.md) | Run one package in Chrome, Edge and Firefox | accepted; the lint with addons-linter alone and the check by hand replaced by [0015](0015-lint-with-web-ext-and-test-in-a-real-firefox.md) |
 | [0013](0013-send-the-store-the-zip-that-the-release-attests.md) | Send the store the zip that the release attests | accepted, and the hook, the stored files and the comparison of the sha256 replaced by [0014](0014-take-the-chrome-extension-kind-of-the-blueprint.md) |
 | [0014](0014-take-the-chrome-extension-kind-of-the-blueprint.md) | Take the Chrome extension kind of the blueprint | accepted |
 | [0015](0015-lint-with-web-ext-and-test-in-a-real-firefox.md) | Lint with web-ext and test the add-on in a real Firefox | accepted |
