@@ -242,9 +242,9 @@ for (const key of Object.keys(enMessages)) {
 }
 
 /**
- * The text of a page as a reader sees it, on one line: without the marks of a quote
- * or a list at the start of a line, the stars of bold and italic, the backticks of
- * code, and with every run of white space as one blank.
+ * The text of a page as a reader sees it, on one line: without the marks of a quote at
+ * the start of a line, the stars of bold and italic and the backticks of code, and with
+ * every run of white space as one blank.
  */
 function readable(markdown) {
   return markdown

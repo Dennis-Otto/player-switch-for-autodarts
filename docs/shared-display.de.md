@@ -130,14 +130,14 @@ Dann ist jede PIN weg, und das Display kehrt nach einer Pause nicht mehr zurück
 
 ## 8. Vor dem ersten Abend {#checklist}
 
-- [ ] Ein Tipp auf jede Kachel wechselt zu diesem Spieler, und **Konten verwalten** zeigt kein **Neu anmelden**.
-- [ ] Nach einem Tipp auf jede Kachel zeigt Autodarts das Board: Es ist mit jedem gespeicherten Konto geteilt.
-- [ ] Der Knopf auf der Autodarts-Seite sitzt in einer Ecke, in der er nichts verdeckt, was du brauchst.
-- [ ] Chrome speichert an diesem Display kein Passwort, und niemand ist darin noch bei Google oder Apple angemeldet.
-- [ ] Nach einem Neustart des Computers kommt Chrome von selbst wieder, im Kiosk-Modus auf Autodarts.
-- [ ] Der Computer geht nicht in den Ruhezustand, oder er wacht oft genug für die Erneuerung auf.
-- [ ] Alle kennen die Regel: Spieler wechseln mit einer Kachel, nie mit einer Abmeldung auf Autodarts, die eine Sitzung für immer beendet.
-- [ ] Im Verein oder in der Kneipe: Die Manager-PIN ist gesetzt und den Leuten bekannt, die das Display betreuen, und jeder Spieler, der eine PIN möchte, hat eine.
+- Ein Tipp auf jede Kachel wechselt zu diesem Spieler, und **Konten verwalten** zeigt kein **Neu anmelden**.
+- Nach einem Tipp auf jede Kachel zeigt Autodarts das Board: Es ist mit jedem gespeicherten Konto geteilt.
+- Der Knopf auf der Autodarts-Seite sitzt in einer Ecke, in der er nichts verdeckt, was du brauchst.
+- Chrome speichert an diesem Display kein Passwort, und niemand ist darin noch bei Google oder Apple angemeldet.
+- Nach einem Neustart des Computers kommt Chrome von selbst wieder, im Kiosk-Modus auf Autodarts.
+- Der Computer geht nicht in den Ruhezustand, oder er wacht oft genug für die Erneuerung auf.
+- Alle kennen die Regel: Spieler wechseln mit einer Kachel, nie mit einer Abmeldung auf Autodarts, die eine Sitzung für immer beendet.
+- Im Verein oder in der Kneipe: Die Manager-PIN ist gesetzt und den Leuten bekannt, die das Display betreuen, und jeder Spieler, der eine PIN möchte, hat eine.
 
 ## 9. Wenn das Display den Besitzer wechselt {#changes-hands}
 

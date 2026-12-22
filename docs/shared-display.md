@@ -130,14 +130,14 @@ Every PIN is gone then, and the display no longer returns after a break: set the
 
 ## 8. Before the first evening {#checklist}
 
-- [ ] A tap on each tile switches to that player, and **Manage accounts** shows no **Sign in again**.
-- [ ] After a tap on each tile, Autodarts shows the board: it is shared with every saved account.
-- [ ] The button on the Autodarts page sits in a corner where it covers nothing that you need.
-- [ ] Chrome saves no password on this display, and nobody is still signed in to Google or Apple in it.
-- [ ] After a restart of the computer, Chrome comes back by itself, in kiosk mode on Autodarts.
-- [ ] The computer doesn't sleep, or it wakes often enough for the renewal.
-- [ ] Everyone knows the rule: change players with a tile, never with a sign-out on Autodarts, which ends a session for good.
-- [ ] In a club or pub: the manager PIN is set and known to the people who run the display, and every player who wants a PIN has one.
+- A tap on each tile switches to that player, and **Manage accounts** shows no **Sign in again**.
+- After a tap on each tile, Autodarts shows the board: it is shared with every saved account.
+- The button on the Autodarts page sits in a corner where it covers nothing that you need.
+- Chrome saves no password on this display, and nobody is still signed in to Google or Apple in it.
+- After a restart of the computer, Chrome comes back by itself, in kiosk mode on Autodarts.
+- The computer doesn't sleep, or it wakes often enough for the renewal.
+- Everyone knows the rule: change players with a tile, never with a sign-out on Autodarts, which ends a session for good.
+- In a club or pub: the manager PIN is set and known to the people who run the display, and every player who wants a PIN has one.
 
 ## 9. When the display changes hands {#changes-hands}
 
