@@ -91,6 +91,7 @@ const plain = [
   "passwordHint",
   "usernameLabel",
   "passwordLabel",
+  "showPassword",
   "save",
   "cancel",
   "switching",

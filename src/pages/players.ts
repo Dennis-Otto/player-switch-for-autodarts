@@ -105,6 +105,7 @@ const TILE_CONTROLS = [
   ".remove",
   ".cred-username",
   ".cred-password",
+  ".show-password",
   ".cancel-remember",
   ".save-remember",
 ];
@@ -127,6 +128,24 @@ function mark(element: Element, attribute: string, on: boolean): void {
   } else {
     element.removeAttribute(attribute);
   }
+}
+
+/** Shows what is typed into the password of a form of "Remember password", or hides it. */
+function showPassword(form: HTMLFormElement, shown: boolean): void {
+  find<HTMLInputElement>(".cred-password", form).type = shown
+    ? "text"
+    : "password";
+  find(".show-password", form).setAttribute("aria-pressed", String(shown));
+}
+
+/**
+ * Closes a form of "Remember password" and forgets what was typed into it, so that the
+ * next person at a shared display finds no password there.
+ */
+function closeRemember(form: HTMLFormElement): void {
+  form.hidden = true;
+  form.reset();
+  showPassword(form, false);
 }
 
 /** The picture of an account, or its initial when Autodarts has no picture of it. */
@@ -643,16 +662,23 @@ export function mountPlayers({
       }
       if (profile.remembersPassword) {
         void send({ action: "forgetPassword", id: profile.id });
+      } else if (form.hidden) {
+        form.hidden = false;
+        find(".cred-username", form).focus();
       } else {
-        form.hidden = !form.hidden;
-        if (!form.hidden) {
-          find(".cred-username", form).focus();
-        }
+        closeRemember(form);
       }
     });
 
+    // On a touch screen, a password is typed on an on-screen keyboard, where a slip of
+    // the finger is easy: a tap shows what is in the field.
+    const show = find(".show-password", form);
+    show.addEventListener("click", () => {
+      showPassword(form, show.getAttribute("aria-pressed") !== "true");
+    });
+
     find(".cancel-remember", node).addEventListener("click", () => {
-      form.hidden = true;
+      closeRemember(form);
       toggle.focus();
     });
 
@@ -663,9 +689,11 @@ export function mountPlayers({
         form,
       ).value.trim();
       const password = find<HTMLInputElement>(".cred-password", form).value;
+      // The browser asks for a field that is empty; a username of blanks is one too.
       if (username === "" || password === "") {
         return;
       }
+      showPassword(form, false);
       void send({
         action: "remember",
         id: profile.id,
@@ -714,6 +742,13 @@ export function mountPlayers({
     }
     for (const button of profiles.querySelectorAll<HTMLElement>(".tile")) {
       button.inert = managing;
+    }
+    if (!managing) {
+      for (const form of profiles.querySelectorAll<HTMLFormElement>(
+        ".remember",
+      )) {
+        closeRemember(form);
+      }
     }
     showForgetAll();
   }

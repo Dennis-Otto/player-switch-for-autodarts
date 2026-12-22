@@ -137,6 +137,9 @@
   "passwordLabel": {
     "message": "Passwort"
   },
+  "showPassword": {
+    "message": "Passwort anzeigen"
+  },
   "save": {
     "message": "Speichern"
   },

@@ -38,7 +38,9 @@ Ein Konto, das sich sein Passwort merkt und sich trotzdem neu anmelden muss, hat
 
 ### Passwort merken {#remember-password}
 
-**Passwort merken** unter **Konten verwalten** meldet das Konto einmal mit dem Benutzernamen oder der E-Mail und dem Passwort bei Autodarts an, bevor es sie sich merkt. So zeigt sich ein Tippfehler sofort und nicht erst Wochen später, wenn die gespeicherte Sitzung abgelaufen ist und das Passwort gebraucht wird. Nimmt Autodarts sie an, bekommt das Konto die Sitzung dieser Anmeldung, bereit zum Spielen, und **Neu anmelden** verschwindet. Sonst wird nichts gemerkt, und das Formular öffnet sich wieder mit dem Benutzernamen, sodass nur das Passwort neu getippt wird. Es sagt:
+**Passwort merken** unter **Konten verwalten** meldet das Konto einmal mit dem Benutzernamen oder der E-Mail und dem Passwort bei Autodarts an, bevor es sie sich merkt. So zeigt sich ein Tippfehler sofort und nicht erst Wochen später, wenn die gespeicherte Sitzung abgelaufen ist und das Passwort gebraucht wird. Nimmt Autodarts sie an, bekommt das Konto die Sitzung dieser Anmeldung, bereit zum Spielen, und **Neu anmelden** verschwindet. **Passwort anzeigen** unter dem Feld zeigt, was du tippst, was auf einer Bildschirmtastatur hilft, und das Formular vergisst seinen Inhalt, wenn es sich schließt, etwa mit **Abbrechen**.
+
+Nimmt Autodarts sie nicht an, wird nichts gemerkt, und das Formular öffnet sich wieder mit dem Benutzernamen, sodass nur das Passwort neu getippt wird. Es sagt:
 
 > Autodarts hat diesen Benutzernamen und dieses Passwort nicht angenommen, deshalb sind sie nicht gemerkt. Prüfe beides und versuche es nochmal.
 
