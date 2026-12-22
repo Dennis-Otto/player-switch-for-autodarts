@@ -6,6 +6,21 @@ the next release, or lists the pull requests when there is none.
 
 ## Unreleased
 
+## [1.10.0](https://github.com/Dennis-Otto/player-switch-for-autodarts/compare/v1.9.0...v1.10.0) (2026-12-22)
+
+
+### Features
+
+* show the password while it is typed into Remember password ([#410](https://github.com/Dennis-Otto/player-switch-for-autodarts/issues/410)) ([dc75d61](https://github.com/Dennis-Otto/player-switch-for-autodarts/commit/dc75d6186ac535b0ab86a7f9a591f30e1a594859))
+
+
+### Bug fixes
+
+* a README that starts with the start, in German too, and settings that hold long names ([#409](https://github.com/Dennis-Otto/player-switch-for-autodarts/issues/409)) ([fd3bd3b](https://github.com/Dennis-Otto/player-switch-for-autodarts/commit/fd3bd3b59b96fbfd5e5f87f98652a07ac69e1e94))
+* correct the texts in four languages and what the checks overlook ([#408](https://github.com/Dennis-Otto/player-switch-for-autodarts/issues/408)) ([b309f2a](https://github.com/Dennis-Otto/player-switch-for-autodarts/commit/b309f2ae4519ff4eb3f9d782fae3d569da989ded))
+* keep every session at a tap while Autodarts starts, and return to a signed-out house account ([#413](https://github.com/Dennis-Otto/player-switch-for-autodarts/issues/413)) ([0849a45](https://github.com/Dennis-Otto/player-switch-for-autodarts/commit/0849a45b817cf02938629d14998c394434134554))
+* keep the keyboard, the PINs and the filter on the player in front ([#411](https://github.com/Dennis-Otto/player-switch-for-autodarts/issues/411)) ([826a1ba](https://github.com/Dennis-Otto/player-switch-for-autodarts/commit/826a1ba0b0296a9ec9bad2237735ee9a55f67dc6))
+
 ## [1.9.0](https://github.com/Dennis-Otto/player-switch-for-autodarts/compare/v1.8.0...v1.9.0) (2026-12-14)
 
 ### Features
