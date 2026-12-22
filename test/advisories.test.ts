@@ -16,8 +16,9 @@ import { fileURLToPath } from "node:url";
 // web-ext's multimatch 8 asks for minimatch 10. These tests show that no locked
 // version, nested ones included, is one that an advisory names, that the rules of
 // addons-linter still run, for scripts and for pages, with the versions of the
-// overrides, and that osv-scanner.toml and the dependency review accept no advisory
-// but the same ones.
+// overrides, that osv-scanner.toml and the dependency review accept no advisory but
+// the same ones, and that test/harness/osv-scanner.toml accepts one only for the
+// version that the harness pins.
 const require = createRequire(import.meta.url);
 const ROOT = new URL("../", import.meta.url);
 const text = (path: string) =>
@@ -161,6 +162,24 @@ test("osv-scanner.toml and the dependency review accept the same advisories", ()
   for (const block of scanner.split("[[IgnoredVulns]]").slice(1)) {
     assert.match(block, /^ignoreUntil = \d{4}-\d{2}-\d{2}$/m);
     assert.match(block, REASON);
+  }
+});
+
+test("the harness accepts an advisory only for the version that it pins", () => {
+  // OSV-Scanner reads the osv-scanner.toml beside each lock file, so the tools of the
+  // harness have their own. Once requirements.txt moves on, the entry has to go.
+  const scanner = text("test/harness/osv-scanner.toml").replace(/\r\n/g, "\n");
+  const pins = text("test/harness/requirements.txt");
+  for (const block of scanner.split("[[IgnoredVulns]]").slice(1)) {
+    assert.match(block, /^ignoreUntil = \d{4}-\d{2}-\d{2}$/m);
+    assert.match(block, REASON);
+    const [, name, version] =
+      /^reason = """(\S+) (\d[^:]*): /m.exec(block) ?? [];
+    assert.equal(
+      new RegExp(`^${name}==(\\S+)`, "im").exec(pins)?.[1],
+      version,
+      `test/harness/requirements.txt pins another ${name}: remove its entry from test/harness/osv-scanner.toml.`,
+    );
   }
 });
 
