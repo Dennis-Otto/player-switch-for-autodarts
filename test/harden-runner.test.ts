@@ -189,6 +189,19 @@ for (const [file, block] of Object.entries(WORKFLOWS)) {
         }
       });
 
+      // The job "browser" lacked the step until 2026-12, so an early failure of it could
+      // hang until its time limit.
+      test(`${job} waits at its end until Harden-Runner has removed Docker`, () => {
+        const lines = jobLines(job);
+        assert.ok(
+          lines.includes("          disable-sudo-and-containers: true"),
+          `the job "${job}" runs without sudo and Docker`,
+        );
+        const removed = step(job, DOCKER);
+        assert.equal(removed.if, "always()");
+        assert.match(removed.run, /pgrep -x 'apt-get\|dpkg'/);
+      });
+
       // A job that explains no failure of its own, such as "changes", has no check of
       // the PR coach.
       if (!stepsOf(job).includes("- name: Explain the failure")) {

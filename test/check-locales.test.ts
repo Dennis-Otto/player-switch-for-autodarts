@@ -282,6 +282,35 @@ test("a message without a text fails", () => {
   assert.match(output, /nl: the message "error" has no text/);
 });
 
+test("a plain space before a mark fails, as a line of the narrow popup could begin with the mark", () => {
+  for (const loose of [
+    "Qui joue ?",
+    "Attention : fini",
+    "Fini ; suite",
+    "Allez !",
+    "Appuyez sur « Retour\u00a0»",
+    "Wechsel …",
+  ]) {
+    const { status, output } = check({
+      languages: { en: EN, de: changed(DE, "error", { message: loose }) },
+    });
+    assert.equal(status, 1, loose);
+    assert.match(
+      output,
+      /de: the message "error" has a plain space at ".{2}", .* no-break space \(U\+00A0\)/,
+    );
+  }
+  const { status, output } = check({
+    languages: {
+      en: EN,
+      de: changed(DE, "error", {
+        message: "Qui joue\u00a0? «\u00a0Ada\u00a0»\u00a0: oui… non",
+      }),
+    },
+  });
+  assert.equal(status, 0, output);
+});
+
 test('a "locale" that names another language than its folder fails, as a copy of English would keep "en"', () => {
   const { status, output } = check({
     languages: {

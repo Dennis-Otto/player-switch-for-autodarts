@@ -11,8 +11,8 @@ name: Upstream
 #   sends only made-up data, about a dozen requests in all, and its summary names
 #   what changed and every place of the code that relies on it.
 # - chrome-beta, every morning as well: the end-to-end tests of test/e2e/ in Chrome for
-#   Testing Beta, the next version of Chrome, about four weeks before it reaches the
-#   players. Branded Chrome, Beta too, no longer loads an unpacked extension.
+#   Testing Beta, the next version of Chrome, about two weeks before it reaches the
+#   players: since Chrome 153, a new version comes every two weeks. Branded Chrome, Beta too, no longer loads an unpacked extension.
 # - firefox-beta, every morning as well: the tests of test/firefox/ in Firefox Beta,
 #   the next version of Firefox, about four weeks before it reaches the players.
 # - oldest-browsers, every morning as well: the end-to-end tests in Chrome for Testing

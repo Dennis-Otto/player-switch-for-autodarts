@@ -17,7 +17,8 @@
 // refuses, and about a dozen requests in all. It writes its report to the file
 // GITHUB_STEP_SUMMARY, or to the output when the variable is missing, an annotation
 // for each change, and exits with 1 when Autodarts no longer works as the extension
-// expects.
+// expects, or when it didn't answer, which the report tells apart: an outage says
+// nothing about a change, and the next run asks again.
 import { appendFileSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -180,8 +181,14 @@ export interface Finding {
   readonly expected: string;
   readonly found: string;
   readonly ok: boolean;
+  /** Not ok for want of an answer, as in an outage, which tells nothing of a change. */
+  readonly unanswered?: boolean;
   readonly places: readonly Place[];
 }
+
+/** Whether a request got no answer, or only that of a server in trouble. */
+const isOutage = (status: number | undefined): boolean =>
+  status === undefined || status >= 500;
 
 /** The line of each place, as file:line, or the file alone when its text is gone. */
 export const locate = (root: string, places: readonly Place[]): string[] =>
@@ -370,6 +377,7 @@ export const checkPage = async (
   };
   const page = `${origin}/`;
   let failure: string | undefined;
+  let unanswered = false;
   let scripts: string[] = [];
   let unloaded = 0;
   try {
@@ -381,9 +389,11 @@ export const checkPage = async (
       scripts = scriptsOf(html, address);
     } else {
       failure = `the page answered ${response.status}`;
+      unanswered = isOutage(response.status);
     }
   } catch (error) {
     failure = `the page didn't answer: ${reason(error)}`;
+    unanswered = true;
   }
   for (const script of scripts) {
     if (where.size === wanted.length) {
@@ -413,6 +423,7 @@ export const checkPage = async (
       expected: item.expected,
       found: found ?? missing,
       ok: found !== undefined,
+      unanswered,
       places: item.places,
     };
   });
@@ -447,6 +458,7 @@ export const checkForward = async (
     expected: `a forward to ${target}`,
     found,
     ok,
+    unanswered: isOutage(requests.status),
     places: placesOf(contract).forward,
   };
 };
@@ -465,7 +477,7 @@ const refused = async (
   requests: Requests,
   code: string,
   call: () => Promise<unknown>,
-): Promise<{ found: string; ok: boolean }> => {
+): Promise<Pick<Finding, "found" | "ok" | "unanswered">> => {
   try {
     await call();
     return { found: "a session, for made-up data", ok: false };
@@ -494,7 +506,7 @@ const refused = async (
     } else {
       found = `answered ${status}, which the extension takes for an outage`;
     }
-    return { found, ok: false };
+    return { found, ok: false, unanswered: isOutage(status) };
   }
 };
 
@@ -552,6 +564,7 @@ export const checkLogout = async (
         : `answered ${status}${GONE.includes(status) ? ": the address is gone, so the session of a removed account stays alive until it expires" : ""}`,
     // The extension's own reading of the answer, so the two can't drift apart.
     ok: status !== undefined && ended,
+    unanswered: isOutage(status),
     places: placesOf(contract).logout,
   };
 };
@@ -566,7 +579,7 @@ const unauthorized = async (
   requests: Requests,
   call: () => Promise<unknown>,
   gone = "a player can't join a lobby then",
-): Promise<{ found: string; ok: boolean }> => {
+): Promise<Pick<Finding, "found" | "ok" | "unanswered">> => {
   try {
     await call();
     return { found: "an answer, for a made-up token", ok: false };
@@ -583,7 +596,7 @@ const unauthorized = async (
     } else {
       found = `answered ${status}, where a made-up token got 401`;
     }
-    return { found, ok: false };
+    return { found, ok: false, unanswered: isOutage(status) };
   }
 };
 
@@ -654,13 +667,19 @@ const list = (items: readonly string[]): string =>
     ? items.join("")
     : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 
+/** How a check ended, in the table of the report. */
+const outcome = ({ ok, unanswered }: Finding): string =>
+  ok ? "as expected" : unanswered ? "no answer" : "**changed**";
+
 /** The report for the job summary: a table of every check and what to do about each change. */
 export const summary = (
   findings: readonly Finding[],
   requestCount: number,
   root: string = ROOT,
 ): string => {
-  const changed = findings.filter((finding) => !finding.ok);
+  const failed = findings.filter((finding) => !finding.ok);
+  const changed = failed.filter((finding) => !finding.unanswered);
+  const unanswered = failed.filter((finding) => finding.unanswered);
   const lines = [
     "### What the extension relies on at Autodarts",
     "",
@@ -668,15 +687,16 @@ export const summary = (
     "| --- | --- | --- | --- |",
     ...findings.map(
       (finding) =>
-        `| ${cell(finding.what)} | ${cell(finding.expected)} | ${cell(finding.found)} | ${finding.ok ? "as expected" : "**changed**"} |`,
+        `| ${cell(finding.what)} | ${cell(finding.expected)} | ${cell(finding.found)} | ${outcome(finding)} |`,
     ),
     "",
     `${requestCount} ${requestCount === 1 ? "request" : "requests"} reached Autodarts, with made-up data only.`,
     "",
   ];
-  if (changed.length === 0) {
+  if (failed.length === 0) {
     lines.push("Autodarts works the way the extension relies on.");
-  } else {
+  }
+  if (changed.length > 0) {
     for (const finding of changed) {
       const at = locate(root, finding.places).map((place) => `\`${place}\``);
       lines.push(
@@ -686,6 +706,18 @@ export const summary = (
     lines.push(
       "",
       `What to do: look at Autodarts Play in a browser, change the code at these places and the fake Autodarts of the end-to-end tests with it, and run this check again: ${DOCS}`,
+      "",
+    );
+  }
+  if (unanswered.length > 0) {
+    for (const { what, expected, found } of unanswered) {
+      lines.push(
+        `- No answer: ${what}. Expected: ${expected}. Found: ${found}.`,
+      );
+    }
+    lines.push(
+      "",
+      `What to do: nothing yet. An outage of Autodarts, or of the network of the runner, says nothing about a change; the next run asks again. When it still gets no answer while Autodarts Play opens in a browser, an address changed: ${DOCS}`,
     );
   }
   return `${lines.join("\n")}\n`;
@@ -703,11 +735,15 @@ export const run = async (
   const findings = await checkAll(requests, contract);
   for (const finding of findings) {
     const line = `${finding.what}. Expected: ${finding.expected}. Found: ${finding.found}.`;
-    log(
-      finding.ok
-        ? line
-        : `::error title=Autodarts changed::${escapeData(`${line} The extension relies on it in ${list(locate(root, finding.places))}.`)}`,
-    );
+    if (finding.ok) {
+      log(line);
+    } else if (finding.unanswered) {
+      log(`::error title=Autodarts didn't answer::${escapeData(line)}`);
+    } else {
+      log(
+        `::error title=Autodarts changed::${escapeData(`${line} The extension relies on it in ${list(locate(root, finding.places))}.`)}`,
+      );
+    }
   }
   const report = summary(findings, requests.count, root);
   const file = env.GITHUB_STEP_SUMMARY;

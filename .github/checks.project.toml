@@ -12,9 +12,9 @@
 # title, problem, why and fix, and may have commands, one per line, and docs, a link or
 # a file of the repository with its anchor. Each says in autofix how it fixes itself:
 # the commands that fix what it finds, or the reason why no command can. The fix bot
-# commits only the fixes of the runs of Lint and of the CI, not yet those of a
-# workflow of the project's own (Dennis-Otto/repo-blueprint#225), so a person runs
-# the commands of such a check:
+# commits the fixes of a workflow of the project's own once its jobs keep them as an
+# artifact, as CONTRIBUTING.md#pull-requests-fix-themselves describes; no job of this
+# project has a command that fixes anything:
 # [check."e2e (*)"]
 # title = "The end-to-end tests"
 # problem = """A test of the whole app in a real browser failed; the summary of the
@@ -37,7 +37,8 @@
 [step."Checks of this project"]
 problem = """A check of this extension alone failed, and its line in the output names the
 file and the message: a message of `extension/_locales/` is missing in a language, has no
-text, shows other placeholders than in English or is used nowhere, the message
+text, shows other placeholders than in English, has a plain space where a line must not
+break or is used nowhere, the message
 `locale` of a language doesn't name its folder, a folder of `extension/_locales/` has a
 name that Chrome doesn't read or a missing or invalid `messages.json`, a language has
 no store listing `store/listing.<code>.md` or a listing has no language, a language
@@ -47,7 +48,7 @@ belongs to no language, `docs/releases.md` doesn't list the pictures of a langua
 second screenshot names another number of languages than the extension has, a
 language without its own help page doesn't link the English help, a text or an `aria-label` in a page
 differs from its English message, a file
-that the manifest names is missing, the help, `docs/help.md` and `docs/help.de.md`,
+that the manifest names or a page loads is missing, the help, `docs/help.md` and `docs/help.de.md`,
 doesn't quote a message that tells a player about a problem, the manifest asks
 for a permission, a host or a web-accessible page that `store/permissions.json` doesn't
 allow, opens the extension wider in another way, doesn't fit the store, or no longer
@@ -104,9 +105,8 @@ again:"""
 commands = ["bash scripts/check-project.sh"]
 docs = "docs/development.md"
 autofix = """What a message means and what a player does about it needs a person who
-knows the extension, and so does a missing text or file, which hosts a job of the
-store workflow needs, and whether the extension may ask for a permission is a decision
-of its maintainers."""
+knows the extension, and so does a missing text or file, and whether the extension may
+ask for a permission is a decision of its maintainers."""
 
 [check."browser"]
 title = "The end-to-end tests in Chromium"
@@ -205,8 +205,8 @@ play.autodarts.com; the routes of a match, `/matches/<id>`, and of a lobby,
 the end of a session; and the forward of play.autodarts.io to play.autodarts.com.
 `scripts/upstream-contract.ts` takes the expected values from `src/autodarts.ts` and
 `src/page.ts`. A
-part that got no answer at all may be an outage of Autodarts, which the next run
-shows. A job that ran out of time with every step passed hung at its end, in *Cleaning
+part that got no answer, or only the 5xx of a server in trouble, says *no answer* there
+instead: an outage of Autodarts tells nothing of a change, and the next run asks again. A job that ran out of time with every step passed hung at its end, in *Cleaning
 up orphan processes*, which no change of Autodarts causes.
 When the step *Make sure that Harden-Runner blocks* stopped the job, Harden-Runner
 had no agent that blocks, mostly because an outage of GitHub kept it from downloading
@@ -230,7 +230,7 @@ who looks at the new Autodarts Play; no command can know it."""
 [check."chrome-beta"]
 title = "The end-to-end tests in Chrome Beta"
 problem = """The end-to-end tests of `test/e2e/` failed in Chrome for Testing Beta, the
-next version of Chrome, which reaches the players in about four weeks: the summary of
+next version of Chrome, which reaches the players in about two weeks: the summary of
 the check names the version and the test that failed, and the artifact
 `chrome-beta-<attempt>` has its trace. The same tests pass in Playwright's Chromium of
 the workflow E2E, unless that one failed too. A job that ran out of time with every step
@@ -240,9 +240,9 @@ When the step *Make sure that Harden-Runner blocks* stopped the job, Harden-Runn
 had no agent that blocks, mostly because an outage of GitHub kept it from downloading
 it: that is no problem of the change, and the check passes when it runs again."""
 why = """A version of Chrome that breaks the extension reaches every display by itself.
-These four weeks are the time to fix the extension, or to report the bug to Chrome,
-before a player notices; a fix needs days in the review of the Chrome Web Store as
-well."""
+These two weeks are the time to fix the extension, or to report the bug to Chrome,
+before a player notices, and a fix needs days of them in the review of the Chrome Web
+Store."""
 fix = """Run the tests in the same Beta on your machine and fix what the trace shows. A
 change of Chrome that is a bug of Chrome goes to https://issues.chromium.org with the
 smallest test that shows it:"""
