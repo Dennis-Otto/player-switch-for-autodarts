@@ -13,7 +13,7 @@ import type {
 } from "./messages.ts";
 import { type Corner, ORDERS, type TileOrder } from "./page.ts";
 import { lockedText, type Translate } from "./popup-model.ts";
-import { IDLE_MINUTES } from "./venue.ts";
+import { GUEST_DAYS, IDLE_MINUTES } from "./venue.ts";
 
 /** A choice of a list, with its value and its text. */
 export interface Choice {
@@ -122,8 +122,12 @@ export function playerRowView(
   account: VenueAccount,
   t: Translate,
 ): { state: string; change: string; removable: boolean } {
+  const words = [account.username, account.pin ? t("pinSet") : t("noPin")];
+  if (account.guest) {
+    words.push(t("guest"));
+  }
   return {
-    state: `${account.username} · ${account.pin ? t("pinSet") : t("noPin")}`,
+    state: words.join(" · "),
     change: account.pin ? t("changePin") : t("setPin"),
     removable: account.pin,
   };
@@ -149,6 +153,25 @@ export function houseChoices(status: VenueStatus, t: Translate): Choice[] {
       text: account.name,
     })),
   ];
+}
+
+/** The choices of the days without a game after which a guest leaves, "" for never. */
+export function guestChoices(t: Translate): Choice[] {
+  return [
+    { value: "", text: t("idleNever") },
+    ...GUEST_DAYS.map((count) => ({
+      value: String(count),
+      text: t("guestsDays", String(count)),
+    })),
+  ];
+}
+
+/** The request that saves the days after which a guest leaves, from the value of the list. */
+export function guestRequest(days: string): {
+  action: "guestDays";
+  days: number | null;
+} {
+  return { action: "guestDays", days: days === "" ? null : Number(days) };
 }
 
 /** The request that saves the return after a break, from the values of the two lists. */

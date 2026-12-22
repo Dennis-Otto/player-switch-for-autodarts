@@ -11,6 +11,10 @@
  * parked session, each time the popup opens. So a seated tile offers "Join again" as
  * well, for a player whom the host or Autodarts took out of the lobby since: that join
  * reads the lobby first and asks for no second seat while the player still has one.
+ *
+ * A group mostly plays more than one match, each in a lobby of its own. So the record also
+ * keeps who played on the page meanwhile, and the next lobby offers to seat the players of
+ * the one before again, with one tap (`groupBefore`).
  */
 
 /** The key of the record, in `chrome.storage.session`. */
@@ -22,6 +26,8 @@ export const KEPT_LOBBIES = 8;
 export interface LobbySeats {
   readonly lobby: string;
   readonly accounts: readonly string[];
+  /** The account that played on the page as the last of them took a seat, or null. */
+  readonly player: string | null;
 }
 
 /** The record of every lobby, the one used last at the end. */
@@ -43,13 +49,17 @@ export function parseSeats(stored: unknown): Seats {
     if (entry === null || typeof entry !== "object") {
       continue;
     }
-    const { lobby, accounts } = entry as Record<string, unknown>;
+    const { lobby, accounts, player } = entry as Record<string, unknown>;
     if (
       isString(lobby) &&
       Array.isArray(accounts) &&
       accounts.every(isString)
     ) {
-      seats.push({ lobby, accounts: [...accounts] });
+      seats.push({
+        lobby,
+        accounts: [...accounts],
+        player: isString(player) ? player : null,
+      });
     }
   }
   return seats.slice(-KEPT_LOBBIES);
@@ -61,14 +71,36 @@ export function seatsIn(seats: Seats, lobby: string): readonly string[] {
 }
 
 /**
- * The record once an account took a seat in a lobby: that lobby moves to the end, and
- * the one used longest ago goes once there are more than `KEPT_LOBBIES`.
+ * The players at the display in the lobby before this one, whom a new lobby offers to seat
+ * again: the one who played on the page then and those whom the extension seated, in that
+ * order. None when the record knows of no other lobby.
  */
-export function withSeat(seats: Seats, lobby: string, account: string): Seats {
+export function groupBefore(seats: Seats, lobby: string): readonly string[] {
+  const before = seats.findLast((entry) => entry.lobby !== lobby);
+  if (before === undefined) {
+    return [];
+  }
+  const { player, accounts } = before;
+  return player === null
+    ? accounts
+    : [player, ...accounts.filter((account) => account !== player)];
+}
+
+/**
+ * The record once an account took a seat in a lobby while `player` played on the page:
+ * that lobby moves to the end, and the one used longest ago goes once there are more than
+ * `KEPT_LOBBIES`.
+ */
+export function withSeat(
+  seats: Seats,
+  lobby: string,
+  account: string,
+  player: string | null,
+): Seats {
   const before = seatsIn(seats, lobby);
   const accounts = before.includes(account) ? before : [...before, account];
   return [
     ...seats.filter((entry) => entry.lobby !== lobby),
-    { lobby, accounts },
+    { lobby, accounts, player },
   ].slice(-KEPT_LOBBIES);
 }

@@ -103,6 +103,23 @@
     return;
   }
   world.playerSwitchAlive = alive;
+
+  // The browser may keep a page that the person left and show it again as it was, once they
+  // go back: with the player from before a switch, which reached the other tabs meanwhile.
+  // Such a page loads anew when the session changed while it was away.
+  let leftWith: string | null = null;
+  window.addEventListener("pagehide", () => {
+    leftWith = window.localStorage.getItem(SESSION_KEY);
+  });
+  window.addEventListener("pageshow", (event) => {
+    if (
+      event.persisted &&
+      window.localStorage.getItem(SESSION_KEY) !== leftWith
+    ) {
+      window.location.reload();
+    }
+  });
+
   // The button of a script that was cut off steps aside, and the page it made inert works again.
   for (const old of document.querySelectorAll("player-switch-ui")) {
     old.remove();

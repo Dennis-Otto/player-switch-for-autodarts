@@ -12,6 +12,7 @@ import {
 } from "../health.ts";
 import { refreshParked } from "../switch.ts";
 import { type Context, HEALTH_KEY } from "./context.ts";
+import { removeGuests } from "./guests.ts";
 
 /** The alarm that wakes the service worker for the next run. */
 export const REFRESH_ALARM = "refresh-parked";
@@ -25,7 +26,7 @@ export interface Renewal {
 }
 
 export function createRenewal(context: Context): Renewal {
-  const { api, platform, journal, loadHealth } = context;
+  const { api, platform, journal, loadHealth, logFailure } = context;
 
   function scheduleRefresh(when: number): Promise<void> {
     return api.alarms.create(REFRESH_ALARM, {
@@ -40,11 +41,15 @@ export function createRenewal(context: Context): Renewal {
   /**
    * Renews the parked sessions and records how that went: the time, for the catch-up
    * after a restart, and whether Autodarts turned everyone away. Then it sets the alarm
-   * for the next run, soon when Autodarts could not be reached for an account.
+   * for the next run, soon when Autodarts could not be reached for an account. A guest
+   * whose days are over leaves first, so that no session is renewed for them once more.
    */
   function refresh(): Promise<void> {
     refreshing ??= (async () => {
       try {
+        await removeGuests(context).catch(
+          logFailure("removing the guests who no longer play"),
+        );
         const run = await refreshParked(context.anyPage());
         const now = platform.now();
         await api.storage.local.set({

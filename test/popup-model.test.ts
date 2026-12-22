@@ -8,15 +8,18 @@ import {
   FILTER_FROM,
   filledIn,
   filterTiles,
+  groupToSeat,
   keptManagerPin,
   lockedText,
   matchQuestion,
   mustUnlock,
+  namesOf,
   pinQuestion,
   problemOf,
   questionOf,
   rememberRefused,
   removalText,
+  seated,
   showsEmpty,
   showsFillHint,
   showsFilter,
@@ -151,7 +154,7 @@ test("problemOf falls back to the hint of the account, and to a plain error with
 });
 
 test("a join says who joined the lobby, or why the player took no seat", () => {
-  const view = { ...VIEW, lobby: { seated: ["a"] } };
+  const view = { ...VIEW, lobby: { seated: ["a"], group: [] } };
   const about = { action: "join", name: "Ada" };
   assert.deepEqual(
     statusAfter({ ok: true, joined: "Ada", view }, null, t, about),
@@ -432,8 +435,10 @@ test("a tile shows the key of the first nine, the chip of the player and the hea
     chip: null,
     join: null,
     fill: null,
+    signInNow: null,
     own: null,
     unshared: null,
+    played: null,
     renewed: null,
     failing: null,
     toggle: "rememberPassword",
@@ -469,7 +474,7 @@ test("a tile shows the key of the first nine, the chip of the player and the hea
 
 test("on a page with a lobby, a parked player's tile offers the join, says once it is seated, and offers to join again", () => {
   const options = { numbered: false, now: NOW, language: "en", t };
-  const lobby = { seated: ["b"] };
+  const lobby = { seated: ["b"], group: [] };
   const bob = { ...ada, id: "b", name: "Bob" };
 
   // A parked player who takes no seat yet joins with a tap, named for a screen reader.
@@ -718,4 +723,66 @@ test("a tile says No board shared only for an account that the answers of Autoda
   const playing = tileOf({ ...ada, active: true, unshared: true }, 0, options);
   assert.equal(playing.chip?.kind, "playing");
   assert.notEqual(playing.unshared, null);
+});
+
+test("a new lobby offers to seat the players of the one before again, those who can take a seat now", () => {
+  const player = (id: string, change: Partial<PlayerView> = {}) => ({
+    ...ada,
+    id,
+    name: id.toUpperCase(),
+    ...change,
+  });
+  const profiles = [player("a", { active: true }), player("b"), player("c")];
+  const lobby = { seated: [], group: ["c", "a", "b", "gone"] };
+  const ids = (view: Partial<PlayersView>) =>
+    groupToSeat({ profiles, lobby, ...view }).map(({ id }) => id);
+
+  // In the order of the tiles, without the player on the page and an account that is gone.
+  assert.deepEqual(ids({}), ["b", "c"]);
+  // One player alone has "Join the lobby" below their tile already.
+  assert.deepEqual(ids({ lobby: { ...lobby, seated: ["b"] } }), []);
+  assert.deepEqual(
+    ids({ profiles: [player("b"), player("c", { needsSignIn: true })] }),
+    [],
+  );
+  assert.deepEqual(ids({ lobby: { seated: [], group: [] } }), []);
+  assert.deepEqual(ids({ lobby: null }), []);
+
+  assert.equal(namesOf([{ name: "Bob" }, { name: "Cy" }], "en"), "Bob and Cy");
+  assert.equal(namesOf([{ name: "Bob" }, { name: "Cy" }], "de"), "Bob und Cy");
+});
+
+test("the next player of the group is seated only after the one before took a seat", () => {
+  const view = VIEW;
+  assert.equal(seated({ ok: true, joined: "Bob", view }), true);
+  assert.equal(seated({ ok: true, view }), false);
+  assert.equal(seated({ ok: false, reason: "refused", view }), false);
+  assert.equal(seated({ error: "error", view }), false);
+  assert.equal(seated(undefined), false);
+});
+
+test("the tile of a player who has to sign in again offers to sign in now, but not on the sign-in page itself", () => {
+  const options = { numbered: false, now: NOW, language: "en", t };
+  const signedOut = { ...ada, needsSignIn: true };
+  assert.deepEqual(tileOf(signedOut, 0, options).signInNow, {
+    text: "signInNow",
+    label: "signInNowAs: Ada",
+  });
+  assert.equal(tileOf(ada, 0, options).signInNow, null);
+  assert.equal(
+    tileOf({ ...signedOut, active: true }, 0, options).signInNow,
+    null,
+  );
+  assert.equal(
+    tileOf(signedOut, 0, { ...options, signIn: true }).signInNow,
+    null,
+  );
+});
+
+test("Manage accounts says when an account last played, except for the one that plays now", () => {
+  const options = { numbered: false, now: NOW, language: "en", t };
+  const played = { ...ada, lastPlayedAt: NOW - 72 * HOUR };
+  assert.equal(tileOf(played, 0, options).played, "lastPlayed: 3 days ago");
+  assert.equal(tileOf({ ...played, active: true }, 0, options).played, null);
+  assert.equal(tileOf(ada, 0, options).played, null);
 });

@@ -51,6 +51,8 @@ export async function diagnose(context: Context): Promise<Diagnostics> {
       playerPins: Object.keys(venue.players).length,
       idleMinutes: venue.idleMinutes,
       houseAccount: venue.house !== null,
+      guests: venue.guests.length,
+      guestDays: venue.guestDays,
     },
     settings,
     events,

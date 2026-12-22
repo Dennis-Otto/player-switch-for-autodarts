@@ -21,6 +21,8 @@ import type {
 import {
   type Choice,
   cornerChoices,
+  guestChoices,
+  guestRequest,
   houseChoices,
   idleChoices,
   idleRequest,
@@ -46,6 +48,8 @@ const removeManager = find("#remove-manager");
 const playerPins = find("#player-pins");
 const idleMinutes = find<HTMLSelectElement>("#idle-minutes");
 const idleHouse = find<HTMLSelectElement>("#idle-house");
+const guestDays = find<HTMLSelectElement>("#guest-days");
+const guestsHint = find("#guests-hint");
 
 /** One radio button for each choice, in the group `group`, which saves as it changes. */
 function drawChoices(
@@ -221,12 +225,26 @@ function playerRow(account: VenueAccount): HTMLLIElement {
     );
     item.append(remove);
   }
+
+  if (account.guest) {
+    const keep = document.createElement("button");
+    keep.type = "button";
+    keep.className = "link";
+    keep.dataset.focus = `keep:${account.id}`;
+    keep.textContent = t("keepGuest");
+    keep.setAttribute("aria-label", `${t("keepGuest")}: ${account.name}`);
+    keep.addEventListener("click", () =>
+      venueRequest({ action: "keepGuest", id: account.id }),
+    );
+    item.append(keep);
+  }
   return item;
 }
 
 /**
  * Shows the venue mode as the worker has it, and keeps the focus on its control, or on
- * the one beside it when that control went, such as "Remove PIN" with the PIN.
+ * the one beside it when that control went, such as "Remove PIN" with the PIN, or "Keep
+ * for good" with the guest.
  */
 function drawVenue(status: VenueStatus): void {
   const active = document.activeElement;
@@ -257,10 +275,22 @@ function drawVenue(status: VenueStatus): void {
   );
   idleHouse.disabled = status.idleMinutes === null;
 
+  // Only a display with a manager PIN knows who is a guest.
+  const days = status.guestDays === null ? "" : String(status.guestDays);
+  guestDays.replaceChildren(
+    ...guestChoices(t).map((choice) => option(choice, days)),
+  );
+  guestDays.disabled = !status.manager;
+  guestsHint.textContent = status.manager
+    ? t("guestsHint")
+    : t("guestsNeedPin");
+
   if (focus !== undefined) {
     const control = (key: string) =>
       document.querySelector<HTMLElement>(`[data-focus="${CSS.escape(key)}"]`);
-    (control(focus) ?? control(focus.replace(/^remove:/, "set:")))?.focus();
+    (
+      control(focus) ?? control(focus.replace(/^(?:remove|keep):/, "set:"))
+    )?.focus();
   } else if (active === removeManager && removeManager.hidden) {
     setManager.focus();
   }
@@ -302,6 +332,9 @@ function saveIdle(): void {
 
 idleMinutes.addEventListener("change", saveIdle);
 idleHouse.addEventListener("change", saveIdle);
+guestDays.addEventListener("change", () => {
+  void venueRequest(guestRequest(guestDays.value));
+});
 
 find("#shortcuts").addEventListener("click", () => {
   void openShortcuts(chrome);

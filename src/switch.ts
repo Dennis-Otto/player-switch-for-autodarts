@@ -12,7 +12,9 @@
  *
  * Whose session a token holds, only Autodarts can say: someone may have signed in as
  * another account right in the page, so a session goes to the account that Autodarts
- * names, never simply to the account that played last.
+ * names, never simply to the account that played last. The same holds while no account
+ * plays: a saved player who signed in right on the page keeps that session when the next
+ * one comes on (decision 0416).
  *
  * And because a token works only once, every operation here runs in the queue of
  * `deps.queue`, one at a time, and loads the accounts only when its turn has come:
@@ -387,6 +389,12 @@ function leavePage(state: State): State {
   return state.activeId === null ? state : loseSession(state, state.activeId);
 }
 
+/** Saves the accounts once the page let go of who played; nothing to save while nobody did. */
+async function commitLeft(deps: Deps, state: State): Promise<State> {
+  const left = leavePage(state);
+  return left === state ? state : commit(deps, left);
+}
+
 /**
  * Reflects, without the network, whether a session is in the page. When the active
  * account's session has vanished (a sign-out in the page), it no longer plays.
@@ -490,13 +498,15 @@ type Claim =
  * Saves the account of a session in the page and lets it play on. Because reading who
  * it is rotates the token, the fresh token is written straight back. A session that
  * Autodarts turns away leaves the page. The caller took the token with `takeToken`; when
- * Autodarts can't be reached, the page gets it back.
+ * Autodarts can't be reached, the page gets it back. `saves` says whose session may count;
+ * the page of anyone else goes on with the fresh token, and nothing is saved.
  */
 async function claim(
   deps: Deps,
   loaded: State,
   token: string,
   renewed: Renewed[],
+  saves: (identity: Identity) => boolean = () => true,
 ): Promise<Claim> {
   const renewal = await attempt(refreshSession(deps.fetcher, token));
   if (renewal === null) {
@@ -524,6 +534,10 @@ async function claim(
     const state = await commit(deps, stopAdding(loaded));
     await deps.page.writeToken(session.refreshToken);
     return { kind: "unknown", state };
+  }
+  if (!saves(identity)) {
+    await deps.page.writeToken(session.refreshToken);
+    return { kind: "known", state: loaded, identity: null };
   }
   // The page's token is spent now: keep the fresh one before the page can fail.
   const left = identity.id === loaded.activeId ? loaded : leavePage(loaded);
@@ -640,11 +654,7 @@ async function bringOn(
     return { state, ok: false, reason: "unreachable" };
   }
   if (renewal.kind === "rejected") {
-    return {
-      state: await commit(deps, endSession(state, id)),
-      ok: false,
-      reason: "signin",
-    };
+    return signedInOnPage(deps, state, id, renewed);
   }
   // The old token is spent now: keep the fresh one before the page can fail.
   const identity = ownerOf(renewal.session);
@@ -675,6 +685,44 @@ async function bringOn(
 }
 
 /**
+ * Brings on an account that has no session of its own any more: while no account plays,
+ * its player may have signed in right on the page, as "Sign in again" invites them to.
+ * The page then keeps that session, which plays under their tile from now on. The session
+ * of another player with a tile plays on under theirs, and that of anyone else stays in
+ * the page as it is; the account then has to sign in again. While another account seems to
+ * play, a tap that fails spends no token of the page.
+ */
+async function signedInOnPage(
+  deps: Deps,
+  state: State,
+  id: string,
+  renewed: Renewed[],
+): Promise<SwitchResult> {
+  const token = state.activeId === null ? await deps.page.takeToken() : null;
+  const claimed: Claim =
+    token === null
+      ? { kind: "known", state, identity: null }
+      : await claim(
+          deps,
+          state,
+          token,
+          renewed,
+          (owner) => find(state, owner.id) !== undefined,
+        );
+  if (claimed.kind === "unknown") {
+    return { state: claimed.state, ok: false, reason: "unreachable" };
+  }
+  if (claimed.identity?.id === id) {
+    return { state: claimed.state, ok: true };
+  }
+  return {
+    state: await commit(deps, endSession(claimed.state, id)),
+    ok: false,
+    reason: "signin",
+  };
+}
+
+/**
  * Keeps the session of the page with the account it belongs to, as the page is about
  * to let go of it. Renewing it is the only way to learn whose it is, and no renewal
  * behind the page's back: the page gets another token, or none, right after. So this
@@ -686,8 +734,9 @@ async function bringOn(
  * isn't its own: it was signed out in the page. Its remembered password isn't tried here,
  * so an account with one stays ready for the next renewal or tap (`leavePage`). A session
  * of an account without a tile leaves with the page: a sign-in is saved only with a tap,
- * and nobody holds its token any more. While no account plays, the session in the page is
- * nobody's that the extension knows, and it stays unspent.
+ * and nobody holds its token any more. It is the same while no account plays: a player
+ * with a tile who signed in right on the page, such as after a break that signed the
+ * display out, finds their session under it (decision 0416).
  *
  * Answers with the accounts, of which none plays, or with null when nobody can say whose
  * the session is, since Autodarts can't be reached or names no account that the extension
@@ -698,12 +747,9 @@ async function keepOutgoing(
   state: State,
   renewed: Renewed[],
 ): Promise<State | null> {
-  if (state.activeId === null) {
-    return state;
-  }
   const token = await deps.page.takeToken();
   if (token === null) {
-    return commit(deps, leavePage(state));
+    return commitLeft(deps, state);
   }
   const renewal = await renewOutgoing(deps, token);
   if (renewal.kind === "unreachable") {
@@ -711,7 +757,7 @@ async function keepOutgoing(
     return null;
   }
   if (renewal.kind === "rejected") {
-    return commit(deps, leavePage(state));
+    return commitLeft(deps, state);
   }
   // The page's token is spent now: keep the fresh one before the page can fail.
   const identity = ownerOf(renewal.session);
@@ -721,7 +767,7 @@ async function keepOutgoing(
   }
   const left = identity.id === state.activeId ? state : leavePage(state);
   if (find(left, identity.id) === undefined) {
-    return commit(deps, left);
+    return commitLeft(deps, state);
   }
   renewed.push({ id: identity.id, accessToken: renewal.session.accessToken });
   return commit(
@@ -968,6 +1014,45 @@ export function removeAccount(
       ),
       ended,
     };
+  });
+}
+
+/**
+ * How the removal of an account by itself ended: it left, it stays, since it plays or
+ * played in the meantime, or it stays until Autodarts can be reached to end its session.
+ */
+export type Departure = "removed" | "kept" | "unreachable";
+
+/**
+ * Removes a parked account by itself, such as of a guest who didn't play for some days,
+ * and ends its session at Autodarts first. `leaves` decides in the turn of the removal,
+ * on the account as it is then, so that a player who came on meanwhile stays. Unlike a
+ * removal that a person asks for, it waits for Autodarts: nobody is there to read that
+ * the session outlives the account.
+ */
+export function removeByItself(
+  deps: Omit<Deps, "page">,
+  id: string,
+  leaves: (profile: Profile) => Promise<boolean>,
+): Promise<Departure> {
+  return deps.queue(async (): Promise<Departure> => {
+    const state = await deps.store.load();
+    const profile = find(state, id);
+    if (
+      profile === undefined ||
+      state.activeId === id ||
+      !(await leaves(profile))
+    ) {
+      return "kept";
+    }
+    if (
+      profile.token !== null &&
+      !(await revokeSession(deps.fetcher, profile.token))
+    ) {
+      return "unreachable";
+    }
+    await deps.store.save(forget(state, id));
+    return "removed";
   });
 }
 

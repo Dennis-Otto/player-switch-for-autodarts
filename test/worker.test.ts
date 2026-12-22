@@ -13,15 +13,18 @@ import type { PlayersView, VenueAccount } from "../src/messages.ts";
 import { SETTINGS_KEY } from "../src/page.ts";
 import { SIGN_IN_FORM } from "../src/signin.ts";
 import {
+  deactivate,
   EMPTY,
   endSession,
   find,
   park,
+  played,
   rememberCredentials,
   STATE_VERSION,
   type State,
   setActive,
   startAdding,
+  stash,
 } from "../src/state.ts";
 import { ACCOUNTS_KEY } from "../src/storage.ts";
 import { ADD_WINDOW_MS } from "../src/switch.ts";
@@ -134,6 +137,7 @@ interface Venue {
     manager: boolean;
     idleMinutes: number | null;
     house: string | null;
+    guestDays: number | null;
     accounts: VenueAccount[];
   } | null;
 }
@@ -1252,9 +1256,10 @@ test("the options page sees the venue mode without a hash, and changes it with t
     manager: false,
     idleMinutes: null,
     house: null,
+    guestDays: null,
     accounts: [
-      { id: "ada", name: "ada", username: "ada", pin: false },
-      { id: "bob", name: "bob", username: "bob", pin: false },
+      { id: "ada", name: "ada", username: "ada", pin: false, guest: false },
+      { id: "bob", name: "bob", username: "bob", pin: false, guest: false },
     ],
   });
   assert.deepEqual(await venue(fake, { action: "managerPin", pin: "12" }), {
@@ -1283,6 +1288,7 @@ test("the options page sees the venue mode without a hash, and changes it with t
     manager: true,
     idleMinutes: 5,
     house: "ada",
+    guestDays: null,
     accounts: (set as { status: { accounts: object } }).status.accounts,
   });
   assert.equal(fake.sessionArea.data.get(ACTIVITY_KEY), fake.clock);
@@ -1857,6 +1863,185 @@ test("a player who touches the display while the look waits for a renewal isn't 
   assert.equal(fake.sessionArea.data.get(ACTIVITY_KEY), fake.clock);
 });
 
+/** Ada plays, Bob and Cy are guests with a parked session, and the manager set the days. */
+async function guestsAtAVenue(fake: FakeBrowser, days: number | null = 7) {
+  await twoPlayers(fake, (state) =>
+    park(
+      played(state, "bob", fake.clock),
+      { ...bob, id: "cy", username: "cy", name: "Cy" },
+      fake.autodarts.issue("cy"),
+      fake.clock,
+    ),
+  );
+  fake.local.data.set(VENUE_KEY, {
+    manager: await quickHash("9999"),
+    guests: ["bob", "cy"],
+  });
+  fake.addTab();
+  await started(fake);
+  const set = await venue(fake, {
+    action: "guestDays",
+    days,
+    managerPin: "9999",
+  });
+  assert.equal(set.ok, true);
+}
+
+const DAY = 24 * 60 * MINUTE;
+
+test("guests who didn't play for the days that the manager set leave before the next renewal, and their sessions end", async () => {
+  const fake = browser();
+  await guestsAtAVenue(fake);
+  const status = (await venue(fake, { action: "status" })).status;
+  assert.equal(status?.guestDays, 7);
+  assert.deepEqual(
+    status?.accounts.map(({ id, guest }) => [id, guest]),
+    [
+      ["ada", false],
+      ["bob", true],
+      ["cy", true],
+    ],
+  );
+
+  // Cy plays after five days, so only Bob's days are over after seven.
+  fake.clock += 5 * DAY;
+  await popup(fake, { action: "switch", id: "cy" });
+  await popup(fake, { action: "switch", id: "ada" });
+  fake.clock += 2 * DAY;
+  fake.alarms.onAlarm.fire({ name: REFRESH_ALARM });
+  await until(
+    () => !fake.autodarts.live.has("bob"),
+    "the end of Bob's session",
+  );
+  const ring = () => fake.local.data.get(DIAGNOSTICS_KEY) as DiagnosticEvent[];
+  await until(() => ring().at(-1)?.action === "renewal", "the renewal");
+
+  const { profiles, activeId } = await accounts(fake);
+  assert.deepEqual(
+    profiles.map(({ id }) => id),
+    ["ada", "cy"],
+  );
+  assert.equal(activeId, "ada");
+  assert.ok(fake.autodarts.live.has("cy"));
+  assert.deepEqual(
+    (fake.local.data.get(VENUE_KEY) as { guests: string[] }).guests,
+    ["cy"],
+  );
+  // The ring says that someone left, never who, so that a report explains it.
+  assert.deepEqual(ring().at(-2), {
+    at: fake.clock,
+    action: "guest",
+    outcome: "ok",
+    status: null,
+  });
+  assert.equal(fake.autodarts.reuses, 0);
+});
+
+test("a guest stays while Autodarts can't end their session, and once the manager keeps them for good", async () => {
+  const fake = browser();
+  await guestsAtAVenue(fake);
+  fake.clock += 7 * DAY;
+  const keep = await venue(fake, {
+    action: "keepGuest",
+    id: "cy",
+    managerPin: "9999",
+  });
+  assert.equal(keep.ok, true);
+  assert.deepEqual(
+    keep.status?.accounts.map(({ guest }) => guest),
+    [false, true, false],
+  );
+  fake.broken.add("fetch");
+  fake.alarms.onAlarm.fire({ name: REFRESH_ALARM });
+  const ring = () => fake.local.data.get(DIAGNOSTICS_KEY) as DiagnosticEvent[];
+  await until(() => ring()?.at(-1)?.action === "renewal", "the renewal");
+  assert.equal((await accounts(fake)).profiles.length, 3);
+  assert.ok(
+    ring().some(
+      ({ action, outcome }) => action === "guest" && outcome === "unreachable",
+    ),
+  );
+
+  // The next look reaches Autodarts: Bob leaves, and Cy is a regular now.
+  fake.broken.delete("fetch");
+  fake.alarms.onAlarm.fire({ name: REFRESH_ALARM });
+  await until(() => !fake.autodarts.live.has("bob"), "Bob's session");
+  await until(
+    () => ring().filter(({ action }) => action === "renewal").length === 2,
+    "the second renewal",
+  );
+  assert.deepEqual(
+    (await accounts(fake)).profiles.map(({ id }) => id),
+    ["ada", "cy"],
+  );
+});
+
+test("a change of the days of the guests needs the manager PIN", async () => {
+  const fake = browser();
+  await guestsAtAVenue(fake, null);
+  for (const message of [
+    { action: "guestDays", days: 3 },
+    { action: "keepGuest", id: "bob" },
+  ]) {
+    const asked = await venue(fake, message);
+    assert.deepEqual([asked.ok, asked.reason], [false, "pin"]);
+  }
+  const stored = fake.local.data.get(VENUE_KEY) as Record<string, unknown>;
+  assert.deepEqual([stored.guestDays, stored.guests], [null, ["bob", "cy"]]);
+});
+
+test("a failure while the guests are looked at leaves a trace and holds up no renewal", async () => {
+  const fake = browser();
+  await guestsAtAVenue(fake);
+  fake.clock += 7 * DAY;
+  const read = fake.local.get.bind(fake.local);
+  fake.local.get = (keys) =>
+    keys.includes(VENUE_KEY)
+      ? Promise.reject(new Error("storage broken"))
+      : read(keys);
+  fake.alarms.onAlarm.fire({ name: REFRESH_ALARM });
+  const ring = () =>
+    (fake.local.data.get(DIAGNOSTICS_KEY) ?? []) as DiagnosticEvent[];
+  await until(
+    () => ring().some(({ action }) => action === "renewal"),
+    "the renewal",
+  );
+  assert.ok(
+    fake.logs.includes(
+      "Player Switch: removing the guests who no longer play failed.",
+    ),
+  );
+  assert.ok(fake.autodarts.live.has("bob"));
+});
+
+test("a player who signed in right on the page while nobody played keeps that session at the next tap", async () => {
+  const fake = browser();
+  await twoPlayers(fake, (state) => endSession(deactivate(state), "bob"));
+  // The display was signed out, and Bob, whose tile had to sign in again, signs in there.
+  fake.pageToken = fake.autodarts.issue("bob");
+  await fake.seed(
+    stash(await accounts(fake), "ada", fake.autodarts.issue("ada"), fake.clock),
+  );
+  fake.addTab();
+  await started(fake);
+
+  assert.equal((await popup(fake, { action: "switch", id: "ada" })).ok, true);
+  const view = (await popup(fake, { action: "view" })).view;
+  assert.deepEqual(
+    view.profiles.map(({ id, active, needsSignIn }) => [
+      id,
+      active,
+      needsSignIn,
+    ]),
+    [
+      ["ada", true, false],
+      ["bob", false, false],
+    ],
+  );
+  assert.equal((await popup(fake, { action: "switch", id: "bob" })).ok, true);
+  assert.equal(fake.autodarts.reuses, 0);
+});
+
 test("the keyboard shortcut toggles the switcher in the Autodarts tab in front, also in a tab from before an update", async () => {
   const fake = browser();
   await started(fake);
@@ -2183,17 +2368,17 @@ test("the view of a lobby offers the join, and names the players seated there", 
   const lobby = await adaHostsALobby(fake);
 
   const before = await popup(fake, { action: "view" });
-  assert.deepEqual(before.view.lobby, { seated: [] });
+  assert.deepEqual(before.view.lobby, { seated: [], group: [] });
 
   const joined = await popup(fake, { action: "join", id: "bob" });
-  assert.deepEqual(joined.view.lobby, { seated: ["bob"] });
+  assert.deepEqual(joined.view.lobby, { seated: ["bob"], group: [] });
   // The record keeps the ids of the lobby and the account, never a token, until the
   // browser closes; the next view, of the popup or the switcher, still knows it.
   assert.deepEqual(fake.sessionArea.data.get(SEATS_KEY), [
-    { lobby, accounts: ["bob"] },
+    { lobby, accounts: ["bob"], player: "ada" },
   ]);
   const after = await popup(fake, { action: "view" });
-  assert.deepEqual(after.view.lobby, { seated: ["bob"] });
+  assert.deepEqual(after.view.lobby, { seated: ["bob"], group: [] });
 
   // On any other page of Autodarts, nobody joins anything.
   fake.addTab({ url: MATCH });
@@ -2213,22 +2398,26 @@ test("another lobby starts with nobody seated, and a join that took no seat note
   const next = fake.autodarts.openLobby("ada");
   fake.addTab({ url: lobbyPage(next) });
   const view = await popup(fake, { action: "view" });
-  assert.deepEqual(view.view.lobby, { seated: [] });
+  assert.deepEqual(view.view.lobby, { seated: [], group: ["ada", "bob"] });
 
   // Ada plays on the page, and an account that is gone takes no seat either.
   for (const id of ["ada", "cy"]) {
     const reply = await popup(fake, { action: "join", id });
-    assert.deepEqual(reply.view.lobby, { seated: [] }, id);
+    assert.deepEqual(
+      reply.view.lobby,
+      { seated: [], group: ["ada", "bob"] },
+      id,
+    );
   }
   // A lobby that Autodarts closed refuses the seat, and the record stays as it was.
   fake.autodarts.lobbies.delete(next);
   const refused = await popup(fake, { action: "join", id: "bob" });
   assert.deepEqual(
     [refused.reason, refused.view.lobby],
-    ["refused", { seated: [] }],
+    ["refused", { seated: [], group: ["ada", "bob"] }],
   );
   assert.deepEqual(fake.sessionArea.data.get(SEATS_KEY), [
-    { lobby: first, accounts: ["bob"] },
+    { lobby: first, accounts: ["bob"], player: "ada" },
   ]);
 });
 
@@ -2271,7 +2460,7 @@ test("a seat that the record can't note is taken all the same", async () => {
   assert.deepEqual([reply.ok, reply.joined], [true, "bob"]);
   assert.deepEqual(fake.autodarts.lobbies.get(lobby)?.seated, ["ada", "bob"]);
   // The tile offers the join once more, which keeps the seat it has.
-  assert.deepEqual(reply.view.lobby, { seated: [] });
+  assert.deepEqual(reply.view.lobby, { seated: [], group: [] });
   assert.ok(
     fake.logs.includes("Player Switch: noting the seat in the lobby failed."),
     String(fake.logs),
@@ -2287,13 +2476,13 @@ test("Join again keeps a seat that the player still has, and seats one whom the 
   const kept = await popup(fake, { action: "join", id: "bob" });
   assert.deepEqual([kept.ok, kept.joined, kept.kept], [true, "bob", true]);
   assert.equal(fake.autodarts.seats.length, 1);
-  assert.deepEqual(kept.view.lobby, { seated: ["bob"] });
+  assert.deepEqual(kept.view.lobby, { seated: ["bob"], group: [] });
 
   // The host took Bob out on Autodarts, which the record can't know: his tile still
   // says "In the lobby", and the join seats him once more.
   fake.autodarts.leave(lobby, "bob");
   const before = await popup(fake, { action: "view" });
-  assert.deepEqual(before.view.lobby, { seated: ["bob"] });
+  assert.deepEqual(before.view.lobby, { seated: ["bob"], group: [] });
   const again = await popup(fake, { action: "join", id: "bob" });
   assert.deepEqual(
     [again.ok, again.joined, again.kept],
@@ -2301,7 +2490,7 @@ test("Join again keeps a seat that the player still has, and seats one whom the 
   );
   assert.equal(fake.autodarts.seats.length, 2);
   assert.deepEqual(fake.autodarts.lobbies.get(lobby)?.seated, ["ada", "bob"]);
-  assert.deepEqual(again.view.lobby, { seated: ["bob"] });
+  assert.deepEqual(again.view.lobby, { seated: ["bob"], group: [] });
   // Ada plays on, and every renewal kept its rotated token.
   assert.equal((await accounts(fake)).activeId, "ada");
   assert.equal(fake.autodarts.reuses, 0);
@@ -2319,7 +2508,7 @@ test("a record of the seats that can't be read still shows every account and off
     reply.view.profiles.map((profile) => profile.id),
     ["ada", "bob"],
   );
-  assert.deepEqual(reply.view.lobby, { seated: [] });
+  assert.deepEqual(reply.view.lobby, { seated: [], group: [] });
   assert.ok(
     fake.logs.includes("Player Switch: reading the seats in the lobby failed."),
     String(fake.logs),
@@ -2633,6 +2822,8 @@ test("Copy diagnostics answers how the accounts stand and the last events, behin
       playerPins: 1,
       idleMinutes: 30,
       houseAccount: true,
+      guests: 0,
+      guestDays: null,
     },
     settings: { showButton: true, corner: "bottom-right", order: "recent" },
     events: [{ at: 5, action: "join", outcome: "refused", status: null }],

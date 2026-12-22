@@ -528,6 +528,11 @@ interface Options {
    * with --enable-unsafe-extension-debugging.
    */
   iconClicks: boolean;
+  /**
+   * Lets the browser keep a page that the person left and show it again as it was, as it
+   * does for everyone: Playwright turns that back/forward cache off otherwise.
+   */
+  keepsPages: boolean;
 }
 
 interface Fixtures {
@@ -545,6 +550,7 @@ interface Fixtures {
 export const test = base.extend<Options & Fixtures>({
   language: ["en", { option: true }],
   iconClicks: [false, { option: true }],
+  keepsPages: [false, { option: true }],
 
   // biome-ignore lint/correctness/noEmptyPattern: Playwright reads the fixtures that a fixture needs from its first argument.
   autodarts: async ({}, use) => {
@@ -581,7 +587,15 @@ export const test = base.extend<Options & Fixtures>({
   },
 
   context: async (
-    { server, strayRequests, headless, language, colorScheme, iconClicks },
+    {
+      server,
+      strayRequests,
+      headless,
+      language,
+      colorScheme,
+      iconClicks,
+      keepsPages,
+    },
     use,
   ) => {
     const context = await chromium.launchPersistentContext("", {
@@ -596,6 +610,9 @@ export const test = base.extend<Options & Fixtures>({
       colorScheme,
       locale: language,
       viewport: { width: 1280, height: 800 },
+      ...(keepsPages
+        ? { ignoreDefaultArgs: ["--disable-back-forward-cache"] }
+        : {}),
       // chrome.i18n follows the language of the browser: --lang on Windows and
       // macOS, LANGUAGE on Linux.
       env: { ...process.env, LANGUAGE: language },

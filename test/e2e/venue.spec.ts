@@ -173,6 +173,54 @@ test("without the manager, the player who plays protects their account with a PI
   expect(stored.venue).toMatchObject({ players: {} });
 });
 
+test("a guest who didn't play for the days that the manager chose leaves, and the regulars stay", async ({
+  autodarts,
+  display,
+}) => {
+  const page = await display.openAutodarts();
+  let popup = await display.saveAccounts(page, [ALICE]);
+  // Bob adds his account at a display with a manager PIN, so he is a guest.
+  await venue(popup, { action: "managerPin", pin: "2468" });
+  await popup.page.locator("#add").click();
+  await popup.ready();
+  await expectPlayer(page, null);
+  await display.signIn(page, BOB);
+  await popup.reopen();
+  await popup.expectAccounts([ALICE, BOB], BOB);
+  await popup.tap(ALICE);
+  await expectPlayer(page, ALICE);
+  expect(
+    await venue(popup, { action: "guestDays", days: 7, managerPin: "2468" }),
+  ).toMatchObject({
+    ok: true,
+    status: {
+      guestDays: 7,
+      accounts: [{ guest: false }, { guest: true }],
+    },
+  });
+  await popup.page.close();
+
+  // Everyone played long ago, and the manager chose the days long ago.
+  await display.worker.evaluate(async () => {
+    const stored = await chrome.storage.local.get(["accounts", "venue"]);
+    const { accounts, venue } = stored as {
+      accounts: { profiles: { lastPlayedAt: number }[] };
+      venue: { guestDaysSetAt: number };
+    };
+    for (const profile of accounts.profiles) {
+      profile.lastPlayedAt = 1;
+    }
+    venue.guestDaysSetAt = 1;
+    await chrome.storage.local.set({ accounts, venue });
+    await chrome.alarms.create("refresh-parked", { when: Date.now() });
+  });
+  await expect.poll(() => autodarts.sessionsOf(BOB)).toBe(0);
+  popup = await display.popup();
+  await popup.expectAccounts([ALICE], ALICE);
+  await expectPlayer(page, ALICE);
+  expect(autodarts.sessionsOf(ALICE)).toBe(1);
+});
+
 test("the extension keeps no PIN, only a salted hash of it", async ({
   display,
 }) => {

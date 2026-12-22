@@ -1,6 +1,6 @@
 # Let a player protect and remove their own account without the manager
 
-- Status: accepted, extended by [0019](0019-let-a-player-pin-hold-by-itself.md), with which a PIN that an account has changes only with itself, unless the manager PIN set it
+- Status: accepted, extended by [0019](0019-let-a-player-pin-hold-by-itself.md), with which a PIN that an account has changes only with itself, unless the manager PIN set it, and by [0416](0416-decide-what-becomes-of-a-session-that-nobody-looks-after.md), with which the accounts of guests leave by themselves
 - Date: 2026-11-12
 
 ## Context
@@ -78,4 +78,4 @@ Option 3, while a manager PIN is set; without one, every account may change anyw
 - A player whose account is parked switches to it first, with their PIN, to remove it.
   An option that removes accounts that didn't play for some days, beside the return
   after a break, would end forgotten sessions without anyone at the display; it is
-  left for later.
+  left for later. **Note of 2026-12-22:** [decision 0416](0416-decide-what-becomes-of-a-session-that-nobody-looks-after.md) adds it.

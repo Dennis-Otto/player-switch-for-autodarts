@@ -153,6 +153,21 @@ test("an account whose session has died and that remembers no password has to si
   // Bob plays on.
   await popup.expectAccounts([ALICE, BOB], BOB);
   await expectPlayer(page, BOB);
+
+  // "Sign in now" below her tile signs the page out, and her sign-in is saved by itself.
+  await expect(popup.tile(BOB).locator(".sign-in")).toBeHidden();
+  await popup.tile(ALICE).locator(".sign-in").click();
+  await popup.ready();
+  await popup.expectStatus(display.t("signInWaiting", ALICE.name));
+  await expectPlayer(page, null);
+  await display.signIn(page, ALICE);
+  await popup.reopen();
+  await popup.expectAccounts([ALICE, BOB], ALICE);
+  await expect(popup.tile(ALICE).locator(".sign-in")).toBeHidden();
+  // Bob's session was parked meanwhile, so a tap brings him back.
+  await popup.tap(BOB);
+  await expectPlayer(page, BOB);
+  expect(autodarts.sessionsOf(BOB)).toBe(1);
 });
 
 test("an account that remembers its password and signs out on the page stays ready, and a tap signs it in", async ({

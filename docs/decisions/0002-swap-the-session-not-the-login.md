@@ -1,6 +1,6 @@
 # Switch accounts by swapping the stored session
 
-- Status: accepted
+- Status: accepted, extended by [0416](0416-decide-what-becomes-of-a-session-that-nobody-looks-after.md), with which the session in the page finds its tile also while no account plays
 - Date: 2026-10-15
 
 ## Context

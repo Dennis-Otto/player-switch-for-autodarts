@@ -14,6 +14,9 @@
 // pins      1 gives the second account a PIN, as the venue mode does (none)
 // manager   1 sets a manager PIN, which "Manage accounts" then asks for (none)
 // lobby     1 shows a lobby on the Autodarts page, which the parked players join (none)
+// group     1 has every account at the display in the lobby before that one (none)
+// guests    1 makes every account but the first one a guest's, as after it was added at a
+//           display with a manager PIN, and has each of them play three days ago (none)
 // signin    1 opens the popup on the sign-in page of Autodarts, which a player with a
 //           remembered password, the second one, fills in (none)
 // long      1 gives the last account a long name and a long user name (none)
@@ -49,9 +52,11 @@
 /**
  * A made-up account as the stub keeps it: how long ago its renewal ran and since when
  * it fails, which view() turns into the times of the worker.
- * @typedef {Omit<PlayerView, "active" | "renewedAt" | "renewalFailingSince"> & {
+ * @typedef {Omit<PlayerView, "active" | "renewedAt" | "renewalFailingSince" | "lastPlayedAt"> & {
  *   renewedAgo: number | null;
  *   failingAgo: number | null;
+ *   playedAgo: number | null;
+ *   guest: boolean;
  * }} DemoAccount
  */
 /** @typedef {{ message: string; placeholders?: Record<string, { content: string }> }} Entry */
@@ -76,6 +81,9 @@
   const lobby = setup.get("lobby") === "1";
   /** @type {string[]} */
   const seated = [];
+  const grouped = setup.get("group") === "1";
+  // Whether the accounts after the first one are those of guests.
+  const guests = setup.get("guests") === "1";
   // Whether the tab in front shows the sign-in page of Autodarts.
   const signIn = setup.get("signin") === "1";
   // Whether the last account has a name too long for one line of its tile.
@@ -153,7 +161,8 @@
     renewedAgo: RENEWED[index] ?? null,
     failingAgo: trouble && index === 2 ? 3 * 60 * MINUTE : null,
     pin: pinned && index === 1,
-    lastPlayedAt: null,
+    playedAgo: guests && index > 0 ? 3 * 24 * 60 * MINUTE : null,
+    guest: guests && index > 0,
     unshared: trouble && index === 2,
   }));
   const last = accounts.at(-1);
@@ -177,19 +186,22 @@
     const now = Date.now();
     const active = accounts.find((account) => account.id === activeId);
     return {
-      profiles: accounts.map(({ renewedAgo, failingAgo, ...account }) => ({
-        ...account,
-        active: account.id === activeId,
-        renewedAt:
-          account.id === activeId || renewedAgo === null
-            ? null
-            : now - renewedAgo,
-        // Every made-up account renews fine, unless `trouble` says otherwise.
-        renewalFailingSince:
-          account.id === activeId || failingAgo === null
-            ? null
-            : now - failingAgo,
-      })),
+      profiles: accounts.map(
+        ({ renewedAgo, failingAgo, playedAgo, ...account }) => ({
+          ...account,
+          active: account.id === activeId,
+          lastPlayedAt: playedAgo === null ? null : now - playedAgo,
+          renewedAt:
+            account.id === activeId || renewedAgo === null
+              ? null
+              : now - renewedAgo,
+          // Every made-up account renews fine, unless `trouble` says otherwise.
+          renewalFailingSince:
+            account.id === activeId || failingAgo === null
+              ? null
+              : now - failingAgo,
+        }),
+      ),
       unsaved: false,
       adding,
       // The player who plays protects an account without a PIN, and removes one with a
@@ -201,7 +213,12 @@
         removable: guarded && active?.pin ? activeId : null,
       },
       updateHint: false,
-      lobby: lobby ? { seated: [...seated] } : null,
+      lobby: lobby
+        ? {
+            seated: [...seated],
+            group: grouped ? accounts.map((account) => account.id) : [],
+          }
+        : null,
       signIn,
     };
   }
@@ -304,6 +321,8 @@
               playerPins: accounts.filter((account) => account.pin).length,
               idleMinutes: null,
               houseAccount: false,
+              guests: accounts.filter((account) => account.guest).length,
+              guestDays: null,
             },
             settings: {
               showButton: true,
@@ -385,8 +404,13 @@
   let refusal = null;
 
   // The venue mode as the options page sees it: which PINs are set, never a hash.
-  /** @type {{ manager: boolean; idleMinutes: number | null; house: string | null }} */
-  const venue = { manager: guarded, idleMinutes: null, house: null };
+  /** @type {{ manager: boolean; idleMinutes: number | null; house: string | null; guestDays: number | null }} */
+  const venue = {
+    manager: guarded,
+    idleMinutes: null,
+    house: null,
+    guestDays: null,
+  };
 
   /**
    * What the service worker answers to a request of the venue mode from pages/options.ts.
@@ -405,6 +429,12 @@
         venue.idleMinutes = request.minutes;
         venue.house = request.house;
         break;
+      case "guestDays":
+        venue.guestDays = request.days;
+        break;
+      case "keepGuest":
+        demo(request.id).guest = false;
+        break;
       case "status":
       case "unlock":
         // The page reads the status; without a manager PIN, it opens at once.
@@ -416,12 +446,15 @@
       ok: true,
       status: {
         ...venue,
-        accounts: accounts.map(({ id: key, name, username, pin: set }) => ({
-          id: key,
-          name,
-          username,
-          pin: set,
-        })),
+        accounts: accounts.map(
+          ({ id: key, name, username, pin: set, guest }) => ({
+            id: key,
+            name,
+            username,
+            pin: set,
+            guest,
+          }),
+        ),
       },
     };
   }

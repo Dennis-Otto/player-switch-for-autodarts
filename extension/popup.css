@@ -411,12 +411,13 @@ body.popup:not(:has(:focus-visible)) .key {
 
 /* "Join the lobby", below the tile of a parked player on a page with a lobby, "Fill in
    sign-in", below the tile of an account with a remembered password on the sign-in page
-   of Autodarts, and the own action of the player who plays at a venue display, "Protect
-   with a PIN" or "Remove my account": a row of its own across the card, a target as
-   large as a finger needs. Each steps aside while the accounts are managed, as the
-   tiles do. */
+   of Autodarts, "Sign in now", below the tile of a player who has to sign in again, and
+   the own action of the player who plays at a venue display, "Protect with a PIN" or
+   "Remove my account": a row of its own across the card, a target as large as a finger
+   needs. Each steps aside while the accounts are managed, as the tiles do. */
 .join,
 .fill,
+.sign-in,
 .own {
   display: flex;
   align-items: center;
@@ -436,6 +437,7 @@ body.popup:not(:has(:focus-visible)) .key {
 
 .join:hover,
 .fill:hover,
+.sign-in:hover,
 .own:hover {
   background: var(--accent-soft);
 }
@@ -454,18 +456,21 @@ body.popup:not(:has(:focus-visible)) .key {
 
 .join:focus-visible,
 .fill:focus-visible,
+.sign-in:focus-visible,
 .own:focus-visible {
   outline-offset: -3px;
 }
 
 .join[aria-disabled="true"]:hover,
 .fill[aria-disabled="true"]:hover,
+.sign-in[aria-disabled="true"]:hover,
 .own[aria-disabled="true"]:hover {
   background: transparent;
 }
 
 body.managing .join,
 body.managing .fill,
+body.managing .sign-in,
 body.managing .own {
   display: none;
 }
@@ -480,6 +485,7 @@ body.managing .own {
   gap: 10px;
 }
 
+.played,
 .renewed {
   margin: 0;
   color: var(--muted);
@@ -613,8 +619,18 @@ input:focus-visible {
   line-height: 1;
 }
 
+/* The players of the lobby before, whom a new one seats again with one tap: above the
+   tiles, where "Save account", for a session that no tile has yet, is below them. */
+#group {
+  margin-bottom: 12px;
+}
+
 #unsaved {
   margin-top: 12px;
+}
+
+#group,
+#unsaved {
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -623,14 +639,21 @@ input:focus-visible {
   gap: 10px;
 }
 
+#group p,
 #unsaved p {
   margin: 0;
   color: var(--muted);
   font-size: 13px;
 }
 
+#group .primary,
 #unsaved .primary {
   width: 100%;
+}
+
+/* It steps aside while the accounts are managed, as "Join the lobby" below a tile does. */
+body.managing #group {
+  display: none;
 }
 
 /* The settings, the help and a bug report, below the players. */

@@ -5,7 +5,7 @@ config:
 ---
 flowchart TB
     accTitle: What to do when a tile says Sign in again
-    accDescr: When every saved account says it at once, look for an update of the extension first. Otherwise, an account that signs in with Google or Apple, or one without a remembered password, chooses Add account and signs in once on Autodarts as that player; the same tile is ready again. An account with an Autodarts password can instead remember its password and tap the tile, and the extension signs it in by itself. When it remembers a password already, that password no longer works: forget it and remember the new one.
+    accDescr: When every saved account says it at once, look for an update of the extension first. Otherwise, an account that signs in with Google or Apple, or one without a remembered password, taps Sign in now below the tile and signs in once on Autodarts as that player; the same tile is ready again. An account with an Autodarts password can instead remember its password and tap the tile, and the extension signs it in by itself. When it remembers a password already, that password no longer works: forget it and remember the new one.
 
     tile["A tile says Sign in again"]
     all{"Do all saved accounts<br>say it at once?"}
@@ -13,7 +13,7 @@ flowchart TB
     remembers{"Does the account<br>remember a password?"}
     changed["That password no longer works:<br>Forget password,<br>then remember the new one"]
     kind{"Does it have an<br>Autodarts password?"}
-    add["Add account, and sign in once<br>on Autodarts as that player"]
+    add["Sign in now below the tile,<br>and sign in once on Autodarts<br>as that player"]
     remember["Remember password,<br>then tap the tile"]
     ready["The same tile is ready again"]
 

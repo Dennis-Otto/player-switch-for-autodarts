@@ -324,6 +324,8 @@ const DIAGNOSTICS: Diagnostics = {
     playerPins: 2,
     idleMinutes: 30,
     houseAccount: true,
+    guests: 2,
+    guestDays: 14,
   },
   settings: { showButton: true, corner: "top-left", order: "recent" },
   events: [
@@ -366,7 +368,7 @@ test("the copy for the report says how everything stands, in a block of text", (
       "  3: sign in again, no board shared",
       "Last renewal answered: 2026-11-13T09:30:15Z, last attempt: never",
       "Sign-in changed: no, request refused: yes",
-      "Venue mode: manager PIN, 2 player PINs, return after 30 minutes to the house account",
+      "Venue mode: manager PIN, 2 player PINs, return after 30 minutes to the house account, 2 guests, guests leave after 14 days",
       "Button: top-left, tiles: last played first",
       "Events (3, oldest first):",
       "  2026-11-13T09:30:15Z switch ok",
@@ -388,6 +390,8 @@ test("the copy says when the venue mode is off, the button hidden and the format
         playerPins: 0,
         idleMinutes: null,
         houseAccount: false,
+        guests: 0,
+        guestDays: null,
       },
       settings: { showButton: false, corner: "top-left", order: "name" },
       events: [],
@@ -412,13 +416,15 @@ test("the copy says when the venue mode is off, the button hidden and the format
         playerPins: 1,
         idleMinutes: 15,
         houseAccount: false,
+        guests: 1,
+        guestDays: null,
       },
     },
     SURROUNDINGS,
   );
   assert.ok(
     single.includes(
-      "Venue mode: 1 player PIN, return after 15 minutes by signing out",
+      "Venue mode: 1 player PIN, return after 15 minutes by signing out, 1 guest",
     ),
   );
 });

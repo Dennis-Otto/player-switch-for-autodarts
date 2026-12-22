@@ -200,3 +200,42 @@ test("no tile offers a join on any other page of Autodarts, and a join there spe
   expect(autodarts.count("refresh", ALICE)).toBe(renewals);
   await expectPlayer(page, BOB);
 });
+
+test("the next lobby seats the players of the last one again with one tap", async ({
+  autodarts,
+  display,
+}) => {
+  const page = await display.openAutodarts();
+  const popup = await display.saveAccounts(page, [ALICE, BOB, CAROL]);
+  const origin = new URL(page.url()).origin;
+  const first = autodarts.openLobby(CAROL);
+  await page.goto(`${origin}/lobby/${first}`);
+  await expectPlayer(page, CAROL);
+  await popup.reopen();
+  await expect(popup.page.locator("#group")).toBeHidden();
+  for (const account of [BOB, ALICE]) {
+    await joinOf(popup.page, account).click();
+    await popup.ready();
+    await popup.expectStatus(display.t("joinedLobby", account.name));
+  }
+
+  // The match is over, and Carol opens the next lobby.
+  const next = autodarts.openLobby(CAROL);
+  await page.goto(`${origin}/lobby/${next}`);
+  await expectPlayer(page, CAROL);
+  await mark(page);
+  await popup.reopen();
+  const names = `${ALICE.name} and ${BOB.name}`;
+  await expect(popup.page.locator("#group-names")).toHaveText(
+    display.t("groupBefore", names),
+  );
+  await popup.page.locator("#join-group").click();
+  await popup.expectStatus(display.t("joinedGroup", names));
+
+  expect(autodarts.seatsOf(next)).toEqual([CAROL.id, ALICE.id, BOB.id]);
+  await expect(popup.page.locator("#group")).toBeHidden();
+  // The page played on, and each parked player still has one session.
+  expect(await kept(page)).toBe(true);
+  expect(autodarts.sessionsOf(ALICE)).toBe(1);
+  expect(autodarts.sessionsOf(BOB)).toBe(1);
+});

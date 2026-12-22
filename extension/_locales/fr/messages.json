@@ -56,6 +56,10 @@
       }
     }
   },
+  "lastPlayed": {
+    "message": "Dernière partie $WHEN$",
+    "placeholders": { "when": { "content": "$1" } }
+  },
   "updateHintText": {
     "message": "Autodarts a peut-être changé sa façon de connecter les comptes. Vérifiez s'il existe une mise à jour de Player Switch."
   },
@@ -183,12 +187,23 @@
     }
   },
   "switchSignIn": {
-    "message": "$NAME$ doit se reconnecter : utilisez Ajouter un compte pour vous connecter une fois sur Autodarts, ou choisissez Mémoriser le mot de passe.",
+    "message": "$NAME$ doit se reconnecter : touchez Se connecter maintenant sous la vignette et connectez-vous une fois sur Autodarts, ou choisissez Mémoriser le mot de passe.",
     "placeholders": {
       "name": {
         "content": "$1"
       }
     }
+  },
+  "signInNow": {
+    "message": "Se connecter maintenant"
+  },
+  "signInNowAs": {
+    "message": "Se connecter maintenant en tant que $NAME$",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "signInWaiting": {
+    "message": "Connectez-vous maintenant une fois sur Autodarts en tant que $NAME$ : l'extension enregistre la session automatiquement.",
+    "placeholders": { "name": { "content": "$1" } }
   },
   "joinLobby": {
     "message": "Rejoindre le lobby"
@@ -230,6 +245,17 @@
         "content": "$1"
       }
     }
+  },
+  "groupBefore": {
+    "message": "Dans le dernier lobby : $NAMES$",
+    "placeholders": { "names": { "content": "$1" } }
+  },
+  "joinGroup": {
+    "message": "Tous de nouveau dans le lobby"
+  },
+  "joinedGroup": {
+    "message": "$NAMES$ sont dans le lobby, et la partie compte pour leurs propres comptes.",
+    "placeholders": { "names": { "content": "$1" } }
   },
   "fillSignIn": {
     "message": "Remplir la connexion"
@@ -623,6 +649,12 @@
       }
     }
   },
+  "guest": {
+    "message": "invité"
+  },
+  "keepGuest": {
+    "message": "Garder définitivement"
+  },
   "newPinText": {
     "message": "Choisissez de 4 à 8 chiffres dont vous pouvez vous souvenir."
   },
@@ -660,5 +692,21 @@
   },
   "idleHint": {
     "message": "Une pause est le temps sans toucher, clic ni touche sur la page Autodarts. Une partie n'est jamais interrompue : la pause commence une fois qu'elle est terminée. Un lobby qui attend des joueurs garde l'écran trois fois plus longtemps. Le joueur précédent garde sa session en attente, un toucher le ramène donc."
+  },
+  "guestsHeading": {
+    "message": "Comptes des invités"
+  },
+  "guestsAfter": {
+    "message": "Supprimer un invité après"
+  },
+  "guestsDays": {
+    "message": "$COUNT$ jours sans partie",
+    "placeholders": { "count": { "content": "$1" } }
+  },
+  "guestsHint": {
+    "message": "Un invité est un compte ajouté devant cet écran pendant que le PIN du gérant était défini. Après ce nombre de jours sans partie, sa session chez Autodarts se termine et le compte quitte l'écran. Les jours comptent à partir de la dernière partie, et au plus tôt à partir de maintenant. Garder définitivement, dans la liste ci-dessus, fait d'un invité un habitué."
+  },
+  "guestsNeedPin": {
+    "message": "Il faut pour cela un PIN du gérant : dès lors, un compte ajouté devant l'écran est celui d'un invité, jusqu'à ce que vous le gardiez définitivement."
   }
 }

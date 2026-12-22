@@ -56,6 +56,10 @@
       }
     }
   },
+  "lastPlayed": {
+    "message": "Laatst gespeeld $WHEN$",
+    "placeholders": { "when": { "content": "$1" } }
+  },
   "updateHintText": {
     "message": "Autodarts heeft misschien de manier van inloggen veranderd. Kijk of er een update van Player Switch is."
   },
@@ -183,12 +187,23 @@
     }
   },
   "switchSignIn": {
-    "message": "$NAME$ moet opnieuw inloggen: kies Account toevoegen om één keer op Autodarts in te loggen, of kies Wachtwoord onthouden.",
+    "message": "$NAME$ moet opnieuw inloggen: tik op Nu inloggen onder de tegel en log één keer in op Autodarts, of kies Wachtwoord onthouden.",
     "placeholders": {
       "name": {
         "content": "$1"
       }
     }
+  },
+  "signInNow": {
+    "message": "Nu inloggen"
+  },
+  "signInNowAs": {
+    "message": "Nu inloggen als $NAME$",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "signInWaiting": {
+    "message": "Log nu één keer als $NAME$ in op Autodarts: de extensie slaat de sessie vanzelf op.",
+    "placeholders": { "name": { "content": "$1" } }
   },
   "joinLobby": {
     "message": "Deelnemen aan de lobby"
@@ -230,6 +245,17 @@
         "content": "$1"
       }
     }
+  },
+  "groupBefore": {
+    "message": "In de vorige lobby: $NAMES$",
+    "placeholders": { "names": { "content": "$1" } }
+  },
+  "joinGroup": {
+    "message": "Allemaal weer in de lobby"
+  },
+  "joinedGroup": {
+    "message": "$NAMES$ zitten nu in de lobby, en de wedstrijd telt voor hun eigen accounts.",
+    "placeholders": { "names": { "content": "$1" } }
   },
   "fillSignIn": {
     "message": "Inloggegevens invullen"
@@ -623,6 +649,12 @@
       }
     }
   },
+  "guest": {
+    "message": "gast"
+  },
+  "keepGuest": {
+    "message": "Voorgoed houden"
+  },
   "newPinText": {
     "message": "Kies 4 tot en met 8 cijfers die je kunt onthouden."
   },
@@ -660,5 +692,21 @@
   },
   "idleHint": {
     "message": "Een pauze is de tijd zonder tik, klik of toets op de Autodarts-pagina. Een wedstrijd wordt nooit onderbroken: de pauze begint pas als hij voorbij is. Een lobby die op spelers wacht, houdt het scherm drie keer zo lang vast. De vorige speler houdt zijn sessie geparkeerd, dus één tik brengt hem terug."
+  },
+  "guestsHeading": {
+    "message": "Accounts van gasten"
+  },
+  "guestsAfter": {
+    "message": "Een gast verwijderen na"
+  },
+  "guestsDays": {
+    "message": "$COUNT$ dagen zonder wedstrijd",
+    "placeholders": { "count": { "content": "$1" } }
+  },
+  "guestsHint": {
+    "message": "Een gast is een account dat iemand bij dit scherm heeft toegevoegd terwijl de beheerderspincode was ingesteld. Na zoveel dagen zonder wedstrijd eindigt de sessie bij Autodarts en verdwijnt het account van het scherm. De dagen tellen vanaf de laatste wedstrijd, en op zijn vroegst vanaf nu. Voorgoed houden, in de lijst hierboven, maakt van een gast een vaste speler."
+  },
+  "guestsNeedPin": {
+    "message": "Hiervoor is een beheerderspincode nodig: vanaf dan is een account dat iemand bij het scherm toevoegt van een gast, totdat je het voorgoed houdt."
   }
 }

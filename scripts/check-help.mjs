@@ -66,6 +66,20 @@ const explained = [
 // Names, labels, buttons, titles and the texts of the welcome page, which the help
 // quotes where it helps but needs not explain.
 const plain = [
+  "signInNow",
+  "signInNowAs",
+  "signInWaiting",
+  "groupBefore",
+  "joinGroup",
+  "joinedGroup",
+  "lastPlayed",
+  "guest",
+  "keepGuest",
+  "guestsHeading",
+  "guestsAfter",
+  "guestsDays",
+  "guestsHint",
+  "guestsNeedPin",
   "locale",
   "extName",
   "extDescription",

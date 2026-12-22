@@ -34,7 +34,8 @@ es aber könnte und die Tokens und Passwörter dort nur verschlüsselt fände
 - **Die Einstellungen des Knopfs auf der Autodarts-Seite:** ob er zu sehen ist, und
   in welcher Ecke, und die Reihenfolge der Kacheln.
 - **Wann jedes gespeicherte Konto zuletzt gespielt hat,** damit die Kacheln das
-  Konto, das zuletzt gespielt hat, zuerst zeigen können.
+  Konto, das zuletzt gespielt hat, zuerst zeigen können und **Konten verwalten** sagt,
+  wann das war.
 - **Die letzten 50 Ereignisse der Erweiterung, für eine Fehlermeldung:** die Zeit
   jedes Wechsels, Beitritts, Speicherns und jeder Erneuerung und jeder Anfrage an
   Autodarts, die fehlgeschlagen ist, wie sie ausging, und ihr HTTP-Status. Nie ein
@@ -43,7 +44,8 @@ es aber könnte und die Tokens und Passwörter dort nur verschlüsselt fände
   die Kopie selbst irgendwo einfügst, etwa in eine Fehlermeldung.
 - **Nur im Modus für Verein und Kneipe, sobald du ihn einschaltest:** ein gesalzener
   Hash der Manager-PIN und der PIN jedes Spielers, nie eine PIN selbst, die Länge der
-  Pause und das Hauskonto. Solange der Browser läuft, und nur solange die Rückkehr
+  Pause und das Hauskonto, welche Konten die von Gästen sind, und nach wie vielen Tagen
+  ohne Spiel sie gehen. Solange der Browser läuft, und nur solange die Rückkehr
   nach einer Pause an ist, auch die Zeit des letzten Tippens, Klickens, Scrollens oder Tastendrucks
   auf der Autodarts-Seite: nie wo oder was es war. Der Browser vergisst diese Zeit,
   und die Zahl der falschen PINs, wenn er schließt.
@@ -54,8 +56,9 @@ es aber könnte und die Tokens und Passwörter dort nur verschlüsselt fände
   anderen Kontos. Es ist nur für den Hinweis **Kein Board geteilt** auf einer Kachel
   da und geht mit dem Konto.
 - **Wer von diesem Display aus welcher Lobby beigetreten ist,** solange der Browser
-  läuft: die IDs der letzten Lobbys und der gespeicherten Konten, die die Erweiterung
-  in jede gesetzt hat, damit ihre Kacheln „In der Lobby“ zeigen. Kein Token und kein
+  läuft: die IDs der letzten Lobbys, der gespeicherten Konten, die die Erweiterung in
+  jede gesetzt hat, und dessen, das dabei auf der Seite spielte, damit ihre Kacheln „In
+  der Lobby“ zeigen und die nächste Lobby anbietet, sie wieder hineinzusetzen. Kein Token und kein
   Name; der Browser vergisst es, wenn er schließt.
 - **Die Zeit der letzten Erneuerung**, und ob Autodarts dabei alle Konten abgewiesen
   hat, damit die Erweiterung nachholen kann, was sie verpasst hat, während der

@@ -47,6 +47,11 @@
     "description": "Since when the extension can't renew the parked session of an account because Autodarts doesn't answer; it tries again every 15 minutes. $WHEN$ is a date and a time, such as 'Oct 22, 2026, 9:15 PM'.",
     "placeholders": { "when": { "content": "$1" } }
   },
+  "lastPlayed": {
+    "message": "Last played $WHEN$",
+    "description": "In 'Manage accounts': when the account last came on to play at this display. $WHEN$ is a time ago in words, such as '3 days ago'.",
+    "placeholders": { "when": { "content": "$1" } }
+  },
   "updateHintText": {
     "message": "Autodarts may have changed how it signs in. Check for an update of Player Switch."
   },
@@ -164,7 +169,21 @@
     "placeholders": { "name": { "content": "$1" } }
   },
   "switchSignIn": {
-    "message": "$NAME$ has to sign in again: use Add account to sign in once on Autodarts, or remember the password.",
+    "message": "$NAME$ has to sign in again: tap Sign in now below the tile and sign in once on Autodarts, or remember the password.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "signInNow": {
+    "message": "Sign in now",
+    "description": "Button below the tile of a player who has to sign in again. A tap signs the current player out on the Autodarts page, whose session is kept, so that this player can sign in there."
+  },
+  "signInNowAs": {
+    "message": "Sign in now as $NAME$",
+    "description": "The name of the button 'Sign in now' for a screen reader, with the player it signs in. Start it with the words of 'Sign in now' where the language allows.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "signInWaiting": {
+    "message": "Now sign in on Autodarts as $NAME$, once: the extension saves the session by itself.",
+    "description": "Status line after a tap on 'Sign in now': the Autodarts page is signed out and shows its sign-in form. $NAME$ is the player who signs in there now.",
     "placeholders": { "name": { "content": "$1" } }
   },
   "joinLobby": {
@@ -196,6 +215,20 @@
     "message": "Join again as $NAME$",
     "description": "The name of the button 'Join again' for a screen reader, with the player whose seat it is. Start it with the words of 'Join again' where the language allows.",
     "placeholders": { "name": { "content": "$1" } }
+  },
+  "groupBefore": {
+    "message": "In the last lobby: $NAMES$",
+    "description": "Above the tiles on a new lobby, before the button 'joinGroup': the players of the lobby before who can take a seat now. $NAMES$ is a list of two or more players, such as 'Bob and Cy'.",
+    "placeholders": { "names": { "content": "$1" } }
+  },
+  "joinGroup": {
+    "message": "Seat all again",
+    "description": "Button below 'groupBefore'. A tap seats all of these players in the lobby that the page shows, one after the other. Keep it short: it has one line."
+  },
+  "joinedGroup": {
+    "message": "$NAMES$ are in the lobby now, and the match counts for their own accounts.",
+    "description": "Status line once the button 'joinGroup' has seated every player. $NAMES$ is a list of two or more players.",
+    "placeholders": { "names": { "content": "$1" } }
   },
   "fillSignIn": {
     "message": "Fill in sign-in",
@@ -578,6 +611,14 @@
     "description": "The title of the question for a new PIN of an account. $NAME$ is the name of the player.",
     "placeholders": { "name": { "content": "$1" } }
   },
+  "guest": {
+    "message": "guest",
+    "description": "Beside an account in the list of the PINs: it was saved at the display while a manager PIN was set, and the manager hasn't kept it since. Lower case: it follows the username and the state of the PIN."
+  },
+  "keepGuest": {
+    "message": "Keep for good",
+    "description": "Button beside the account of a guest: the manager keeps it, so that it never leaves the display by itself."
+  },
   "newPinText": {
     "message": "Choose 4 to 8 digits that you can remember."
   },
@@ -614,5 +655,26 @@
   },
   "idleHint": {
     "message": "A break is the time without a tap, click or key on the Autodarts page. A match is never interrupted: the break starts once it has ended. A lobby that waits for players holds the display three times as long. The player before keeps their session parked, so a tap brings them back."
+  },
+  "guestsHeading": {
+    "message": "Accounts of guests",
+    "description": "Heading on the options page above the choice of when the accounts of guests leave the display by themselves."
+  },
+  "guestsAfter": {
+    "message": "Remove a guest after",
+    "description": "Label of the choice: after how many days without a game the account of a guest leaves the display. The choices below it are 'Never' and 'guestsDays'."
+  },
+  "guestsDays": {
+    "message": "$COUNT$ days without a game",
+    "description": "A choice below 'Remove a guest after'. $COUNT$ is a number of days, from 3 to 90.",
+    "placeholders": { "count": { "content": "$1" } }
+  },
+  "guestsHint": {
+    "message": "A guest is an account that someone added at this display while the manager PIN was set. After these days without a game, its session at Autodarts ends and it leaves the display. The days count from the last game, and from now at the earliest. Keep for good, in the list above, makes a guest a regular.",
+    "description": "Explains the choice 'Remove a guest after' while a manager PIN is set. 'Keep for good' is the button of the same name in the list of the PINs above."
+  },
+  "guestsNeedPin": {
+    "message": "This needs a manager PIN: from then on, an account that someone adds at the display is a guest's until you keep it for good.",
+    "description": "Shows in place of 'guestsHint' while no manager PIN is set, when the choice is off."
   }
 }

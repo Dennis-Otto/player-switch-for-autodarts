@@ -86,7 +86,7 @@ Die Erweiterung erneuert jede geparkte Sitzung alle 12 Stunden, solange der Brow
 
 ## 7. Im Verein oder in der Kneipe: der Modus für Verein und Kneipe {#venue-mode}
 
-Zu Hause darf jeder am Display unter jedem gespeicherten Konto spielen, genau dafür ist es da. In einem Verein oder einer Kneipe kennt nicht jeder am Board jeden. Der Modus für Verein und Kneipe, unter **Einstellungen** → **Für Verein und Kneipe**, bringt drei Sperren für die Leute am Display. Jede ist aus, bis du sie einschaltest.
+Zu Hause darf jeder am Display unter jedem gespeicherten Konto spielen, genau dafür ist es da. In einem Verein oder einer Kneipe kennt nicht jeder am Board jeden. Der Modus für Verein und Kneipe, unter **Einstellungen** → **Für Verein und Kneipe**, bringt drei Sperren für die Leute am Display, und auf Wunsch [gehen Gäste von selbst](#guests). Jede ist aus, bis du sie einschaltest.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/venue-mode.de.dark.svg">
@@ -116,9 +116,17 @@ Die Manager-PIN ändert oder löscht allein nur die PINs, die gesetzt wurden, w�
 1. **Mit einer PIN schützen,** unter der Kachel des Spielers, der gerade spielt, solange sein Konto keine PIN hat: Es fragt zweimal nach einer PIN mit 4 bis 8 Ziffern. Von da an zeigt die Kachel ein Schloss und fragt nach der PIN, bevor jemand unter dem Konto spielt.
 2. **Mein Konto entfernen,** unter derselben Kachel, sobald das Konto eine PIN hat: Es fragt nach einem Ja und dieser PIN, meldet das Konto dann bei Autodarts ab und entfernt es vom Display, wie **Konto entfernen** es tut. Ein Spieler, dessen Konto geparkt ist, wechselt zuerst mit seiner PIN zu ihm.
 
-Nur ein Konto, das hinzugefügt wurde, während die Manager-PIN gesetzt war, bekommt so eine erste PIN, während es spielt, und nie eine zweite: Eine PIN, die ein Konto hat, ändert sich nur unter **PINs der Spieler**, mit der Manager-PIN und, wenn nicht die Manager-PIN sie gesetzt hat, mit dieser PIN ([wer eine PIN ändert](#change-a-pin)). Die Konten der Stammspieler, gespeichert vor der Manager-PIN, bekommen nie eine von dem, der gerade unter ihnen spielt und sie dann entfernen könnte; ein später hinzugefügtes Konto übernimmt der Manager, indem er unter **PINs der Spieler** seine PIN setzt oder löscht. Das Hauskonto gehört dem Manager: Es bekommt so keine PIN und wird so nicht entfernt. Eine falsche PIN zählt zu den fünf, die jede PIN für eine Minute sperren.
+Nur ein Konto, das hinzugefügt wurde, während die Manager-PIN gesetzt war, bekommt so eine erste PIN, während es spielt, und nie eine zweite: Eine PIN, die ein Konto hat, ändert sich nur unter **PINs der Spieler**, mit der Manager-PIN und, wenn nicht die Manager-PIN sie gesetzt hat, mit dieser PIN ([wer eine PIN ändert](#change-a-pin)). Die Konten der Stammspieler, gespeichert vor der Manager-PIN, bekommen nie eine von dem, der gerade unter ihnen spielt und sie dann entfernen könnte; ein später hinzugefügtes Konto übernimmt der Manager unter **PINs der Spieler**, mit **Dauerhaft behalten** oder indem er seine PIN setzt oder löscht. Das Hauskonto gehört dem Manager: Es bekommt so keine PIN und wird so nicht entfernt. Eine falsche PIN zählt zu den fünf, die jede PIN für eine Minute sperren.
 
 Eine PIN ist eine Sperre für die Leute am Display, kein Schutz vor jemandem, der den Computer benutzen kann: Wer `chrome://extensions` öffnen kann, kann die Erweiterung entfernen, und ein Programm, das das Profil des Browsers liest, kann jede 4-stellige PIN gegen ihren Hash probieren. Das [Sicherheitsdesign](security.md#venue-mode) sagt mehr dazu.
+
+### Gäste gehen von selbst {#guests}
+
+Ein Konto, das jemand am Display hinzufügt, während die Manager-PIN gesetzt ist, ist das eines Gastes. Vergisst ein Gast, es zu entfernen, bleibt eine Sitzung zurück, an einem Bildschirm, den jeder erreicht. Unter **Einstellungen** → **Für Verein und Kneipe** → **Konten von Gästen** legst du fest, nach wie vielen Tagen ohne Spiel, 3 bis 90, ein solches Konto von selbst geht: Die Erweiterung beendet seine Sitzung bei Autodarts und entfernt es dann, mit seiner PIN. Es ist aus, bis du es einschaltest.
+
+- **Die Tage** zählen ab dem letzten Spiel des Kontos, frühestens ab deiner Wahl, darum entfernt sie niemanden sofort. Die Erweiterung schaut vor jeder Erneuerung nach, alle 12 Stunden.
+- **Dauerhaft behalten,** neben einem Gast unter **PINs der Spieler**, macht aus ihm einen Stammspieler, der nie von selbst geht; dasselbe tut eine PIN, die du dort setzt oder löschst.
+- **Wer trotzdem bleibt:** die Konten, die vor der Manager-PIN gespeichert wurden, das Hauskonto und wer gerade auf der Seite spielt. Ist Autodarts nicht erreichbar, bleibt ein Gast, bis seine Sitzung enden kann.
 
 ### Eine vergessene Manager-PIN {#forgotten-manager-pin}
 
