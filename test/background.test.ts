@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { platformOf } from "../src/worker.ts";
+import { platformOf } from "../src/worker/browser.ts";
 import { FakeBrowser } from "./browser.ts";
 
 test("the service worker of the manifest starts the worker on the browser of its global scope", async () => {

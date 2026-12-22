@@ -37,14 +37,13 @@ import {
 import {
   BADGE_COLORS,
   BADGE_TEXT_COLOR,
-  HEALTH_KEY,
-  IDLE_ALARM,
-  PICK_UP_DELAYS_MS,
-  REFRESH_ALARM,
-  REQUEST_TIMEOUT_MS,
   SAVED_BADGE_MS,
   SAVED_COLOR,
-} from "../src/worker.ts";
+} from "../src/worker/badge.ts";
+import { IDLE_ALARM } from "../src/worker/break.ts";
+import { HEALTH_KEY, REQUEST_TIMEOUT_MS } from "../src/worker/context.ts";
+import { PICK_UP_DELAYS_MS } from "../src/worker/pick-up.ts";
+import { REFRESH_ALARM } from "../src/worker/renewal.ts";
 import {
   EXTENSION_ID,
   FakeBrowser,
@@ -327,7 +326,7 @@ test("Autodarts gets at most 20 seconds for a request", async (t) => {
 });
 
 test("a request with a shorter limit of its own, as that of the boards, ends at the sooner one", async () => {
-  const { limitOf } = await import("../src/worker.ts");
+  const { limitOf } = await import("../src/worker/context.ts");
   assert.equal(limitOf(undefined).aborted, false);
   assert.equal(limitOf(null).aborted, false);
   const own = new AbortController();
@@ -2533,9 +2532,14 @@ test("the ring of events notes what happened and how it ended, and never a token
   fake.broken.delete("fetch");
   assert.equal((await popup(fake, { action: "switch", id: "bob" })).ok, true);
   fake.alarms.onAlarm.fire({ name: REFRESH_ALARM });
-  await settle();
+  const events = () =>
+    fake.local.data.get(DIAGNOSTICS_KEY) as DiagnosticEvent[];
+  await until(
+    () => events().at(-1)?.action === "renewal",
+    "the event of the renewal",
+  );
 
-  const ring = fake.local.data.get(DIAGNOSTICS_KEY) as DiagnosticEvent[];
+  const ring = events();
   assert.deepEqual(
     ring.map(({ action, service, outcome, status }) =>
       [action, service, outcome, status].filter((part) => part !== undefined),
