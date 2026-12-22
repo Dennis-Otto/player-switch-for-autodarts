@@ -147,7 +147,7 @@
     "message": "Abbrechen"
   },
   "switching": {
-    "message": "Wechsle zu $NAME$ …",
+    "message": "Wechsle zu $NAME$ …",
     "placeholders": { "name": { "content": "$1" } }
   },
   "switchSignIn": {
@@ -163,7 +163,7 @@
     "placeholders": { "name": { "content": "$1" } }
   },
   "joining": {
-    "message": "$NAME$ kommt in die Lobby …",
+    "message": "$NAME$ kommt in die Lobby …",
     "placeholders": { "name": { "content": "$1" } }
   },
   "joinedLobby": {
@@ -190,7 +190,7 @@
     "placeholders": { "name": { "content": "$1" } }
   },
   "filling": {
-    "message": "Anmeldedaten von $NAME$ werden eingetragen …",
+    "message": "Anmeldedaten von $NAME$ werden eingetragen …",
     "placeholders": { "name": { "content": "$1" } }
   },
   "filled": {
@@ -278,7 +278,7 @@
     "message": "Reihenfolge der Kacheln"
   },
   "optionOrderHint": {
-    "message": "Im Popup und im Umschalter auf der Autodarts-Seite. Ab neun gespeicherten Konten findet ein Feld über den Kacheln einen Spieler nach dem Namen."
+    "message": "Im Popup und im Wechsler auf der Autodarts-Seite. Ab neun gespeicherten Konten findet ein Feld über den Kacheln einen Spieler nach dem Namen."
   },
   "orderName": {
     "message": "Nach Namen"

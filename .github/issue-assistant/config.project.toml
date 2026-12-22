@@ -4,9 +4,17 @@
 
 [links]
 # Hosts that links in the assistant's comments may lead to, besides this repository and
-# the hosts of config.toml. The extension works on play.autodarts.io, whose maker is
-# at autodarts.io: the pages that a helpful answer about a board or a lobby points to.
-hosts = ["autodarts.io", "play.autodarts.io"]
+# the hosts of config.toml, each by its full name. The extension works on
+# play.autodarts.com, the address of Autodarts Play since it left play.autodarts.io,
+# and its maker is at autodarts.io: the pages that a helpful answer about a board or a
+# lobby points to. The website of the extension, whose help explains every message, is
+# at dennis-otto.github.io.
+hosts = [
+  "autodarts.io",
+  "dennis-otto.github.io",
+  "play.autodarts.com",
+  "play.autodarts.io",
+]
 
 [transparency]
 # Files besides those of config.toml that tell reporters which AI reads their issue; the

@@ -8,8 +8,9 @@ sagt, wie du eine Sicherheitslücke meldest und wie du ein Release prüfst.
 
 Eine Browsererweiterung, die die Anmeldung mehrerer Autodarts-Konten auf einem
 Computer behält, damit ein gemeinsames Display mit einem Tipp zwischen ihnen wechseln
-kann. Sie ist für einen Bildschirm gedacht, den sich die Menschen eines Haushalts
-teilen und dem sie vertrauen.
+kann. Sie ist für einen Bildschirm gedacht, den sich die Menschen eines Haushalts,
+eines Vereins oder einer Kneipe teilen und dem sie vertrauen; wo nicht jeder jeden
+kennt, bringt [der Modus für Verein und Kneipe](#venue-mode) PINs.
 
 ## Was sie behält, und wo
 
@@ -45,6 +46,13 @@ verlässt ihn nie, außer an Autodarts selbst:
   `chrome.storage.session`: die IDs der letzten acht Lobbys und der Konten, die die
   Erweiterung in jede gesetzt hat, für „In der Lobby“ auf ihren Kacheln. Das enthält
   keinen Token und keinen Namen.
+- **Mit wem die Boards jedes Kontos geteilt sind,** wie Autodarts zuletzt für es
+  geantwortet hat: die IDs der Boards, ihrer Besitzer und der Konten, mit denen sie
+  geteilt sind, für **Kein Board geteilt** auf einer Kachel, nie der Name eines Boards,
+  seine Adresse oder der Name eines anderen Kontos
+  ([Entscheidung 0023](decisions/0023-say-that-a-board-isnt-shared-only-where-the-owner-proves-it.md), auf Englisch).
+- **Bis wann gerade ein neues Konto hinzugefügt wird,** zehn Minuten lang nach **Konto
+  hinzufügen** oder der Installation.
 - **Wann die Erneuerung zuletzt lief,** und ob Autodarts dabei jedes geparkte Konto
   abgewiesen oder eine ihrer Anfragen selbst abgelehnt hat, damit die Erweiterung eine
   Erneuerung nachholt, die sie verpasst hat, während der Computer aus war, und ein
@@ -70,7 +78,7 @@ bleiben lesbar, weil der Knopf in der Seite sie zeigt.
   mit WebCrypto, als Schlüssel, der sich nicht exportieren lässt, und behält ihn in
   der IndexedDB des eigenen Ursprungs der Erweiterung. Der Browser benutzt den
   Schlüssel für die Erweiterung, aber kein Skript sieht je seine Bytes, auch das der
-  Erweiterung nicht. Weder ein Content Script noch eine Seite eines anderen Ursprungs
+  Erweiterung nicht. Weder ein Content-Skript noch eine Seite eines anderen Ursprungs
   kann diese Datenbank öffnen. Die Berechtigung `unlimitedStorage` hält Chrome davon
   ab, sie bei knappem Speicherplatz zu verdrängen, wie es das ohne sie mit dem
   Web-Speicher einer Erweiterung tun darf.
@@ -120,6 +128,8 @@ dass seine Sitzung weiterläuft, bis sie abläuft, und die Erweiterung behält k
 Kopie, um es später noch einmal zu versuchen. Eine Sitzung, die schon beendet war,
 zählt als beendet.
 
+### Nur die Erweiterung liest ihn {#who-reads-the-storage}
+
 Nur die Erweiterung selbst kann diesen Speicher lesen: ihr Service Worker und ihre
 eigenen Seiten, das Popup, die Optionsseite und der Wechsler. Chrome lässt auch die
 Content-Skripte einer Erweiterung `chrome.storage.local` lesen, wenn die Erweiterung
@@ -135,7 +145,7 @@ das der Build als `extension/lib/content.js` schreibt.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/data-flow.de.dark.svg">
-  <img src="images/diagrams/data-flow.de.svg" alt="Wohin die Daten gehen: Alles bleibt im Browser auf diesem Computer. Das Popup und der Umschalter fragen den Service Worker, der in chrome.storage.local einen Token pro Konto behält, ein Passwort nur, wenn eines gemerkt ist, die Einstellungen des Knopfs und die Reihenfolge der Kacheln, wann jedes Konto zuletzt gespielt hat, die letzten 50 Ereignisse der Erweiterung ohne einen Namen oder ein Geheimnis, die Zeit der letzten Erneuerung, ob Autodarts dabei jedes Konto abgewiesen hat, bis wann ein neues Konto hinzugefügt wird, und die IDs der Boards, die jedes Konto sieht, und der Konten, mit denen sie geteilt sind, nie ihre Namen. Er bringt eine Sitzung in die Autodarts-Seite und liest die ausgehende nur über content.js aus ihr, das einzige Skript, das die Sitzung im localStorage der Seite liest oder schreibt. Um einen Token zu erneuern, mit einem Passwort anzumelden, eine Sitzung zu beenden, die Boards eines Kontos zu lesen oder einen gespeicherten Spieler in die Lobby auf dem Bildschirm zu setzen, mit einem frischen Token, dem Benutzernamen und der Konto-ID dieses Spielers, spricht er über HTTPS mit api.autodarts.com, demselben Dienst, den die Autodarts-Seite selbst nutzt. Das Popup und der Umschalter zeigen das Bild jedes Spielers von der Adresse, die Autodarts dafür angibt. Sonst geht nichts irgendwohin: kein Server des Entwicklers, keine Statistiken; Hilfe und Problem melden öffnen nur eine Seite in einem neuen Tab.">
+  <img src="images/diagrams/data-flow.de.svg" alt="Wohin die Daten gehen: Alles bleibt im Browser auf diesem Computer. Das Popup und der Wechsler fragen den Service Worker, der in chrome.storage.local einen Token pro Konto behält, ein Passwort nur, wenn eines gemerkt ist, die Einstellungen des Knopfs und die Reihenfolge der Kacheln, wann jedes Konto zuletzt gespielt hat, die letzten 50 Ereignisse der Erweiterung ohne einen Namen oder ein Geheimnis, die Zeit der letzten Erneuerung, ob Autodarts dabei jedes Konto abgewiesen hat, bis wann ein neues Konto hinzugefügt wird, und die IDs der Boards, die jedes Konto sieht, und der Konten, mit denen sie geteilt sind, nie ihre Namen. Er bringt eine Sitzung in die Autodarts-Seite und liest die ausgehende nur über content.js aus ihr, das einzige Skript, das die Sitzung im localStorage der Seite liest oder schreibt. Um einen Token zu erneuern, mit einem Passwort anzumelden, eine Sitzung zu beenden, die Boards eines Kontos zu lesen oder einen gespeicherten Spieler in die Lobby auf dem Bildschirm zu setzen, mit einem frischen Token, dem Benutzernamen und der Konto-ID dieses Spielers, spricht er über HTTPS mit api.autodarts.com, demselben Dienst, den die Autodarts-Seite selbst nutzt. Nur nach einem Tipp auf Anmeldedaten eintragen trägt er einen gemerkten Benutzernamen und sein Passwort in die Anmeldeseite von Autodarts im vorderen Tab ein, auth.autodarts.io, die sie selbst an diesen Dienst schickt. Das Popup und der Wechsler zeigen das Bild jedes Spielers von der Adresse, die Autodarts dafür angibt. Sonst geht nichts irgendwohin: kein Server des Entwicklers, keine Statistiken; Hilfe und Problem melden öffnen nur eine Seite in einem neuen Tab.">
 </picture>
 
 ## Vertrauensgrenzen
@@ -217,7 +227,7 @@ kann.
   die Hashes in einer Zeit, die nicht verrät, wie viele Bytes übereinstimmen.
 - **Der Service Worker prüft jede PIN,** bei jedem Wechsel zu einem Konto mit PIN und
   bei jeder Änderung unter **Konten verwalten** oder des Modus für Verein und Kneipe
-  auf der Seite der Einstellungen, so kommen weder das Popup noch der Umschalter auf der
+  auf der Seite der Einstellungen, so kommen weder das Popup noch der Wechsler auf der
   Autodarts-Seite daran vorbei. Das Content-Skript kann die Hashes weder lesen noch
   diese Anfragen senden. Die Einstellungen des Knopfs auf der Autodarts-Seite, ob er
   sich zeigt, seine Ecke und die Reihenfolge der Kacheln, ändern kein Konto und
@@ -252,7 +262,7 @@ kann.
   löschen. Die Zahl steht in `chrome.storage.session`, so übersteht sie einen Schlaf
   des Service Workers; ein Neustart des Browsers löscht sie.
 - **Die Manager-PIN lebt so lange wie die Ansicht, die nach ihr gefragt hat:** Das
-  Popup und der Umschalter vergessen sie, wenn **Konten verwalten** zugeht, die Seite
+  Popup und der Wechsler vergessen sie, wenn **Konten verwalten** zugeht, die Seite
   der Einstellungen, wenn sie zugeht.
 - **Die Rückkehr nach einer Pause** muss wissen, wann jemand die Autodarts-Seite
   zuletzt benutzt hat. Das Content-Skript sagt dem Service Worker nur, dass es eine
@@ -303,10 +313,10 @@ die gespeicherten Daten sind darauf vorbereitet:
 | Das Content-Skript, oder eine Seite, die es übernommen hat, schickt eine Anfrage, die die Konten liest oder Spieler wechselt | Der Service Worker nimmt eine solche Anfrage nur von einer Seite dieser Erweiterung an, nach der ID und der Adresse des Absenders; das Content-Skript nimmt nur Anfragen dieser Erweiterung an |
 | Ein Werkzeug, ein Abzug oder eine Kopie von `chrome.storage.local` (nicht des ganzen Profils) findet die Tokens und Passwörter; eine Kopie des ganzen Profils nimmt den Schlüssel mit, siehe das verbleibende Risiko | Jeder Token und jedes Passwort ist mit AES-GCM versiegelt, unter einem Schlüssel, der sich nicht exportieren lässt und in der IndexedDB der Erweiterung liegt, nicht in `chrome.storage.local`; der Speicher enthält nur den versiegelten Text |
 | Wer den Speicher schreiben kann, verschiebt einen versiegelten Token zu einem anderen Konto oder verändert ihn | Jedes Geheimnis ist mit seinem Konto und seinem Feld als zusätzlichen Daten versiegelt, darum lässt sich ein verschobener oder veränderter Wert nicht öffnen, und das Konto muss sich neu anmelden |
+| Der Schlüssel ist weg, etwa nachdem die Daten der Erweiterung gelöscht wurden (die Berechtigung `unlimitedStorage` hält Chrome davon ab, ihn von selbst zu verdrängen) | Die Konten, die sich nicht öffnen lassen, müssen sich neu anmelden, und ihre Passwörter sind vergessen; nichts schlägt fehl, und nichts wird stattdessen im Klartext gespeichert |
 | Ein entferntes Konto funktioniert bei Autodarts weiter, aus einer Sicherung oder einer Kopie des Profils | **Konto entfernen** beendet die Sitzung bei Autodarts, bevor die Erweiterung es löscht, für das Konto, das spielt, auch die auf der Seite; **Alle Konten vergessen** tut das für jedes Konto und löscht dann den Speicher und den Schlüssel. Ist Autodarts nicht erreichbar, sagt das Popup, dass die Sitzung weiterläuft, bis sie abläuft |
 | Eine Fehlermeldung trägt einen Token, ein Passwort oder wer am Display spielt | Der Ring der Ereignisse hinter **Diagnose kopieren** behält nur eine Zeit, eine Art von Aktion aus einer festen Liste, ein Wort des Codes für den Ausgang, einen HTTP-Status und die Zahlen einer Erneuerung; beim Lesen fällt jedes andere Feld weg, eine Anfrage nennt nur den Dienst von Autodarts, an den sie ging, nie ihre Adresse, und ein Fehler nur seine Art, nie seine Nachricht. Ein Test führt Anmeldungen, Wechsel und Erneuerungen mit echt wirkenden Namen und Passwörtern aus und findet keinen davon im Ring. Die Kopie erreicht nur die Zwischenablage, wenn jemand sie in **Konten verwalten** wählt, im Modus für Verein und Kneipe hinter der Manager-PIN, und **Alle Konten vergessen** löscht den Ring ([Entscheidung 0022](decisions/0022-keep-a-ring-of-events-without-personal-data-for-reports.md), auf Englisch) |
 | Ein Display wechselt mit den Konten darauf den Besitzer | **Alle Konten vergessen**, hinter einer Rückfrage und im Modus für Verein und Kneipe hinter der Manager-PIN, beendet jede Sitzung und lässt die Erweiterung wie nach der Installation zurück |
-| Der Schlüssel ist weg, etwa nachdem die Daten der Erweiterung gelöscht wurden (die Berechtigung `unlimitedStorage` hält Chrome davon ab, ihn von selbst zu verdrängen) | Die Konten, die sich nicht öffnen lassen, müssen sich neu anmelden, und ihre Passwörter sind vergessen; nichts schlägt fehl, und nichts wird stattdessen im Klartext gespeichert |
 | Ein veralteter Token wird wieder benutzt und sperrt ein Konto aus | Die Erweiterung behält immer den Token, den der Server zuletzt zurückgab (Rotation), und erneuert geparkte Token im Hintergrund; jede Änderung der Konten läuft einzeln nacheinander in einer Warteschlange des Service Workers, darum schicken weder ein Doppeltipp noch die Erneuerung denselben Token zweimal |
 | Ein gemerktes Passwort erreicht eine andere Seite als die Anmeldeseite von Autodarts | Der Service Worker trägt es nur nach einem Klick auf das Symbol der Erweiterung und einem Tipp auf **Anmeldedaten eintragen** ein, nur in den vorderen Tab und nur, wenn dessen Adresse kurz davor `https://auth.autodarts.io/login` ist; die Funktion, die er dort ausführt, prüft die Adresse ihres Dokuments noch einmal und findet die Felder über ihre `autocomplete`-Tokens, darum bekommt ein Tab, der woandershin gewechselt ist, nichts. Das Popup schickt nur die ID des Kontos und bekommt das Passwort nie zurück. Im Modus für Verein und Kneipe gibt ein Spieler mit PIN sie zuerst ein |
 | Ein Passwort wird gespeichert, obwohl das niemand wollte | Ein Passwort wird nur nach einem ausdrücklichen „Passwort merken“ behalten; das ist von Haus aus aus und lässt sich wieder vergessen |
@@ -321,18 +331,27 @@ die gespeicherten Daten sind darauf vorbereitet:
 | Die Skripte der Autodarts-Seite lesen die gespeicherten Konten aus dem Wechsler | Der Wechsler ist eine Seite der Erweiterung in einem Rahmen eines anderen Ursprungs, in einem geschlossenen Shadow Root; das Content-Skript bekommt vom Service Worker nur den Spieler auf dem Knopf |
 | Ein Skript der Autodarts-Seite ändert die Adresse des Tabs, sodass ein Beitritt einen Spieler in eine andere Lobby setzt | Nur eine Seite der Erweiterung kann um einen Beitritt bitten, im Modus für Verein und Kneipe hinter der PIN dieses Spielers; der Worker liest die Lobby aus der Adresse, die der Browser meldet, der Token erreicht die Seite nie, und der Spieler nimmt nur einen Platz in einer Lobby ein, am Board des Displays, sonst nichts ([Entscheidung 0016](decisions/0016-join-a-lobby-with-a-parked-session.md)) |
 | Ein Wechsel während eines Matches beendet es unerwartet | Auf einer Match-Seite lehnt der Service Worker einen Wechsel oder eine Abmeldung ab, bis die Person bestätigt, bevor er einen Token verbraucht |
-| Eine Änderung fügt eine Berechtigung oder einen Host hinzu, und nach dem Update schaltet Chrome die Erweiterung auf einem Kiosk-Display ab, bis jemand die neue Warnung annimmt | `scripts/check-extension.mjs` lässt `scripts/check.sh` scheitern, solange `store/permissions.json` die Berechtigung nicht mit ihrem Grund erlaubt und nicht beide Store-Einträge sie begründen. Es lehnt auch `externally_connectable` ab, optionale Berechtigungen, ein Content-Skript in der Welt der Seite und eine Content Security Policy, die Skripte von anderswo ausführt |
+| Eine Änderung fügt eine Berechtigung oder einen Host hinzu, und nach dem Update schaltet Chrome die Erweiterung auf einem Kiosk-Display ab, bis jemand die neue Warnung annimmt | `scripts/check-extension.mjs` lässt `scripts/check.sh` scheitern, solange `store/permissions.json` die Berechtigung nicht mit ihrem Grund erlaubt und nicht der Store-Eintrag jeder Sprache sie begründet. Es lehnt auch `externally_connectable` ab, optionale Berechtigungen, ein Content-Skript in der Welt der Seite und eine Content Security Policy, die Skripte von anderswo ausführt |
 | Jemand, der an die Anmeldung beim Chrome Web Store gekommen ist, veröffentlicht ein eigenes Update für alle Nutzer | Die Jobs des Workflows, der ein Release ausliefert, erreichen nur die Hosts, die sie brauchen, und führen neben der Anmeldung kein npm-Paket aus. Sobald die Anmeldung ohne Geheimnis eingerichtet ist, melden sie sich ohne gespeichertes Geheimnis an: Google tauscht das OIDC-Token von GitHub gegen ein Zugriffstoken für 20 Minuten, und nur für einen Lauf von `publish-store.yml` auf `main` dieses Repositorys, sodass kein Geheimnis zum Stehlen bleibt ([Entscheidung 0010](decisions/0010-sign-in-to-the-store-without-a-stored-secret.md)). Google prüft jede Version, bevor sie die Nutzer erreicht |
 | Ein kompromittiertes Paket oder ein kompromittierter Runner ändert, was in den Store kommt, irgendwo zwischen dem Tag und dem Upload | Der Store bekommt nur das Zip des Releases, das der Build des Releases aus dem signierten Tag baut und attestiert. Dieser Build führt `npm ci --ignore-scripts` und `npm run build` in dem Job aus, der das OIDC-Token für die Attestierung hält, darum könnte ein kompromittiertes Paket des Builds eine eigene Datei attestieren; dagegen stehen die Lock-Datei und der Check *dependency-review* jedes Updates ([Entscheidung 0014](decisions/0014-take-the-chrome-extension-kind-of-the-blueprint.md)). Der Workflow des Stores baut nichts und führt kein npm-Paket aus: Er prüft die Herkunft und die Version. Derselbe Commit ergibt mit demselben Build von zlib dasselbe Zip, sodass jeder es aus dem Tag bauen und vergleichen kann ([Entscheidung 0013](decisions/0013-send-the-store-the-zip-that-the-release-attests.md)) |
-| Ein älterer Browser installiert die Erweiterung und scheitert dann im Betrieb | Das Manifest verlangt Chrome 140 oder neuer (`minimum_chrome_version`), die erste Version, in der `chrome.storage.local.setAccessLevel` die Konten vor dem Content-Script verbirgt, und Firefox 153 oder neuer (`strict_min_version`), die älteste ESR, die Mozilla noch pflegt, die bei der Installation die Daten zeigt, die das Add-on sendet; `scripts/check-extension.mjs` scheitert an einer niedrigeren, und die Prüfung *oldest-browsers* führt die Tests jeden Morgen in beiden Mindestversionen aus, sodass eine Änderung, die einen neueren Browser braucht, vor einem Release auffällt ([Entscheidung 0021](decisions/0021-test-the-oldest-and-the-next-browsers-every-morning.md)) |
 | Jemand an einem Display im Verein oder in der Kneipe spielt unter dem Konto eines anderen | Im Modus für Verein und Kneipe kann ein Konto nach einer PIN fragen, die der Service Worker prüft, bevor er einen Token dieses Kontos verbraucht; die PIN ändert oder entfernt sich nur mit ihr selbst, außer die Manager-PIN hat sie gesetzt |
 | Jemand am Display entfernt Konten oder merkt ein Passwort | Im Modus für Verein und Kneipe nimmt der Service Worker keine Änderung unter **Konten verwalten** und keine Änderung des Modus ohne die Manager-PIN an |
 | Jemand am Display rät eine PIN von Hand | Fünf falsche PINs in Folge sperren jede PIN für eine Minute, gezählt im Service Worker, nicht im Popup |
 | Eine PIN wird aus dem Speicher gelesen | Der Speicher hält einen gesalzenen PBKDF2-Hash mit 600.000 Runden, nie die PIN, und nur der Service Worker und die Seiten der Erweiterung können ihn lesen, [in Firefox](#firefox) auch das Content-Skript |
 | Ein Spieler geht, und die nächsten Spiele zählen für sein Konto | Der Modus für Verein und Kneipe bringt das Display nach einer Pause ohne Eingabe zu einem Hauskonto zurück oder meldet es ab und parkt die Sitzung des Spielers; ein laufendes Match zählt als Eingabe und wird nie unterbrochen, und eine Lobby, die auf Spieler wartet, streckt die Pause auf das Dreifache |
+| Ein älterer Browser installiert die Erweiterung und scheitert dann im Betrieb | Das Manifest verlangt Chrome 140 oder neuer (`minimum_chrome_version`), die erste Version, in der `chrome.storage.local.setAccessLevel` die Konten vor dem Content-Skript verbirgt, und Firefox 153 oder neuer (`strict_min_version`), die älteste ESR, die Mozilla noch pflegt, die bei der Installation die Daten zeigt, die das Add-on sendet; `scripts/check-extension.mjs` scheitert an einem niedrigeren Chrome, ein Test an einer Mindestversion, die keine Prüfung ausführt, und die Prüfung *oldest-browsers* führt die Tests jeden Morgen in beiden Mindestversionen aus, sodass eine Änderung, die einen neueren Browser braucht, vor einem Release auffällt ([Entscheidung 0021](decisions/0021-test-the-oldest-and-the-next-browsers-every-morning.md)) |
 
 ## Verbleibende Risiken
 
+- Ein gespeicherter Token oder ein Passwort ist nur so gut geschützt wie der Computer
+  und das Browserprofil, in dem er liegt; diese Erweiterung ist für einen vertrauten,
+  gemeinsamen Rechner gedacht, nicht für einen öffentlichen. Das Versiegeln ist eine
+  zusätzliche Schutzschicht, kein Passwortmanager: Wer das Browserprofil auf der
+  Festplatte lesen kann, mit demselben Konto des Betriebssystems, kann auch den
+  Schlüssel in der IndexedDB der Erweiterung lesen, und Code, der in der Erweiterung
+  selbst läuft, könnte den Schlüssel einen Token öffnen lassen. Der Schlüssel hält
+  die Werkzeuge, Sicherungen und Kopien des Profils auf, die nur den Speicher der
+  Erweiterung lesen, und ein Content-Skript oder eine Seite eines anderen Ursprungs.
 - Die Erweiterung unter `chrome://extensions` zu entfernen löscht alles, was sie
   gespeichert hat, aber Chrome führt beim Entfernen keinen Code der Erweiterung aus,
   also endet keine Sitzung bei Autodarts: Die geparkten Sitzungen laufen weiter, bis
@@ -343,15 +362,6 @@ die gespeicherten Daten sind darauf vorbereitet:
   Wer den Computer benutzen kann, kann die Erweiterung entfernen oder den Modus
   ausschalten, und mit einer Kopie des Profils des Browsers kann ein Programm jede
   PIN mit 4 Ziffern in kurzer Zeit gegen ihren Hash probieren.
-- Ein gespeicherter Token oder ein Passwort ist nur so gut geschützt wie der Computer
-  und das Browserprofil, in dem er liegt; diese Erweiterung ist für einen vertrauten,
-  gemeinsamen Rechner gedacht, nicht für einen öffentlichen. Das Versiegeln ist eine
-  zusätzliche Schutzschicht, kein Passwortmanager: Wer das Browserprofil auf der
-  Festplatte lesen kann, mit demselben Konto des Betriebssystems, kann auch den
-  Schlüssel in der IndexedDB der Erweiterung lesen, und Code, der in der Erweiterung
-  selbst läuft, könnte den Schlüssel einen Token öffnen lassen. Der Schlüssel hält
-  die Werkzeuge, Sicherungen und Kopien des Profils auf, die nur den Speicher der
-  Erweiterung lesen, und ein Content Script oder eine Seite eines anderen Ursprungs.
 - Die Autodarts-Seite kann erkennen, dass die Erweiterung installiert ist, am Knopf
   und an `switcher.html`, das sie laden darf. Eine Seite, die es darauf anlegt, könnte
   den Wechsler auch unter einen Köder legen und einen Tipp darauf erschleichen; dazu

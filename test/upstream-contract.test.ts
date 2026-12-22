@@ -312,9 +312,57 @@ test("a page that doesn't load fails every check of its code, without a request 
     assert.equal(findings.length, 5);
     for (const finding of findings) {
       assert.equal(finding.ok, false);
+      assert.equal(finding.unanswered, true);
       assert.equal(finding.found, found);
     }
     assert.equal(fake.requests.length, 1);
+  }
+  // A page that is gone is a change, not an outage.
+  const gone = autodarts({ [`${PLAY_ORIGIN}/`]: () => text("", 404) });
+  for (const finding of await checkPage(requestsOf(gone), CONTRACT)) {
+    assert.equal(finding.unanswered, false);
+    assert.equal(finding.found, "the page answered 404");
+  }
+});
+
+test("an outage of Autodarts is told apart from a change, and asks nobody to change the code", async () => {
+  const down = (): Response => text("", 503);
+  const everything = Object.fromEntries(
+    Object.keys(ANSWERS).map((url) => [url, down]),
+  );
+  for (const [overrides, changed, unanswered] of [
+    // The whole of Autodarts is down.
+    [everything, 0, 12],
+    // Only the sign-in service is, while the board service has moved.
+    [
+      {
+        [`${AUTH_BASE}/refresh`]: down,
+        [`${AUTH_BASE}/login`]: new Error("reset"),
+        [`${AUTH_BASE}/logout`]: down,
+        [`${BOARD_BASE}/boards`]: () => text("", 404),
+      },
+      1,
+      3,
+    ],
+  ] as const) {
+    const lines: string[] = [];
+    const code = await run({}, autodarts(overrides).fetch, (line) =>
+      lines.push(line),
+    );
+    // The check could tell nothing of what it didn't get, so it fails all the same.
+    assert.equal(code, 1);
+    const titled = (title: string): number =>
+      lines.filter((line) => line.startsWith(`::error title=${title}::`))
+        .length;
+    assert.equal(titled("Autodarts changed"), changed);
+    assert.equal(titled("Autodarts didn't answer"), unanswered);
+    const report = lines.at(-1) ?? "";
+    assert.equal(report.split("| **changed** |").length - 1, changed);
+    assert.equal(report.split("| no answer |").length - 1, unanswered);
+    assert.equal(report.split("\n- No answer: ").length - 1, unanswered);
+    assert.match(report, /What to do: nothing yet\. An outage of Autodarts/);
+    assert.equal(/change the code at these places/.test(report), changed > 0);
+    assert.doesNotMatch(report, /works the way the extension relies on/);
   }
 });
 
@@ -754,10 +802,10 @@ test("the workflow runs the file itself, which writes the report", async () => {
       encoding: "utf8",
     });
     assert.equal(result.status, 1, result.stderr);
-    assert.match(result.stdout, /::error title=Autodarts changed::/);
+    assert.match(result.stdout, /::error title=Autodarts didn't answer::/);
     assert.match(
       readFileSync(file, "utf8"),
-      /\| The answer to a dead session \| .* \| no answer: Autodarts could not be reached \| \*\*changed\*\* \|/,
+      /\| The answer to a dead session \| .* \| no answer: Autodarts could not be reached \| no answer \|/,
     );
   });
 });

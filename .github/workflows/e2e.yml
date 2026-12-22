@@ -4,8 +4,7 @@ name: E2E
 # chrome://extensions loads it unpacked, against a fake Autodarts on the runner
 # (test/e2e/), and in the Firefox of the runner, installed as a temporary add-on, as
 # about:debugging installs it (test/firefox/). Every push to main, every night and
-# every manual run tests
-# everything. A pull request runs the tests only when it changes what they run: the
+# every manual run tests everything. A pull request runs the tests only when it changes what they run: the
 # extension, its code in src/, the tests, the packages or this workflow; one that
 # changes only the documentation skips them. Either way the job "e2e" reports the
 # result, and it is the check that main requires (.github/repository.project.toml).
@@ -352,6 +351,17 @@ jobs:
         env:
           CHECK: browser
         run: python3 .github/blueprint.py coach explain "$CHECK"
+      # Without sudo and Docker, Harden-Runner removes Docker with apt-get while the
+      # job runs. A job that ends first hangs in "Cleaning up orphan processes" until
+      # its timeout, so it waits for apt-get, also after a failure.
+      - name: Wait until Harden-Runner has removed Docker
+        if: always()
+        run: |
+          for _ in {1..120}; do
+            pgrep -x 'apt-get|dpkg' >/dev/null || exit 0
+            sleep 1
+          done
+          echo "::warning::Harden-Runner still removes Docker after two minutes; the job may hang until its timeout."
 
   # The extension in a real Firefox, the one of the runner image, driven by Puppeteer
   # over WebDriver BiDi, which installs it as a temporary add-on. Playwright loads no

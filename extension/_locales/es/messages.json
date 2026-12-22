@@ -334,16 +334,16 @@
     "message": "Ninguna cuenta coincide."
   },
   "keysFilterHint": {
-    "message": "Escribe un nombre para encontrar a un jugador. Las teclas 1 a 9 eligen uno de los mostrados, Esc cierra."
+    "message": "Escribe un nombre para encontrar a un jugador. Las teclas del 1 al 9 eligen uno de los mostrados; Esc cierra."
   },
   "optionsTiles": {
     "message": "Los jugadores"
   },
   "optionOrder": {
-    "message": "Orden de los mosaicos"
+    "message": "Orden de las tarjetas"
   },
   "optionOrderHint": {
-    "message": "En la ventana de la extensión y en el selector de la página de Autodarts. A partir de nueve cuentas guardadas, un campo sobre los mosaicos encuentra a un jugador por su nombre."
+    "message": "En la ventana emergente y en el selector de la página de Autodarts. A partir de nueve cuentas guardadas, un campo sobre las tarjetas encuentra a un jugador por su nombre."
   },
   "orderName": {
     "message": "Por nombre"

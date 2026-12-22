@@ -603,7 +603,7 @@ export const test = base.extend<Options & Fixtures>({
         `--disable-extensions-except=${EXTENSION}`,
         `--load-extension=${EXTENSION}`,
         `--lang=${language}`,
-        // The two hosts of Autodarts go to the fake server, and no other host
+        // The three hosts of Autodarts go to the fake server, and no other host
         // resolves, so nothing can reach the real Autodarts or anywhere else.
         `--host-resolver-rules=MAP ${PLAY_HOST} 127.0.0.1:${server.port}, MAP ${AUTH_HOST} 127.0.0.1:${server.port}, MAP ${SIGN_IN_HOST} 127.0.0.1:${server.port}, MAP * ~NOTFOUND`,
         // The certificate of the fake server, and no other, passes without a CA.

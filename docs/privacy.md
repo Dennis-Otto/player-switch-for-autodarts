@@ -41,8 +41,8 @@ would find the tokens and passwords there only encrypted
 - **Only in the venue mode for a club or pub, once you turn it on:** a salted hash of
   the manager PIN and of each player's PIN, never a PIN itself, the length of the
   break and the house account. While the browser runs, and only while the return
-  after a break is on, also the time of the last tap, click or key on the Autodarts
-  page: never where or what it was. The browser forgets that time, and the count of
+  after a break is on, also the time of the last tap, click, scroll or key on the
+  Autodarts page: never where or what it was. The browser forgets that time, and the count of
   wrong PINs, as it closes.
 - **Whom the boards of each saved account are shared with,** as Autodarts last
   answered for that account: the id of each board that it owns or that is shared
@@ -78,19 +78,23 @@ Its content security policy lets it connect to `api.autodarts.com` alone, so the
 browser itself blocks any other connection.
 
 Firefox lists on the add-on's page in `about:addons` that it sends *authentication
-information*: that is the session tokens, and the username and password of an account
-whose password you remember, which go to the sign-in service of Autodarts as
-described here, and nowhere else. When a saved player joins the lobby on the display,
-a fresh access token of that account goes to the game service of Autodarts on the
-same host, with the username and the id of the account, which Autodarts knows
-already. Each time an account is saved or its session renewed, the access token of
-that renewal goes to the board service of Autodarts on the same host, which answers
-with the boards of that account, as for the page **My Boards** of the Autodarts
-website. When you click the icon of the extension on the sign-in page of Autodarts,
-`auth.autodarts.io`, and tap **Fill in sign-in** below a player, the extension types
-the remembered username and password of that player into the form of that page and
-sends it, and the page sends them to the sign-in service of Autodarts, as when you type
-them yourself.
+information*. That is, in every browser:
+
+- **To the sign-in service of Autodarts:** the session tokens, and the username and
+  password of an account whose password you remember, as described above.
+- **To the game service of Autodarts, on the same host,** when a saved player joins the
+  lobby on the display: a fresh access token of that account, with the username and the
+  id of the account, which Autodarts knows already.
+- **To the board service of Autodarts, on the same host,** each time an account is saved
+  or its session renewed: the access token of that renewal. It answers with the boards
+  of that account, as for the page **My Boards** of the Autodarts website.
+- **Into the sign-in page of Autodarts, `auth.autodarts.io`,** only when you click the
+  icon of the extension there and tap **Fill in sign-in** below a player: the remembered
+  username and password of that player. The extension types them into the form of that
+  page and sends it, and the page sends them to the sign-in service of Autodarts, as when
+  you type them yourself.
+
+They go nowhere else.
 
 The developer declares the same data to the Chrome Web Store, as
 *Authentication information* in the privacy practices of the extension, and certifies
@@ -100,7 +104,7 @@ extension.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/data-flow.dark.svg">
-  <img src="images/diagrams/data-flow.svg" alt="Where the data goes: Everything stays in the browser on this computer. The popup and the switcher ask the service worker, which keeps a token per account, a password only when one is remembered, the settings of the button and the order of the tiles, when each account last played, the last 50 events of the extension without a name or a secret, the time of the last renewal, whether Autodarts turned every account away in it, and until when a new account is being added, and the ids of the boards each account sees and of the accounts they are shared with, never their names, in chrome.storage.local. It moves a session into the Autodarts page and reads the outgoing one out of it only through content.js, the one script that reads or writes the session in the page's localStorage. To renew a token, sign in with a password, end a session, read the boards that an account sees or seat a saved player in the lobby on the display, with a fresh token, the username and the account id of that player, it talks to api.autodarts.com over HTTPS, the same service the Autodarts page itself uses. The popup and the switcher show each player's picture from the address Autodarts gives for it. Nothing else goes anywhere: no server of the developer, no analytics; Help and Report a problem only open a page in a new tab.">
+  <img src="images/diagrams/data-flow.svg" alt="Where the data goes: Everything stays in the browser on this computer. The popup and the switcher ask the service worker, which keeps a token per account, a password only when one is remembered, the settings of the button and the order of the tiles, when each account last played, the last 50 events of the extension without a name or a secret, the time of the last renewal, whether Autodarts turned every account away in it, and until when a new account is being added, and the ids of the boards each account sees and of the accounts they are shared with, never their names, in chrome.storage.local. It moves a session into the Autodarts page and reads the outgoing one out of it only through content.js, the one script that reads or writes the session in the page's localStorage. To renew a token, sign in with a password, end a session, read the boards that an account sees or seat a saved player in the lobby on the display, with a fresh token, the username and the account id of that player, it talks to api.autodarts.com over HTTPS, the same service the Autodarts page itself uses. Only after a tap on Fill in sign-in does it type a remembered username and password into the sign-in page of Autodarts in front, auth.autodarts.io, which sends them to that service itself. The popup and the switcher show each player's picture from the address Autodarts gives for it. Nothing else goes anywhere: no server of the developer, no analytics; Help and Report a problem only open a page in a new tab.">
 </picture>
 
 "Help" and "Report a problem" in the popup and on the welcome page, and the link

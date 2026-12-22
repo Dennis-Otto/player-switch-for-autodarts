@@ -4,7 +4,7 @@ Was Player Switch in den nächsten zwölf Monaten vorhat, bis November 2027, und
 
 ## Die nächsten zwölf Monate
 
-Die Erweiterung tut, wofür sie gebaut wurde: ein gemeinsames Autodarts-Display, jeder mit seinem eigenen Konto, ein Tippen zum Wechseln. Zwei größere Vorhaben sind geplant:
+Die Erweiterung tut, wofür sie gebaut wurde: ein gemeinsames Autodarts-Display, jeder mit seinem eigenen Konto, ein Tipp zum Wechseln. Zwei größere Vorhaben sind geplant:
 
 - **Der Modus für Verein und Kneipe in Firefox so sicher wie in Chrome.** Firefox kann den Speicher der Erweiterung nicht vor ihrem Skript in der Autodarts-Seite verbergen. Darum ziehen die Namen der gespeicherten Konten, die Einstellungen und die Hashes der PINs in die IndexedDB der Erweiterung, neben den Schlüssel der versiegelten Sitzungen, wohin dieses Skript nicht reicht ([das Sicherheitsdesign](security.md#firefox), [Entscheidung 0012](decisions/0012-run-one-package-in-chrome-edge-and-firefox.md), auf Englisch).
 - **Einträge in Edge Add-ons und auf addons.mozilla.org,** nach diesem Umzug, sobald der Maintainer die Konten der beiden Stores eröffnet hat ([was sie brauchen](releases.md#edge-and-firefox), auf Englisch). Bis dahin installiert Edge aus dem Chrome Web Store, und Firefox lädt [das Zip-Archiv eines Releases](index.md#install-from-a-release).
@@ -22,7 +22,7 @@ Feature-Wünsche mit den meisten Reaktionen kommen als Nächstes dran, in dieser
 
 Die größeren Vorhaben der letzten Releases; das [Changelog](https://github.com/Dennis-Otto/player-switch-for-autodarts/blob/main/CHANGELOG.md) enthält jede Änderung.
 
-- **Zwei Spieler, jeder mit eigener Statistik:** Ein geparkter Spieler [tritt mit einem Tippen der Lobby](index.md#join-a-lobby) am Board bei, ohne Handy und ohne Anmeldung ([Entscheidung 0016](decisions/0016-join-a-lobby-with-a-parked-session.md)), und die Willkommensseite erinnert den Besitzer daran, [das Board](help.md#board-not-shared) mit jedem gespeicherten Spieler zu teilen.
+- **Zwei Spieler, jeder mit eigener Statistik:** Ein geparkter Spieler [tritt mit einem Tipp der Lobby](index.md#join-a-lobby) am Board bei, ohne Handy und ohne Anmeldung ([Entscheidung 0016](decisions/0016-join-a-lobby-with-a-parked-session.md)), und die Willkommensseite erinnert den Besitzer daran, [das Board](help.md#board-not-shared) mit jedem gespeicherten Spieler zu teilen.
 - **Ein Paket für jeden Browser:** Chrome und Edge ab Version 140 und Firefox ab 153 führen dasselbe Zip-Archiv aus, von `web-ext lint` geprüft und in einem echten Firefox getestet ([welche Browser](index.md#browsers), [Entscheidung 0012](decisions/0012-run-one-package-in-chrome-edge-and-firefox.md)).
 - **Ein Zip-Archiv für die Spieler und den Store:** Jedes Release bringt die Erweiterung fertig zum Laden mit, der Chrome Web Store bekommt genau diese Datei nach einer Prüfung ihrer signierten Herkunft, und jeder kann sie aus den Quellen ihres Tags [Byte für Byte nachbauen](releases.md#rebuild-a-release) ([Entscheidung 0013](decisions/0013-send-the-store-the-zip-that-the-release-attests.md), auf Englisch).
 - **Bereit für Verein und Kneipe:** der [Modus für Verein und Kneipe](shared-display.md#venue-mode) mit einer Manager-PIN, einer PIN für jeden Spieler und der Rückkehr zu einem Hauskonto nach einer Pause ([Entscheidung 0008](decisions/0008-lock-a-venue-display-with-pins-that-the-worker-checks.md)).

@@ -5,7 +5,7 @@ config:
 ---
 flowchart TB
     accTitle: Where the data goes
-    accDescr: Everything stays in the browser on this computer. The popup and the switcher ask the service worker, which keeps a token per account, a password only when one is remembered, the settings of the button and the order of the tiles, when each account last played, the last 50 events of the extension without a name or a secret, the time of the last renewal, whether Autodarts turned every account away in it, and until when a new account is being added, and the ids of the boards each account sees and of the accounts they are shared with, never their names, in chrome.storage.local. It moves a session into the Autodarts page and reads the outgoing one out of it only through content.js, the one script that reads or writes the session in the page's localStorage. To renew a token, sign in with a password, end a session, read the boards that an account sees or seat a saved player in the lobby on the display, with a fresh token, the username and the account id of that player, it talks to api.autodarts.com over HTTPS, the same service the Autodarts page itself uses. The popup and the switcher show each player's picture from the address Autodarts gives for it. Nothing else goes anywhere: no server of the developer, no analytics; Help and Report a problem only open a page in a new tab.
+    accDescr: Everything stays in the browser on this computer. The popup and the switcher ask the service worker, which keeps a token per account, a password only when one is remembered, the settings of the button and the order of the tiles, when each account last played, the last 50 events of the extension without a name or a secret, the time of the last renewal, whether Autodarts turned every account away in it, and until when a new account is being added, and the ids of the boards each account sees and of the accounts they are shared with, never their names, in chrome.storage.local. It moves a session into the Autodarts page and reads the outgoing one out of it only through content.js, the one script that reads or writes the session in the page's localStorage. To renew a token, sign in with a password, end a session, read the boards that an account sees or seat a saved player in the lobby on the display, with a fresh token, the username and the account id of that player, it talks to api.autodarts.com over HTTPS, the same service the Autodarts page itself uses. Only after a tap on Fill in sign-in does it type a remembered username and password into the sign-in page of Autodarts in front, auth.autodarts.io, which sends them to that service itself. The popup and the switcher show each player's picture from the address Autodarts gives for it. Nothing else goes anywhere: no server of the developer, no analytics; Help and Report a problem only open a page in a new tab.
 
     subgraph computer ["The browser on this computer"]
         direction TB
@@ -18,17 +18,20 @@ flowchart TB
         worker <-- "a session,<br>in and out" --> page
     end
     api["api.autodarts.com<br>renews a token, signs in,<br>ends a session, reads the<br>boards of an account, seats a<br>saved player in the lobby<br>on the display"]
+    form["auth.autodarts.io<br>the sign-in page in front,<br>filled in with a remembered<br>password, only after a tap<br>on Fill in sign-in"]
     nobody["Nobody else<br>no server of the developer,<br>no analytics; only the<br>players' pictures load from<br>where Autodarts keeps them"]
 
     worker -- "HTTPS" --> api
     page --> api
+    worker -- "on request" --> form
+    form --> api
     api ~~~ nobody
 
     classDef bot fill:#526cfe2e,stroke:#526cfe,stroke-width:2px
     classDef done fill:#16a34a2e,stroke:#16a34a,stroke-width:2px
     classDef person fill:#f59e0b2e,stroke:#f59e0b,stroke-width:2px
     classDef failed fill:#dc26262e,stroke:#dc2626,stroke-width:2px
-    class ui,page person
+    class ui,page,form person
     class worker,storage bot
     class api done
     class nobody failed

@@ -2,7 +2,8 @@
 // language carries the messages of English, the language that the manifest falls back
 // to, and no other; each message has a text, shows the same placeholders as in English,
 // such as $NAME$, and defines each one with the same content, so that no translation
-// drops the name of a player or shows another value in its place; and the message
+// drops the name of a player or shows another value in its place; a space before a mark
+// such as the French colon is one that no line breaks at; and the message
 // "locale" names the folder of its language, as it sets the language of the pages and
 // the format of names and times. Every message that the extension asks for exists,
 // every message is asked for somewhere, and the pages show the English message where
@@ -112,6 +113,14 @@ for (const [code, messages] of catalogs) {
     if (textOf(entry).trim() === "") {
       problems.push(
         `${code}: the message "${key}" has no text; Chrome shows nothing in its place`,
+      );
+    }
+    // French puts a space before ? ! : ; and inside its quotes, German one before the dots
+    // of something that goes on. At a plain space, a narrow page breaks the line there.
+    const loose = textOf(entry).match(/ [?!:;»…]|« /)?.[0];
+    if (loose !== undefined) {
+      problems.push(
+        `${code}: the message "${key}" has a plain space at "${loose}", where a line may break and leave the mark alone; put a no-break space (U+00A0) there`,
       );
     }
     const definitions = defined(entry);

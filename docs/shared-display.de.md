@@ -15,7 +15,7 @@ Ein Board-Display im Flur, im Verein oder in der Kneipe: ein Computer am Board, 
 
 ## 1. Die Spieler speichern {#save-the-players}
 
-Installiere die Erweiterung aus [dem Chrome Web Store](https://chromewebstore.google.com/detail/player-switch-for-autodar/gbijblgchbbbkjeibpjaodflfgbgefam?hl=de), der sie von selbst aktuell hält, oder entpackt, wie es der [Schnellstart](https://github.com/Dennis-Otto/player-switch-for-autodarts#quick-start) zeigt. Eine Willkommensseite öffnet sich mit vier Schritten: das Symbol anheften, den ersten Spieler anmelden, die nächsten hinzufügen und das Board teilen. [Einrichten](index.md#einrichten) auf der Startseite zeigt sie.
+Installiere die Erweiterung aus [dem Chrome Web Store](https://chromewebstore.google.com/detail/player-switch-for-autodar/gbijblgchbbbkjeibpjaodflfgbgefam?hl=de), der sie von selbst aktuell hält, oder entpackt [aus einem Release](index.md#install-from-a-release). Eine Willkommensseite öffnet sich mit vier Schritten: das Symbol anheften, den ersten Spieler anmelden, die nächsten hinzufügen und das Board teilen. [Einrichten](index.md#einrichten) auf der Startseite zeigt sie.
 
 Jeder Spieler meldet sich einmal an: Wähle **Konto hinzufügen**, und die nächste Anmeldung auf Autodarts wird von selbst gespeichert. Speichere alle Spieler, bevor du den Kiosk-Modus einschaltest, solange Tastatur und Symbolleiste zur Hand sind; **Konto hinzufügen** bei den Spielern auf der Autodarts-Seite geht auch im Kiosk-Modus.
 
@@ -25,7 +25,7 @@ Teile dann das Board mit jedem gespeicherten Konto. Autodarts zeigt ein Board nu
 
 - **Das Symbol in der Symbolleiste**, angeheftet, für ein Display, das den Browser wie gewohnt zeigt. Ein Tipp darauf öffnet die Spieler.
 - **Der Knopf auf der Autodarts-Seite**, ein runder Knopf in einer Ecke mit dem Bild des Spielers. Ein Tipp darauf zeigt die Spieler über der Seite, in großen Kacheln für einen Touchscreen. Im Vollbild und im Kiosk-Modus ist er der Weg zum Wechseln. **Einstellungen** im Popup setzt ihn in die Ecke, in der er nichts verdeckt, was du auf Autodarts brauchst, oder blendet ihn aus.
-- **Die Tastatur:** <kbd>Alt</kbd>+<kbd>Umschalt</kbd>+<kbd>O</kbd> öffnet und schließt die Spieler auf der Seite, die Tasten <kbd>1</kbd> bis <kbd>9</kbd> wählen einen Spieler, und <kbd>Esc</kbd> schließt sie. Das Tastenkürzel änderst du unter `chrome://extensions/shortcuts`.
+- **Die Tastatur:** <kbd>Alt</kbd>+<kbd>Umschalt</kbd>+<kbd>O</kbd> öffnet und schließt die Spieler auf der Seite, die Tasten <kbd>1</kbd> bis <kbd>9</kbd> wählen einen Spieler, und <kbd>Esc</kbd> schließt sie. **Tastenkürzel ändern** in den **Einstellungen** des Popups ändert das Tastenkürzel.
 
 ## 3. Vollbild oder Kiosk-Modus {#fullscreen-or-kiosk}
 
@@ -95,7 +95,7 @@ Zu Hause darf jeder am Display unter jedem gespeicherten Konto spielen, genau da
 
 - **Eine Manager-PIN** schützt **Konten verwalten**, wo Konten entfernt und Passwörter gemerkt oder vergessen werden, und die Einstellungen selbst. Das Popup und die Spieler auf der Autodarts-Seite fragen einmal nach ihr, wenn **Konten verwalten** aufgeht, und vergessen sie, wenn es wieder zugeht. Sein eigenes Konto schützt oder entfernt ein Spieler trotzdem ohne sie, wie [unten](#own-account) beschrieben.
 - **Eine PIN für jeden Spieler, der eine möchte,** 4 bis 8 Ziffern, unter **PINs der Spieler**, oder vom Spieler selbst festgelegt mit **Mit einer PIN schützen**, während sein Konto spielt. Ein Tipp auf die Kachel dieses Spielers fragt nach ihr, auf einem Ziffernblock, der auf einem Touchscreen geht, bevor sich etwas ändert; seine Kachel zeigt ein Schloss. Niemand sonst spielt unter seinem Konto und verdirbt ihm die Statistik.
-- **Zurück nach einer Pause:** Nach 5 bis 60 Minuten ohne Tippen, Klicken oder Taste auf der Autodarts-Seite wechselt das Display zu einem Hauskonto deiner Wahl oder meldet sich ab, damit die nächsten Spiele nicht für den Spieler zählen, der gegangen ist. Ein Match wird nie unterbrochen: Die Pause beginnt erst, wenn es zu Ende ist. Eine Lobby, die auf einen Gegner oder den Rest einer Gruppe wartet, hält das Display dreimal so lang wie die Pause, damit niemand aufs Display tippen muss, während die Spieler beitreten; eine Lobby, die alle verlassen haben, bringt das Display am Ende trotzdem zurück. Der Spieler davor behält seine Sitzung geparkt, ein Tipp holt ihn zurück. Solange Autodarts nicht erreichbar ist, bleibt das Display, wie es ist, und versucht es eine Minute später wieder.
+- **Zurück nach einer Pause:** Nach 5 bis 60 Minuten ohne Tippen, Klicken, Scrollen oder Taste auf der Autodarts-Seite wechselt das Display zu einem Hauskonto deiner Wahl oder meldet sich ab, damit die nächsten Spiele nicht für den Spieler zählen, der gegangen ist. Ein Match wird nie unterbrochen: Die Pause beginnt erst, wenn es zu Ende ist. Eine Lobby, die auf einen Gegner oder den Rest einer Gruppe wartet, hält das Display dreimal so lang wie die Pause, damit niemand aufs Display tippen muss, während die Spieler beitreten; eine Lobby, die alle verlassen haben, bringt das Display am Ende trotzdem zurück. Der Spieler davor behält seine Sitzung geparkt, ein Tipp holt ihn zurück. Solange Autodarts nicht erreichbar ist, bleibt das Display, wie es ist, und versucht es eine Minute später wieder.
 
 Fünf falsche PINs in Folge sperren jede PIN des Displays für eine Minute, damit niemand sie alle von Hand durchprobiert. Die Erweiterung speichert keine PIN, nur einen gesalzenen Hash davon.
 
@@ -130,14 +130,14 @@ Dann ist jede PIN weg, und das Display kehrt nach einer Pause nicht mehr zurück
 
 ## 8. Vor dem ersten Abend {#checklist}
 
-- [ ] Ein Tipp auf jede Kachel wechselt zu diesem Spieler, und **Konten verwalten** zeigt kein **Neu anmelden**.
-- [ ] Nach einem Tipp auf jede Kachel zeigt Autodarts das Board: Es ist mit jedem gespeicherten Konto geteilt.
-- [ ] Der Knopf auf der Autodarts-Seite sitzt in einer Ecke, in der er nichts verdeckt, was du brauchst.
-- [ ] Chrome speichert an diesem Display kein Passwort, und niemand ist darin noch bei Google oder Apple angemeldet.
-- [ ] Nach einem Neustart des Computers kommt Chrome von selbst wieder, im Kiosk-Modus auf Autodarts.
-- [ ] Der Computer geht nicht in den Ruhezustand, oder er wacht oft genug für die Erneuerung auf.
-- [ ] Alle kennen die Regel: Spieler wechseln mit einer Kachel, nie mit einer Abmeldung auf Autodarts, die eine Sitzung für immer beendet.
-- [ ] Im Verein oder in der Kneipe: Die Manager-PIN ist gesetzt und den Leuten bekannt, die das Display betreuen, und jeder Spieler, der eine PIN möchte, hat eine.
+- Ein Tipp auf jede Kachel wechselt zu diesem Spieler, und **Konten verwalten** zeigt kein **Neu anmelden**.
+- Nach einem Tipp auf jede Kachel zeigt Autodarts das Board: Es ist mit jedem gespeicherten Konto geteilt.
+- Der Knopf auf der Autodarts-Seite sitzt in einer Ecke, in der er nichts verdeckt, was du brauchst.
+- Chrome speichert an diesem Display kein Passwort, und niemand ist darin noch bei Google oder Apple angemeldet.
+- Nach einem Neustart des Computers kommt Chrome von selbst wieder, im Kiosk-Modus auf Autodarts.
+- Der Computer geht nicht in den Ruhezustand, oder er wacht oft genug für die Erneuerung auf.
+- Alle kennen die Regel: Spieler wechseln mit einer Kachel, nie mit einer Abmeldung auf Autodarts, die eine Sitzung für immer beendet.
+- Im Verein oder in der Kneipe: Die Manager-PIN ist gesetzt und den Leuten bekannt, die das Display betreuen, und jeder Spieler, der eine PIN möchte, hat eine.
 
 ## 9. Wenn das Display den Besitzer wechselt {#changes-hands}
 

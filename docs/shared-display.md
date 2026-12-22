@@ -15,7 +15,7 @@ A board display in the hallway, the club or the pub: a computer by the board, a 
 
 ## 1. Save the players {#save-the-players}
 
-Install the extension from [the Chrome Web Store](https://chromewebstore.google.com/detail/player-switch-for-autodar/gbijblgchbbbkjeibpjaodflfgbgefam), which keeps it up to date on its own, or unpacked as the [quick start](https://github.com/Dennis-Otto/player-switch-for-autodarts#quick-start) shows. A welcome page opens with four steps: pin the icon, sign in the first player, add the next ones and share the board. [Set it up](index.md#set-it-up) on the home page shows them.
+Install the extension from [the Chrome Web Store](https://chromewebstore.google.com/detail/player-switch-for-autodar/gbijblgchbbbkjeibpjaodflfgbgefam), which keeps it up to date on its own, or unpacked [from a release](index.md#install-from-a-release). A welcome page opens with four steps: pin the icon, sign in the first player, add the next ones and share the board. [Set it up](index.md#set-it-up) on the home page shows them.
 
 Each player signs in once: choose **Add account**, and the next sign-in on Autodarts is saved by itself. Save every player before you turn on kiosk mode, while the keyboard and the toolbar are at hand; **Add account** in the players on the Autodarts page works in kiosk mode too.
 
@@ -25,7 +25,7 @@ Then share the board with every saved account. Autodarts shows a board only to t
 
 - **The icon in the toolbar**, pinned, for a display that shows the browser as usual. A tap on it opens the players.
 - **The button on the Autodarts page**, a round button in a corner with the picture of the player. A tap on it shows the players over the page, in large tiles for a touch screen. In fullscreen and kiosk mode, it is the way to switch. **Settings** in the popup moves it to the corner where it covers nothing that you need on Autodarts, or turns it off.
-- **The keyboard:** <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> opens and closes the players on the page, the keys <kbd>1</kbd> to <kbd>9</kbd> pick a player, and <kbd>Esc</kbd> closes them. Change the shortcut under `chrome://extensions/shortcuts`.
+- **The keyboard:** <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> opens and closes the players on the page, the keys <kbd>1</kbd> to <kbd>9</kbd> pick a player, and <kbd>Esc</kbd> closes them. **Change shortcuts** in the **Settings** of the popup changes the shortcut.
 
 ## 3. Fullscreen or kiosk mode {#fullscreen-or-kiosk}
 
@@ -95,7 +95,7 @@ At home, everyone at the display may play under any saved account, which is the 
 
 - **A manager PIN** guards **Manage accounts**, where accounts are removed and passwords remembered or forgotten, and the settings themselves. The popup and the players on the Autodarts page ask for it once as **Manage accounts** opens, and forget it as it closes. A player still protects or removes their own account without it, as [below](#own-account).
 - **A PIN for each player who wants one,** 4 to 8 digits, under **PINs of the players**, or set by the player themselves with **Protect with a PIN** while their account plays. A tap on that player's tile asks for it, on a number pad that works on a touch screen, before anything changes; their tile shows a lock. Nobody else plays under their account and spoils their statistics.
-- **Return after a break:** after 5 to 60 minutes without a tap, a click or a key on the Autodarts page, the display switches to a house account of your choice, or signs out, so that the next games don't count for the player who left. A match is never interrupted: the break starts once it has ended. A lobby that waits for an opponent, or for the rest of a group, holds the display for three times the break, so nobody has to tap the screen while the players join; a lobby that everyone walked away from still returns the display in the end. The player before keeps their session parked, so a tap brings them back. While Autodarts can't be reached, the display stays as it is and tries again a minute later.
+- **Return after a break:** after 5 to 60 minutes without a tap, a click, a scroll or a key on the Autodarts page, the display switches to a house account of your choice, or signs out, so that the next games don't count for the player who left. A match is never interrupted: the break starts once it has ended. A lobby that waits for an opponent, or for the rest of a group, holds the display for three times the break, so nobody has to tap the screen while the players join; a lobby that everyone walked away from still returns the display in the end. The player before keeps their session parked, so a tap brings them back. While Autodarts can't be reached, the display stays as it is and tries again a minute later.
 
 Five wrong PINs in a row lock every PIN of the display for a minute, so that nobody tries them all by hand. The extension keeps no PIN, only a salted hash of it.
 
@@ -130,14 +130,14 @@ Every PIN is gone then, and the display no longer returns after a break: set the
 
 ## 8. Before the first evening {#checklist}
 
-- [ ] A tap on each tile switches to that player, and **Manage accounts** shows no **Sign in again**.
-- [ ] After a tap on each tile, Autodarts shows the board: it is shared with every saved account.
-- [ ] The button on the Autodarts page sits in a corner where it covers nothing that you need.
-- [ ] Chrome saves no password on this display, and nobody is still signed in to Google or Apple in it.
-- [ ] After a restart of the computer, Chrome comes back by itself, in kiosk mode on Autodarts.
-- [ ] The computer doesn't sleep, or it wakes often enough for the renewal.
-- [ ] Everyone knows the rule: change players with a tile, never with a sign-out on Autodarts, which ends a session for good.
-- [ ] In a club or pub: the manager PIN is set and known to the people who run the display, and every player who wants a PIN has one.
+- A tap on each tile switches to that player, and **Manage accounts** shows no **Sign in again**.
+- After a tap on each tile, Autodarts shows the board: it is shared with every saved account.
+- The button on the Autodarts page sits in a corner where it covers nothing that you need.
+- Chrome saves no password on this display, and nobody is still signed in to Google or Apple in it.
+- After a restart of the computer, Chrome comes back by itself, in kiosk mode on Autodarts.
+- The computer doesn't sleep, or it wakes often enough for the renewal.
+- Everyone knows the rule: change players with a tile, never with a sign-out on Autodarts, which ends a session for good.
+- In a club or pub: the manager PIN is set and known to the people who run the display, and every player who wants a PIN has one.
 
 ## 9. When the display changes hands {#changes-hands}
 

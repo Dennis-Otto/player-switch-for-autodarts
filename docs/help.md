@@ -12,7 +12,13 @@ A tile says this, and the icon in the toolbar shows how many accounts have to si
 
 > Player Switch for Autodarts – sign in again: Ada and Bob
 
-**What it means:** Autodarts no longer accepts the saved session of this account, in a renewal or at a tap, and no remembered password could sign it in. A remembered sign-in that belongs to another account than the tile's counts as refused too: the extension ends that session at once, so the wrong player never plays under this tile. A session also ends for good when the player signs out on the Autodarts page: to change players, tap a tile instead. If someone then signed in as another player right on the page, the next tap or **Add account** gives that session to the tile of that player, and the player who was signed out shows this message. A player who remembers a password doesn't: nothing tried that password yet, so the next renewal or tap signs the account in with it, and **Return after a break** still returns the display to it as the house account. And when the data of the extension was cleared, every parked account has to sign in again at once: the key that seals the saved sessions went with it, so they no longer open, and the remembered passwords are forgotten too.
+**What it means:** Autodarts no longer accepts the saved session of this account, in a renewal or at a tap, and no remembered password could sign it in. The usual reasons:
+
+- **The player signed out on the Autodarts page,** which ends a session for good: to change players, tap a tile instead. If someone then signed in as another player right on the page, the next tap or **Add account** gives that session to the tile of that player.
+- **The remembered sign-in belongs to another account** than the tile's. The extension ends that session at once, so the wrong player never plays under this tile.
+- **The data of the extension was cleared.** Every parked account has to sign in again at once then: the key that seals the saved sessions went with it, so they no longer open, and the remembered passwords are forgotten too.
+
+A player who remembers a password and signs out on the page doesn't show this message: nothing tried that password yet, so the next renewal or tap signs the account in with it, and **Return after a break** still returns the display to it as the house account.
 
 **What to do**, in one of two ways:
 
@@ -94,7 +100,14 @@ and the popup and the players on the Autodarts page say:
 
 > Diagnostics copied. Paste them into the field Logs of the report: they hold no name, token or password.
 
-**What it means:** **Copy diagnostics**, at the bottom of the popup while **Manage accounts** is open, put on the clipboard what the extension knows of its own work: its version, the browser and its language, the version of the stored format, how many accounts are saved and how each one stands, by its number and never its name (playing, ready or sign in again, whether it remembers a password, since when its renewal fails), when the renewal last worked, which locks of the venue mode and which settings are on, and the last 50 events: each switch, join, save and renewal, and each request to Autodarts that failed, with its time, how it ended and the HTTP status. It holds no name, username, password, token, account id or address. The events stay in the browser on this computer, and **Forget all accounts** deletes them with everything else.
+**What it means:** **Copy diagnostics**, at the bottom of the popup while **Manage accounts** is open, put on the clipboard what the extension knows of its own work:
+
+- its version, the browser and its language, and the version of the stored format;
+- how many accounts are saved and how each one stands, by its number and never its name: playing, ready or sign in again, whether it remembers a password, and since when its renewal fails;
+- when the renewal last worked, and which locks of the venue mode and which settings are on;
+- the last 50 events: each switch, join, save and renewal, and each request to Autodarts that failed, with its time, how it ended and the HTTP status.
+
+It holds no name, username, password, token, account id or address. The events stay in the browser on this computer, and **Forget all accounts** deletes them with everything else.
 
 **What to do:** choose **Report a problem**, paste the copy into the field *Logs* of the bug form, and read it through before you send it.
 
@@ -208,7 +221,7 @@ When the extension can't fill in the page, the popup says one of these:
 
 The popup says the same, at once and while nobody has to sign in yet, when Autodarts refused the renewal itself, as it does when its sign-in asks for something the extension doesn't send yet. The extension then keeps every parked session and only stops renewing them, so the players don't have to sign in again; **Manage accounts** shows since when the renewal fails. Update soon, before Autodarts lets the kept sessions expire.
 
-**What to do:** don't sign everybody in again yet. **Known problems and updates** opens the list of known problems. Chrome brings a new version of an extension by itself within a few hours; to fetch it now, turn on **Developer mode** under `chrome://extensions` and choose **Update**. The bottom of the players and of the popup shows [which version runs](#which-version). Installed unpacked? Then Chrome fetches nothing by itself: replace the contents of the folder with those of the zip of the [latest release](https://github.com/Dennis-Otto/player-switch-for-autodarts/releases/latest), or get the latest source (`git pull`) and run `npm run build`, and choose the reload arrow of Player Switch under `chrome://extensions`, as in the [quick start](https://github.com/Dennis-Otto/player-switch-for-autodarts#quick-start). Once the new version is there, sign in again only the accounts that still say so.
+**What to do:** don't sign everybody in again yet. **Known problems and updates** opens the list of known problems. Chrome brings a new version of an extension by itself within a few hours; to fetch it now, turn on **Developer mode** under `chrome://extensions` and choose **Update**. The bottom of the players and of the popup shows [which version runs](#which-version). Installed unpacked? Then Chrome fetches nothing by itself: replace the contents of the folder with those of the zip of the [latest release](https://github.com/Dennis-Otto/player-switch-for-autodarts/releases/latest), or get the latest source (`git pull`) and run `npm run build`, and choose the reload arrow of Player Switch under `chrome://extensions`, as [the install without the store](index.md#install-from-a-release) shows. Once the new version is there, sign in again only the accounts that still say so.
 
 ### Renewed 3 hours ago {#renewed}
 
@@ -439,7 +452,11 @@ Each browser profile on each computer keeps accounts of its own, and nothing is 
 
 ### Which browsers does it work in?
 
-It is made for Google Chrome 140 or newer, on Windows, macOS, Linux and ChromeOS, and installs from [the Chrome Web Store](https://chromewebstore.google.com/detail/player-switch-for-autodar/gbijblgchbbbkjeibpjaodflfgbgefam), which brings every update on its own. Browsers built on Chromium install it from there as well, such as Chromium on a Raspberry Pi, Brave, Opera or Vivaldi, and Microsoft Edge once **Allow extensions from other stores** under `edge://extensions` is on. Firefox 153 or newer runs it too, loaded from a release as a temporary add-on, since it isn't listed on addons.mozilla.org: [which browsers](index.md#browsers) says how. Use a normal window of a browser profile: Chrome runs no extension in a guest window, and Player Switch doesn't run in incognito or private windows, not even when you allow extensions there. Such a window keeps an Autodarts session of its own, apart from that of the normal windows, so a switch there would park the wrong session; open Autodarts in a normal window instead.
+- **Google Chrome 140 or newer,** on Windows, macOS, Linux and ChromeOS, from [the Chrome Web Store](https://chromewebstore.google.com/detail/player-switch-for-autodar/gbijblgchbbbkjeibpjaodflfgbgefam), which brings every update on its own.
+- **Browsers built on Chromium** install it from there as well, such as Chromium on a Raspberry Pi, Brave, Opera or Vivaldi, and Microsoft Edge once **Allow extensions from other stores** under `edge://extensions` is on.
+- **Firefox 153 or newer** runs it too, loaded from a release as a temporary add-on, since it isn't listed on addons.mozilla.org: [which browsers](index.md#browsers) says how.
+
+Use a normal window of a browser profile. Chrome runs no extension in a guest window, and Player Switch doesn't run in incognito or private windows, not even when you allow extensions there: such a window keeps an Autodarts session of its own, apart from that of the normal windows, so a switch there would park the wrong session.
 
 ### Together with Tools for Autodarts {#tools-for-autodarts}
 
@@ -453,7 +470,11 @@ From nine saved accounts, a field **Find a player** shows above the tiles, in th
 
 ### Which version runs? {#which-version}
 
-The bottom of the players on the Autodarts page, beside the hint of the keys, and the bottom of the popup, below its links, show which version of the extension runs on this display, such as *Player Switch 1.6.0*. The extension reads it from itself, so it can be older than the newest version that the Chrome Web Store and the [releases](https://github.com/Dennis-Otto/player-switch-for-autodarts/releases) show already: Chrome looks for updates of its extensions by itself only every few hours. To fetch an update at once, turn on **Developer mode** under `chrome://extensions` (`edge://extensions` in Edge) and choose **Update**; then open the players again, and they show the new number. A copy installed unpacked gets no update by itself: [Autodarts may have changed how it signs in](#sign-in-changed) says how to bring in the new version. Neither does the temporary add-on in Firefox: load the zip of the new release, as [which browsers](index.md#browsers) says. What each version changed is in the [changelog](https://github.com/Dennis-Otto/player-switch-for-autodarts/blob/main/CHANGELOG.md).
+The bottom of the players on the Autodarts page, beside the hint of the keys, and the bottom of the popup, below its links, show which version of the extension runs on this display, such as *Player Switch 1.6.0*. It can be older than the newest version that the Chrome Web Store and the [releases](https://github.com/Dennis-Otto/player-switch-for-autodarts/releases) show already: Chrome looks for updates of its extensions by itself only every few hours. What each version changed is in the [changelog](https://github.com/Dennis-Otto/player-switch-for-autodarts/blob/main/CHANGELOG.md).
+
+- **Fetch an update at once:** turn on **Developer mode** under `chrome://extensions` (`edge://extensions` in Edge) and choose **Update**; then open the players again, and they show the new number.
+- **A copy installed unpacked** gets no update by itself: [Install without the store](index.md#install-from-a-release) says how to bring in the new version.
+- **The temporary add-on in Firefox** gets none either: load the zip of the new release, as [which browsers](index.md#browsers) says.
 
 ### Remove everything
 

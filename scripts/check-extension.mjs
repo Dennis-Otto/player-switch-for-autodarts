@@ -724,7 +724,7 @@ export function pngSize(bytes) {
  * and into STAYS_OUT when it doesn't, so that nothing new reaches the users unnoticed.
  */
 export const SHIPS =
-  /^(?:manifest\.json|_locales\/[A-Za-z_]+\/messages\.json|icons\/[a-z0-9-]+\.png|[a-z]+\.(?:html|css)|lib\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.js)$/;
+  /^(?:manifest\.json|_locales\/[A-Za-z0-9_]+\/messages\.json|icons\/[a-z0-9-]+\.png|[a-z]+\.(?:html|css)|lib\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.js)$/;
 
 /** What scripts/package-extension.sh of the blueprint leaves out: Biome, the source maps. */
 export const STAYS_OUT = /^(?:biome\.jsonc|.*\.map)$/;

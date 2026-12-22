@@ -44,7 +44,7 @@ es aber könnte und die Tokens und Passwörter dort nur verschlüsselt fände
 - **Nur im Modus für Verein und Kneipe, sobald du ihn einschaltest:** ein gesalzener
   Hash der Manager-PIN und der PIN jedes Spielers, nie eine PIN selbst, die Länge der
   Pause und das Hauskonto. Solange der Browser läuft, und nur solange die Rückkehr
-  nach einer Pause an ist, auch die Zeit des letzten Tippens, Klicks oder Tastendrucks
+  nach einer Pause an ist, auch die Zeit des letzten Tippens, Klickens, Scrollens oder Tastendrucks
   auf der Autodarts-Seite: nie wo oder was es war. Der Browser vergisst diese Zeit,
   und die Zahl der falschen PINs, wenn er schließt.
 - **Mit wem die Boards jedes gespeicherten Kontos geteilt sind,** wie Autodarts
@@ -74,27 +74,32 @@ Die Erweiterung spricht nur mit Autodarts (`api.autodarts.com` und
 `play.autodarts.com`), über HTTPS, um anzumelden, eine Sitzung zu erneuern, die
 Sitzung zwischen Konten zu verschieben, einen gespeicherten Spieler in die Lobby zu
 setzen, die der Bildschirm zeigt, und zu lesen, mit wem die Boards eines gespeicherten
-Kontos geteilt sind — dieselben Anfragen, die die Autodarts-Website selbst stellt. Das Popup und der Umschalter zeigen auch das Bild jedes Spielers von der
-Adresse, die Autodarts dafür angibt, wie die Autodarts-Website. Sie öffnet keine
+Kontos geteilt sind — dieselben Anfragen, die die Autodarts-Website selbst stellt. Das
+Popup und der Wechsler zeigen auch das Bild jedes Spielers von der Adresse, die
+Autodarts dafür angibt, wie die Autodarts-Website. Sie öffnet keine
 andere Verbindung, spricht mit keinem Dienst für Statistiken oder Tracking, und der
 Entwickler bekommt keine Daten von ihr. Ihre Content Security Policy lässt sie nur mit
 `api.autodarts.com` verbinden, darum sperrt der Browser selbst jede andere Verbindung.
 
 Firefox zeigt auf der Seite des Add-ons in `about:addons`, dass es
-*Authentifizierungsdaten* sendet: Das sind die Sitzungstokens und, bei einem Konto,
-dessen Passwort du dir merken lässt, Benutzername und Passwort, die wie hier
-beschrieben an den Anmeldedienst von Autodarts gehen, und nirgendwohin sonst. Tritt
-ein gespeicherter Spieler der Lobby auf dem Bildschirm bei, geht ein frischer
-Zugangstoken dieses Kontos an den Spieldienst von Autodarts auf demselben Host, mit
-dem Benutzernamen und der ID des Kontos, die Autodarts ohnehin kennt. Jedes Mal, wenn
-ein Konto gespeichert oder seine Sitzung erneuert wird, geht der Zugangstoken dieser
-Erneuerung an den Board-Dienst von Autodarts auf demselben Host, der mit den Boards
-dieses Kontos antwortet, wie für die Seite **My Boards** der Autodarts-Website.
-Klickst du auf der Anmeldeseite von Autodarts, `auth.autodarts.io`, auf das Symbol der
-Erweiterung und tippst unter einem Spieler auf **Anmeldedaten eintragen**, trägt die
-Erweiterung den gemerkten Benutzernamen und das Passwort dieses Spielers in das
-Formular dieser Seite ein und schickt es ab, und die Seite schickt sie an den
-Anmeldedienst von Autodarts, wie wenn du sie selbst eintippst.
+*Authentifizierungsdaten* sendet. Das sind, in jedem Browser:
+
+- **An den Anmeldedienst von Autodarts:** die Sitzungs-Token und, bei einem Konto, dessen
+  Passwort du dir merken lässt, Benutzername und Passwort, wie oben beschrieben.
+- **An den Spieldienst von Autodarts, auf demselben Host,** wenn ein gespeicherter Spieler
+  der Lobby auf dem Bildschirm beitritt: ein frischer Zugangstoken dieses Kontos, mit dem
+  Benutzernamen und der ID des Kontos, die Autodarts ohnehin kennt.
+- **An den Board-Dienst von Autodarts, auf demselben Host,** jedes Mal, wenn ein Konto
+  gespeichert oder seine Sitzung erneuert wird: der Zugangstoken dieser Erneuerung. Er
+  antwortet mit den Boards dieses Kontos, wie für die Seite **My Boards** der
+  Autodarts-Website.
+- **In die Anmeldeseite von Autodarts, `auth.autodarts.io`,** nur wenn du dort auf das
+  Symbol der Erweiterung klickst und unter einem Spieler auf **Anmeldedaten eintragen**
+  tippst: der gemerkte Benutzername und das Passwort dieses Spielers. Die Erweiterung
+  trägt sie in das Formular dieser Seite ein und schickt es ab, und die Seite schickt sie
+  an den Anmeldedienst von Autodarts, wie wenn du sie selbst eintippst.
+
+Nirgendwohin sonst.
 
 Der Entwickler gibt dieselben Daten im Chrome Web Store an, in den Datenschutzpraktiken der
 Erweiterung als Authentifizierungsdaten (*Authentication information*), und
@@ -104,7 +109,7 @@ der Seite der Erweiterung unter *Datenschutz*.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/data-flow.de.dark.svg">
-  <img src="images/diagrams/data-flow.de.svg" alt="Wohin die Daten gehen: Alles bleibt im Browser auf diesem Computer. Das Popup und der Umschalter fragen den Service Worker, der in chrome.storage.local einen Token pro Konto behält, ein Passwort nur, wenn eines gemerkt ist, die Einstellungen des Knopfs und die Reihenfolge der Kacheln, wann jedes Konto zuletzt gespielt hat, die letzten 50 Ereignisse der Erweiterung ohne einen Namen oder ein Geheimnis, die Zeit der letzten Erneuerung, ob Autodarts dabei jedes Konto abgewiesen hat, bis wann ein neues Konto hinzugefügt wird, und die IDs der Boards, die jedes Konto sieht, und der Konten, mit denen sie geteilt sind, nie ihre Namen. Er bringt eine Sitzung in die Autodarts-Seite und liest die ausgehende nur über content.js aus ihr, das einzige Skript, das die Sitzung im localStorage der Seite liest oder schreibt. Um einen Token zu erneuern, mit einem Passwort anzumelden, eine Sitzung zu beenden, die Boards eines Kontos zu lesen oder einen gespeicherten Spieler in die Lobby auf dem Bildschirm zu setzen, mit einem frischen Token, dem Benutzernamen und der Konto-ID dieses Spielers, spricht er über HTTPS mit api.autodarts.com, demselben Dienst, den die Autodarts-Seite selbst nutzt. Das Popup und der Umschalter zeigen das Bild jedes Spielers von der Adresse, die Autodarts dafür angibt. Sonst geht nichts irgendwohin: kein Server des Entwicklers, keine Statistiken; Hilfe und Problem melden öffnen nur eine Seite in einem neuen Tab.">
+  <img src="images/diagrams/data-flow.de.svg" alt="Wohin die Daten gehen: Alles bleibt im Browser auf diesem Computer. Das Popup und der Wechsler fragen den Service Worker, der in chrome.storage.local einen Token pro Konto behält, ein Passwort nur, wenn eines gemerkt ist, die Einstellungen des Knopfs und die Reihenfolge der Kacheln, wann jedes Konto zuletzt gespielt hat, die letzten 50 Ereignisse der Erweiterung ohne einen Namen oder ein Geheimnis, die Zeit der letzten Erneuerung, ob Autodarts dabei jedes Konto abgewiesen hat, bis wann ein neues Konto hinzugefügt wird, und die IDs der Boards, die jedes Konto sieht, und der Konten, mit denen sie geteilt sind, nie ihre Namen. Er bringt eine Sitzung in die Autodarts-Seite und liest die ausgehende nur über content.js aus ihr, das einzige Skript, das die Sitzung im localStorage der Seite liest oder schreibt. Um einen Token zu erneuern, mit einem Passwort anzumelden, eine Sitzung zu beenden, die Boards eines Kontos zu lesen oder einen gespeicherten Spieler in die Lobby auf dem Bildschirm zu setzen, mit einem frischen Token, dem Benutzernamen und der Konto-ID dieses Spielers, spricht er über HTTPS mit api.autodarts.com, demselben Dienst, den die Autodarts-Seite selbst nutzt. Nur nach einem Tipp auf Anmeldedaten eintragen trägt er einen gemerkten Benutzernamen und sein Passwort in die Anmeldeseite von Autodarts im vorderen Tab ein, auth.autodarts.io, die sie selbst an diesen Dienst schickt. Das Popup und der Wechsler zeigen das Bild jedes Spielers von der Adresse, die Autodarts dafür angibt. Sonst geht nichts irgendwohin: kein Server des Entwicklers, keine Statistiken; Hilfe und Problem melden öffnen nur eine Seite in einem neuen Tab.">
 </picture>
 
 „Hilfe“ und „Problem melden“ im Popup und auf der Willkommensseite und der Link
