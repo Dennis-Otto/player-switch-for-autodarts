@@ -22,6 +22,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { createServer } from "node:https";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
+import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import type { FakeAutodarts } from "./autodarts.ts";
 import { makeCertificate } from "./certificate.ts";
@@ -46,6 +47,12 @@ export interface FakeServer {
   readonly spki: string;
   /** The requests that it had no answer for, such as for another host. */
   readonly stray: string[];
+  /**
+   * How long a page of Autodarts Play waits for the network, in milliseconds: for itself,
+   * while the page before goes on running, and for each answer of the sign-in service,
+   * which has renewed the session by then. No time at first.
+   */
+  pageDelay: number;
   close(): Promise<void>;
 }
 
@@ -105,6 +112,9 @@ export async function startFakeServer(
       address.pathname.slice(AUTH_PATH.length),
       parse(await readBody(request)),
     );
+    if (request.headers.origin === `https://${PLAY_HOST}`) {
+      await wait(fake.pageDelay);
+    }
     response.writeHead(answer.status, {
       ...cors,
       "content-type": "application/json",
@@ -174,6 +184,7 @@ export async function startFakeServer(
       request.method === "GET" &&
       address.pathname !== "/favicon.ico"
     ) {
+      await wait(fake.pageDelay);
       send(response, 200, "text/html; charset=utf-8", PLAY_HTML);
     } else if (
       host === SIGN_IN_HOST &&
@@ -205,14 +216,16 @@ export async function startFakeServer(
     },
   );
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  return {
+  const fake: FakeServer = {
     port: (server.address() as AddressInfo).port,
     spki: certificate.spki,
     stray,
+    pageDelay: 0,
     close: () =>
       new Promise((resolve) => {
         server.closeAllConnections();
         server.close(() => resolve());
       }),
   };
+  return fake;
 }

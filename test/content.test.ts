@@ -237,9 +237,14 @@ test("the content script runs as a classic script and touches the session under 
     tab.tell({ type: "page", action: "write", token: "token-b" }).answers,
     [{ ok: true }],
   );
-  assert.equal(tab.window.localStorage.getItem(SESSION_KEY), "token-b");
+  assert.deepEqual(tab.tell({ type: "page", action: "read" }).answers, [
+    { token: "token-b" },
+  ]);
   assert.deepEqual(tab.tell({ type: "page", action: "clear" }).answers, [
     { ok: true },
+  ]);
+  assert.deepEqual(tab.tell({ type: "page", action: "read" }).answers, [
+    { token: null },
   ]);
   assert.equal(tab.window.localStorage.getItem(SESSION_KEY), null);
   // Autodarts picks up a new session, or none, with a reload.
@@ -248,6 +253,8 @@ test("the content script runs as a classic script and touches the session under 
 
 /** Where the content script marks the session that the worker takes to renew. */
 const RENEWING_KEY = "player_switch_renewing";
+/** Where a session that the worker wrote waits for the page that starts next. */
+const NEXT_KEY = "player_switch_next";
 
 test("the worker takes the session to renew it, and a release, a write or a clear ends the mark", () => {
   const tab = page();
@@ -263,7 +270,7 @@ test("the worker takes the session to renew it, and a release, a write or a clea
     { type: "page", action: "write", token: "token-b" },
     { type: "page", action: "clear" },
   ]) {
-    const before = storage.getItem(SESSION_KEY);
+    const before = storage.getItem(NEXT_KEY) ?? storage.getItem(SESSION_KEY);
     assert.deepEqual(take(), [{ token: before }]);
     assert.equal(storage.getItem(RENEWING_KEY), before);
     assert.deepEqual(tab.tell(end).answers, [{ ok: true }]);
@@ -297,6 +304,40 @@ test("a page that loads starts without the session that the worker took and didn
       storage.getItem(RENEWING_KEY),
       loading ? null : mark,
       "a page that loads takes the mark away",
+    );
+  }
+});
+
+test("a session that the worker writes is only there for the page that starts next", () => {
+  const before = page();
+  const storage = before.window.localStorage;
+  storage.clear();
+  before.run();
+  before.tell({ type: "page", action: "write", token: "token-b" });
+  // The page that goes may start its own code only now: it finds no session to renew.
+  assert.equal(storage.getItem(SESSION_KEY), null);
+
+  for (const { loading, taken, session, startedWith } of [
+    { loading: true, taken: false, session: "token-b", startedWith: "token-b" },
+    // The worker took it to renew it before the next page started: it is spent.
+    { loading: true, taken: true, session: null, startedWith: null },
+    // A page that runs doesn't start with it.
+    { loading: false, taken: false, session: null, startedWith: undefined },
+  ]) {
+    const next = page({ loading });
+    const { localStorage } = next.window;
+    localStorage.clear();
+    localStorage.setItem(NEXT_KEY, "token-b");
+    if (taken) {
+      localStorage.setItem(RENEWING_KEY, "token-b");
+    }
+    next.run();
+    assert.equal(localStorage.getItem(SESSION_KEY), session);
+    assert.equal(localStorage.getItem(NEXT_KEY), loading ? null : "token-b");
+    const [reply] = next.tell({ type: "page", action: "read" }).answers;
+    assert.equal(
+      (reply as { startedWith?: string | null }).startedWith,
+      startedWith,
     );
   }
 });

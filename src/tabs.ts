@@ -197,6 +197,31 @@ async function deliver(
   throw new NoPageError();
 }
 
+/**
+ * Sends a change of the session to a page that may be between two loads, as right after
+ * someone signed in there: the page before is gone, the next one has no content script yet,
+ * and the browser runs none there either. The token that the page held is spent by now and
+ * the next one is on its way, so giving up here would sign that player out: it looks again
+ * until a tab answers, as long as a tab may take to load. With no tab left, it gives up.
+ */
+async function deliverChange(
+  tabs: TabsPort,
+  request: PageRequest,
+  preferred: number | undefined,
+): Promise<Delivery> {
+  for (let attempt = 1; attempt < ANSWER_ATTEMPTS; attempt += 1) {
+    try {
+      return await deliver(tabs, request, preferred);
+    } catch (error) {
+      if ((await ranked(tabs)).length === 0) {
+        throw error;
+      }
+    }
+    await tabs.wait(POLL_MS);
+  }
+  return deliver(tabs, request, preferred);
+}
+
 /** What a page answers to a read or a take. */
 interface PageState {
   /** The session that the page holds, or null for none. */
@@ -239,7 +264,7 @@ async function change(
   request: PageRequest,
   preferred: number | undefined,
 ): Promise<void> {
-  const { tab, others } = await deliver(tabs, request, preferred);
+  const { tab, others } = await deliverChange(tabs, request, preferred);
   // The session is in the page already; a tab that doesn't come back fails no switch.
   await settle(tabs, tab.id, true).catch(() => undefined);
   for (const other of others) {

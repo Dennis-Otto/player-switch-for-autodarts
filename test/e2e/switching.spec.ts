@@ -156,6 +156,28 @@ test("taps in two popups at once wait for each other and spend no token twice", 
   expect(autodarts.count("refresh", ALICE)).toBe(renewals + 2);
 });
 
+test("a tap on a page that has just started brings the player on, also over a slow network", async ({
+  autodarts,
+  display,
+  server,
+}) => {
+  const page = await display.openAutodarts();
+  const popup = await display.saveAccounts(page, [ALICE, BOB]);
+  await page.evaluate(
+    (key) => window.localStorage.removeItem(key),
+    SESSION_KEY,
+  );
+  await page.reload({ waitUntil: "commit" });
+  // The page after the switch arrives only once the code of this one has started. That one
+  // must not find the session of Alice: it would renew it and be gone before it has the
+  // answer, and the next page would send the same token again.
+  server.pageDelay = 1000;
+
+  await popup.tap(ALICE);
+  await expectPlayer(page, ALICE);
+  expect(autodarts.sessionsOf(ALICE)).toBe(1);
+});
+
 test("a switch during a match asks first and spends no token on a no", async ({
   autodarts,
   display,
