@@ -10,10 +10,13 @@ import { fileURLToPath } from "node:url";
 // scripts/check-firefox.mjs through web-ext and its addons-linter, which pin their
 // dependencies exactly. A fixed version exists for each advisory of FIXED: cross-spawn
 // comes in with a refresh of the lock, as the range of eslint allows it, and css-what,
-// minimatch and parse5 come in through `overrides` in package.json: the newest
-// cheerio-select and css-select of addons-linter's cheerio ask for css-what 6, cheerio
-// 1.2.0, the newest, and the newest addons-linter, which pins it, for parse5 7, and
-// web-ext's multimatch 8 asks for minimatch 10. These tests show that no locked
+// dom-serializer, domutils, minimatch and parse5 come in through `overrides` in
+// package.json: the newest cheerio-select and css-select of addons-linter's cheerio ask
+// for css-what 6 and domutils 3, cheerio 1.2.0, the newest, and the newest addons-linter,
+// which pins it, for dom-serializer 2 and parse5 7, and web-ext's multimatch 8 asks for
+// minimatch 10. The domutils of the override is the package in scripts/domutils: domutils
+// 4 with the functions back that cheerio-select and css-select call and that it dropped.
+// These tests show that no locked
 // version, nested ones included, is one that an advisory names, that the rules of
 // addons-linter still run, for scripts and for pages, with the versions of the
 // overrides, that osv-scanner.toml and the dependency review accept no advisory but
@@ -24,14 +27,18 @@ const ROOT = new URL("../", import.meta.url);
 const text = (path: string) =>
   readFileSync(fileURLToPath(new URL(path, ROOT)), "utf8");
 
-const locked: Record<string, { version: string }> = JSON.parse(
+/** The packages of the lock: an alias has its real name, a link has no version. */
+const locked: Record<string, { name?: string; version?: string }> = JSON.parse(
   text("package-lock.json"),
 ).packages;
 
 /** The versions from `introduced` up to `fixed`, which no longer has the advisory. */
 type Range = { id: string; introduced: string; fixed: string };
 
-/** Every range of api.osv.dev for the advisories of the tools of the checks. */
+/**
+ * Every range of api.osv.dev for the advisories of the tools of the checks, and those of
+ * dom-serializer, which its own repository published on 2026-12-03.
+ */
 const FIXED: Record<string, Range[]> = {
   "cross-spawn": [
     { id: "GHSA-ghv9-86vm-4v8m", introduced: "0.0.0", fixed: "6.0.7" },
@@ -45,6 +52,18 @@ const FIXED: Record<string, Range[]> = {
     { id: "GHSA-2xp8-p559-r942", introduced: "2.0.0", fixed: "8.1.0" },
     { id: "GHSA-9j36-46c5-8qff", introduced: "3.0.0", fixed: "8.1.0" },
     { id: "GHSA-4x64-245j-54h4", introduced: "3.0.0", fixed: "8.1.0" },
+  ],
+  "dom-serializer": [
+    { id: "GHSA-q2fm-67v7-6h8w", introduced: "0.0.0", fixed: "3.1.2" },
+    { id: "GHSA-w993-rw2g-cjqj", introduced: "0.0.0", fixed: "3.1.2" },
+  ],
+  domutils: [
+    { id: "GHSA-5pwf-qwq7-cwxj", introduced: "1.0.0", fixed: "4.1.0" },
+    { id: "GHSA-f3vc-4w2g-4762", introduced: "1.1.0", fixed: "4.1.0" },
+    { id: "GHSA-42h4-gpjh-8xhf", introduced: "1.3.0", fixed: "4.1.0" },
+    { id: "GHSA-pvqx-4ghw-x6gp", introduced: "1.5.0", fixed: "4.1.0" },
+    { id: "GHSA-67qx-9g9r-35qr", introduced: "2.8.0", fixed: "4.1.0" },
+    { id: "GHSA-qx47-vpjg-465w", introduced: "3.1.0", fixed: "4.1.0" },
   ],
   minimatch: [
     { id: "GHSA-g3hv-75wg-m249", introduced: "7.0.0", fixed: "11.0.1" },
@@ -103,6 +122,14 @@ test("the ranges of the advisories hold their first version and leave out their 
   assert.ok(has("css-what", "8.1.0-rc.1"), "a prerelease of the fix");
   assert.ok(has("minimatch", "11.0.10-beta"), "a prerelease of the fix");
   assert.ok(!has("css-what", "9.0.0"));
+  assert.equal(advisories("dom-serializer", "2.0.0").length, 2);
+  assert.ok(has("dom-serializer", "3.1.1"));
+  assert.ok(!has("dom-serializer", "3.1.2"));
+  assert.deepEqual(advisories("domutils", "1.0.1"), ["GHSA-5pwf-qwq7-cwxj"]);
+  assert.equal(advisories("domutils", "2.8.0").length, 5);
+  assert.equal(advisories("domutils", "3.2.2").length, 6);
+  assert.equal(advisories("domutils", "4.0.2").length, 6);
+  assert.ok(!has("domutils", "4.1.0"));
   assert.ok(!has("minimatch", "3.1.5"));
   assert.ok(!has("minimatch", "6.2.0"));
   assert.deepEqual(advisories("minimatch", "7.0.0"), ["GHSA-g3hv-75wg-m249"]);
@@ -121,9 +148,12 @@ test("the ranges of the advisories hold their first version and leave out their 
 
 test("no locked version of a tool of the checks has an advisory with a fix", () => {
   for (const name of Object.keys(FIXED)) {
-    const versions = Object.entries(locked)
-      .filter(([path]) => path.endsWith(`node_modules/${name}`))
-      .map(([path, entry]) => [path, entry.version] as const);
+    const versions = Object.entries(locked).flatMap(([path, entry]) =>
+      entry.version !== undefined &&
+      (entry.name ?? path.replace(/^.*node_modules\//, "")) === name
+        ? [[path, entry.version] as const]
+        : [],
+    );
     assert.notEqual(versions.length, 0, `${name} is no longer locked`);
     for (const [path, version] of versions) {
       const ids = advisories(name, version);
@@ -279,7 +309,7 @@ describe("addons-linter on a hostile page", () => {
 
   after(() => rmSync(folder, { recursive: true, force: true }));
 
-  test("the rules of addons-linter for pages still run with the parse5 and the css-what of the overrides", () => {
+  test("the rules of addons-linter for pages still run with the parse5, the css-what and the domutils of the overrides", () => {
     assert.ok(codes.includes("INLINE_SCRIPT"), `found ${codes.join(", ")}`);
     assert.ok(codes.includes("REMOTE_SCRIPT"), `found ${codes.join(", ")}`);
   });
@@ -295,5 +325,28 @@ describe("addons-linter on a hostile page", () => {
     };
     const $ = cheerio.load("<p>a\uDC00\uDC00b</p>");
     assert.equal($("p").text(), "a\uDC00\uDC00b");
+  });
+
+  test("addons-linter's cheerio reads a page with elements 5,000 deep", () => {
+    // domutils 3 called itself for each level and threw a RangeError out of the text of
+    // such a page (GHSA-f3vc-4w2g-4762), and dom-serializer 2 out of its HTML
+    // (GHSA-w993-rw2g-cjqj). The selectors go through cheerio-select and css-select,
+    // which need the functions that scripts/domutils brings back.
+    const cheerio = createRequire(require.resolve("addons-linter"))(
+      "cheerio",
+    ) as {
+      load(
+        html: string,
+        options?: { xml: { xmlMode: boolean } },
+      ): ((selector: string) => { text(): string; length: number }) & {
+        html(): string;
+      };
+    };
+    const page = `${"<div>".repeat(5000)}a<b>c</b>${"</div>".repeat(5000)}`;
+    const $ = cheerio.load(page);
+    assert.equal($("div").length, 5000);
+    assert.equal($("div > b:first").text(), "c");
+    assert.equal($("body").text(), "ac");
+    assert.equal(cheerio.load(page, { xml: { xmlMode: false } }).html(), page);
   });
 });

@@ -1,0 +1,12 @@
+{
+  "name": "domutils",
+  "version": "4.1.2",
+  "private": true,
+  "description": "domutils 4, which has no known advisory, with the six functions of domhandler back that it no longer passes on: cheerio-select 2.1.0 and css-select 5 of addons-linter's cheerio call them on domutils. It goes once addons-linter takes a cheerio that asks for domutils 4.",
+  "type": "module",
+  "exports": "./index.mjs",
+  "dependencies": {
+    "domhandler": "^5.0.3",
+    "domutils-4": "npm:domutils@^4.1.2"
+  }
+}
