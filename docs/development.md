@@ -49,7 +49,12 @@ How the code is laid out, how to run the extension from the source, and what the
 
 **`src/pages/`**, the code of the pages, which only draws and sends:
 
-- `players.ts`: shows the players and their accounts for both the popup (`popup.ts`) and the switcher in the page (`switcher.ts`).
+- `players.ts`: shows the players and their accounts for both the popup (`popup.ts`) and the switcher in the page (`switcher.ts`), from the parts below.
+- `requests.ts`: the talk with the service worker, with the questions that it asks first and the status line.
+- `next.ts`: who comes on next, above the tiles, and **Who's next?**.
+- `list.ts`: the list of the tiles, with the field that finds a player, the keys and the focus.
+- `tile.ts`: the tile of an account, with its buttons and its menu.
+- `manage.ts`: **Manage accounts**, with **Forget all accounts** and **Copy diagnostics**.
 - `dialogs.ts`: asks to confirm or for a PIN.
 - `options.ts`: the options page.
 - `welcome.ts`: the welcome page of the install.
