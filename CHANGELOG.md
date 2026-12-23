@@ -6,6 +6,13 @@ the next release, or lists the pull requests when there is none.
 
 ## Unreleased
 
+## [1.12.0](https://github.com/Dennis-Otto/player-switch-for-autodarts/compare/v1.11.0...v1.12.0) (2026-12-23)
+
+
+### Features
+
+* line the players up for the board, ask before the display returns, and larger tiles ([#423](https://github.com/Dennis-Otto/player-switch-for-autodarts/issues/423)) ([c80ed89](https://github.com/Dennis-Otto/player-switch-for-autodarts/commit/c80ed890e32182c1112e386a1fa40d20da55d97e))
+
 ## [1.11.0](https://github.com/Dennis-Otto/player-switch-for-autodarts/compare/v1.10.0...v1.11.0) (2026-12-22)
 
 ### Features
