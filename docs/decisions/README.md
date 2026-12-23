@@ -33,3 +33,4 @@ Copy [the template](0000-template.md) to a file named after the number of the pu
 | [0416](0416-decide-what-becomes-of-a-session-that-nobody-looks-after.md) | Decide what becomes of a session that nobody looks after | accepted |
 | [0423](0423-line-the-players-up-for-the-board.md) | Line the players up for the board | accepted |
 | [0428](0428-let-a-person-say-who-stays-on.md) | Let a person say who stays on, and keep the line over a restart | accepted |
+| [0434](0434-ask-who-plays-after-a-break.md) | Ask who plays after a break | accepted |
