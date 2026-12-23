@@ -674,7 +674,13 @@ export const test = base.extend<Options & Fixtures>({
     await use(async (context) => {
       const worker = await startedWorker(context);
       worker.on("console", (message) => {
-        if (message.type() === "error") {
+        // A test that closes the browser may do so while the worker still looks at a page
+        // that just loaded: Chrome then refuses the look with these words, which says
+        // nothing of the extension.
+        if (
+          message.type() === "error" &&
+          !message.text().includes("The browser is shutting down.")
+        ) {
           workerErrors.push(message.text());
         }
       });
