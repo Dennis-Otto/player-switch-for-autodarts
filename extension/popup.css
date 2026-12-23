@@ -90,6 +90,13 @@ header .link {
   margin-inline-end: -8px;
 }
 
+/* In a wide font, or in a language with longer words, the title takes a second line and
+   never the button beside it. */
+header .link,
+.waiting .link {
+  flex: none;
+}
+
 /* "Manage accounts", "Show password" and a player who stays on while they are pressed: a pill around the text,
    inside its target, which the transparent border keeps clear. The tick is a picture
    only, outside the name. */
@@ -794,6 +801,7 @@ input:focus-visible {
 #group .primary,
 #unsaved .primary {
   width: 100%;
+  padding-inline: 4px;
 }
 
 /* They step aside while the accounts are managed, as "Join the lobby" below a tile does,

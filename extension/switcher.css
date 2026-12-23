@@ -98,42 +98,54 @@ h1 {
 /* As many tiles in a row as fit; a row of fewer accounts than fit shares its width
    among them, so the texts of a tile have the free width of the panel, too. */
 #profiles {
-  grid-template-columns: repeat(
-      auto-fit,
-      minmax(min(clamp(144px, 25vmin * var(--fit), 340px), 100%), 1fr)
-    );
+  --narrowest: 144px;
+  --tile: clamp(var(--narrowest), 25vmin * var(--fit), 340px);
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--tile), 100%), 1fr));
   gap: var(--gap);
-}
-
-/* Up to eight players make two even rows on a screen across, rather than a full one and a
-   rest; from nine on, as many fit in a row as their names allow. */
-@media (min-width: 900px) and (orientation: landscape) {
-  #profiles:has(> :nth-child(5)) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  #profiles:has(> :nth-child(7)) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  #profiles:has(> :nth-child(9)) {
-    grid-template-columns: repeat(
-        auto-fit,
-        minmax(clamp(200px, 22vmin, 340px), 1fr)
-      );
-  }
 }
 
 /* "Manage accounts" has forms and long actions below the tiles, in every language and in
    the wide font of a Linux: there, a card is as wide as they need, never two on a phone. */
 body.managing #profiles {
-  grid-template-columns: repeat(
-      auto-fit,
-      minmax(min(clamp(250px, 25vmin, 340px), 100%), 1fr)
-    );
+  --tile: clamp(250px, 25vmin, 340px);
 }
 
+/* A tile with a button below it, such as "Join the lobby", is as wide as the words of the
+   button need in every language, also in the wide font of a Linux. */
+#profiles:has(:is(.join, .sign-in, .own):not([hidden])) {
+  --narrowest: 250px;
+}
+
+/* A screen upright has the height for larger tiles, whose words are then as large as
+   everywhere on it. */
+@media (min-width: 700px) and (orientation: portrait) {
+  body.managing #profiles,
+  #profiles:has(:is(.join, .sign-in, .own):not([hidden])) {
+    --tile: max(250px, 17 * var(--text));
+  }
+}
+
+/* Up to eight players make two even rows on a screen across, rather than a full one and a
+   rest: a tile is at least as wide as a third or a quarter of the row. From nine on, as
+   many fit in a row as their names allow. */
+@media (min-width: 900px) and (orientation: landscape) {
+  #profiles:has(> :nth-child(5)) {
+    --tile: max(var(--narrowest), (100% - 2 * var(--gap)) / 3 - 1px);
+  }
+
+  #profiles:has(> :nth-child(7)) {
+    --tile: max(var(--narrowest), (100% - 3 * var(--gap)) / 4 - 1px);
+  }
+
+  #profiles:has(> :nth-child(9)) {
+    --tile: clamp(max(200px, var(--narrowest)), 22vmin, 340px);
+  }
+}
+
+/* The texts of a card grow with the screen as far as the longest of them fits on its
+   line: cqi is a hundredth of the width of the card. */
 .profile {
+  container-type: inline-size;
   border-radius: 18px;
 }
 
@@ -179,7 +191,7 @@ body.managing #profiles {
 
 .chip,
 .pin-mark {
-  font-size: var(--small);
+  font-size: clamp(12px, 5.6cqi - 1px, var(--small));
 }
 
 .key {
@@ -205,12 +217,22 @@ body.managing #profiles {
 .sign-in,
 .own {
   min-height: var(--target);
-  font-size: var(--text);
+  font-size: clamp(13px, 5.7cqi - 1.5px, var(--text));
   touch-action: manipulation;
+}
+
+.actions .link,
+.show-password {
+  font-size: clamp(13px, 5.7cqi - 1.5px, var(--text));
 }
 
 .menu {
   padding: 12px 14px;
+}
+
+.menu p,
+.menu label {
+  font-size: var(--small);
 }
 
 .actions {
@@ -241,6 +263,7 @@ input {
 
 .ghost {
   flex-basis: 40%;
+  min-width: max-content;
   min-height: var(--target);
   padding: 12px;
   font-size: var(--text);
@@ -379,15 +402,47 @@ body.by-pointer .tile:focus-visible {
    that closes share one row, whose words are longest in English and in a wide font. */
 @media (max-width: 420px) {
   h1 {
-    font-size: 20px;
+    font-size: 18px;
   }
 
   .header-actions {
+    flex: none;
     gap: 4px;
   }
 
   .header-actions .link {
     padding-inline: 4px;
+    font-size: 13px;
+  }
+
+  .primary {
+    font-size: 14px;
+  }
+
+  /* One tile below the other is a row, as in the popup, so that more of them show. */
+  body.managing .tile,
+  #profiles:has(:is(.join, .sign-in, .own):not([hidden])) .tile {
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: 0;
+    padding: 12px 14px;
+    text-align: start;
+
+    .avatar {
+      width: 56px;
+      height: 56px;
+    }
+
+    .avatar.initial {
+      font-size: 24px;
+    }
+
+    .names {
+      flex: 1 1 8em;
+      align-items: start;
+      width: auto;
+    }
   }
 }
 
