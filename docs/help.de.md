@@ -433,6 +433,11 @@ Autodarts zählt ein Match für jedes Konto, das in seiner Lobby sitzt, während
 
 **Das nächste Match, mit denselben Spielern:** In der nächsten Lobby stehen die Namen derer, die in der letzten saßen, über den Kacheln, und **Alle wieder in die Lobby** setzt sie nacheinander hinein. Wer auf der Seite spielt oder sich neu anmelden muss, bleibt außen vor, ein Spieler mit PIN tippt sie unterwegs ein, und der erste Platz, den Autodarts ablehnt, beendet es mit dem Grund. Es zeigt sich ab zwei Spielern, bis der Browser schließt.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/group.de.dark.png">
+  <img src="images/group.de.png" alt="Das Popup auf der nächsten Lobby: über den Kacheln „In der letzten Lobby: Jonas Berg und Lena Vogt“ mit dem Knopf Alle wieder in die Lobby; Mia Keller spielt, und die Kacheln der beiden anderen bieten Der Lobby beitreten an." width="396">
+</picture>
+
 Die Erweiterung setzt den Spieler mit der Sitzung, die sie für ihn geparkt hält, an das Board des Displays, und diese Sitzung gelangt nie in die Seite. Eine Kachel, die **Neu anmelden** zeigt, bietet keinen Beitritt an, bis sich dieses Konto neu angemeldet hat. Die Kachel zeigt **In der Lobby**, bis der Browser schließt oder der Tab eine andere Lobby zeigt, auch wenn jemand den Spieler bei Autodarts aus der Lobby nimmt: Die Erweiterung beobachtet die Lobby nicht. Dann tippe auf **Erneut beitreten** unter der Kachel: Es setzt den Spieler noch einmal in die Lobby und ändert nichts für einen Spieler, der noch dort sitzt.
 
 <picture>

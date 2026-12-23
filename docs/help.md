@@ -433,6 +433,11 @@ Autodarts counts a match for each account that sits in its lobby, while the page
 
 **The next match, with the same players:** in the next lobby, the names of those who sat in the last one show above the tiles, and **Seat all again** seats them one after the other. It leaves out who plays on the page and who has to sign in again, a player with a PIN types it on the way, and the first seat that Autodarts refuses ends it with the reason. It shows from two players on, until the browser closes.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/group.dark.png">
+  <img src="images/group.png" alt="The popup on the next lobby: above the tiles, “In the last lobby: Jonas Berg and Lena Vogt” with the button Seat all again; Mia Keller is playing, and the tiles of the other two offer Join the lobby." width="396">
+</picture>
+
 The extension seats the player with the session that it keeps parked for them, at the board of the display, and that session never reaches the page. A tile that says **Sign in again** offers no join until that account signs in again. The tile keeps saying **In the lobby** until the browser closes or the tab shows another lobby, also when someone takes the player out of the lobby on Autodarts: the extension doesn't watch the lobby. Then tap **Join again** below the tile: it seats the player once more, and changes nothing for a player who still sits there.
 
 <picture>
