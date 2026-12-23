@@ -32,3 +32,4 @@ Copy [the template](0000-template.md) to a file named after the number of the pu
 | [0384](0384-fill-the-sign-in-page-of-autodarts-on-request.md) | Fill in the sign-in page of Autodarts on request, with activeTab | accepted |
 | [0416](0416-decide-what-becomes-of-a-session-that-nobody-looks-after.md) | Decide what becomes of a session that nobody looks after | accepted |
 | [0423](0423-line-the-players-up-for-the-board.md) | Line the players up for the board | accepted |
+| [0428](0428-let-a-person-say-who-stays-on.md) | Let a person say who stays on, and keep the line over a restart | accepted |
