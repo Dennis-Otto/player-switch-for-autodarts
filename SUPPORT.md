@@ -8,7 +8,7 @@
 | Hear of every new release | the [announcements](https://github.com/Dennis-Otto/player-switch-for-autodarts/discussions/categories/announcements), or *Watch* → *Custom* → *Releases* |
 | Report a vulnerability | privately, as described in [SECURITY.md](SECURITY.md) |
 
-Please read the [README](README.md) first. For bugs, include the release, the set-up and the steps to reproduce.
+Please read the [README](README.md) first. For bugs, include the release, the browser and its version and the steps to reproduce.
 
 English and German are both welcome. This community project has no guaranteed response times and offers no private operational support.
 
