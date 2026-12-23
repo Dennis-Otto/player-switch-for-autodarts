@@ -517,10 +517,14 @@ jobs:
   # The one check of the end-to-end tests that main requires. A skipped job reports
   # nothing that a required check could wait for, so this job always runs: it passes
   # when the tests passed, or when the pull request had nothing for them to test, and
-  # fails when they failed, were cancelled or didn't run.
+  # fails when they failed, ran out of their time or didn't run. A run that a newer push
+  # cancelled ends without it: GitHub then lists it as cancelled, which is no pass, while
+  # under always() it waited for a runner only to fail, and the run of the new commit,
+  # which shares the group of the workflow, couldn't start before that (decision 1466 of
+  # the blueprint).
   gate:
     name: e2e
-    if: always()
+    if: ${{ !cancelled() }}
     needs: [changes, browser, firefox]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
