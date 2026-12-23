@@ -1,5 +1,6 @@
 ---
-description: "Browser-Erweiterung für Chrome, Edge und Firefox für ein gemeinsames Autodarts-Display: Jede Person spielt unter ihrem eigenen Konto, und ein Tipp auf eine Kachel wechselt den Spieler. Die Sitzungen werden geparkt und frisch gehalten, so meldet sich niemand neu an."
+title: Mehrere Konten auf einem Autodarts-Display
+description: "Kostenlose Erweiterung für Chrome, Edge und Firefox: Am gemeinsamen Autodarts-Display spielt jeder im eigenen Konto, und ein Tipp wechselt ohne Anmeldung."
 hide:
   - navigation
   - toc
