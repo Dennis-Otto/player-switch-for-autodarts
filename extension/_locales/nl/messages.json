@@ -270,6 +270,20 @@
   "later": {
     "message": "Later"
   },
+  "gone": {
+    "message": "Is weg"
+  },
+  "staysLabel": {
+    "message": "Blijft aan het bord:"
+  },
+  "stayAs": {
+    "message": "$NAME$ blijft aan het bord",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "staysOn": {
+    "message": "$NAME$ blijft voor de volgende wedstrijd aan het bord.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
   "lineTitle": {
     "message": "Wie is er aan de beurt?"
   },
@@ -454,6 +468,10 @@
         "content": "$1"
       }
     }
+  },
+  "buttonNext": {
+    "message": "Hierna: $NAME$",
+    "placeholders": { "name": { "content": "$1" } }
   },
   "matchTitle": {
     "message": "Er loopt een wedstrijd"
@@ -749,6 +767,12 @@
   },
   "stillHere": {
     "message": "Ik ben er nog"
+  },
+  "closesSoon": {
+    "message": "Deze lijst sluit over 20 seconden."
+  },
+  "keepOpen": {
+    "message": "Open laten"
   },
   "guestsHeading": {
     "message": "Accounts van gasten"

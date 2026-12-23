@@ -208,7 +208,8 @@ function joinLobby() {
 
 switch (layout) {
   case "board":
-    shot.append(board(4, setup.get("view") === "line" ? "&line=3" : ""));
+    // The first two players have played together, and the other two wait for the board.
+    shot.append(board(4, setup.get("view") === "line" ? "&line=2&on=2" : ""));
     break;
   case "store": {
     const slide = Number(setup.get("slide"));

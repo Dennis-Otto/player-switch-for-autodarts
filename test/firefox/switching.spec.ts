@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Page } from "puppeteer-core";
-import { type Account, ALICE, BOB } from "../e2e/fake/autodarts.ts";
+import { type Account, ALICE, BOB, CAROL } from "../e2e/fake/autodarts.ts";
 import {
   buttonCorner,
   buttonShows,
@@ -96,6 +96,43 @@ test(
     await expectPlayer(page, BOB);
     assert.equal(autodarts.sessionsOf(ALICE), 1);
     assert.equal(autodarts.sessionsOf(BOB), 1);
+  }),
+);
+
+test(
+  "the players line up for the board, and Play now brings the next one on",
+  { skip },
+  inFirefox(async (display) => {
+    const page = await display.openAutodarts();
+    const popup = await display.saveAccounts(page, [ALICE, BOB, CAROL]);
+    const tap = (selector: string) =>
+      popup.page.evaluate((wanted) => {
+        document.querySelector<HTMLElement>(wanted)?.click();
+      }, selector);
+    const next = () =>
+      popup.page.evaluate(() =>
+        document.querySelector("#next")?.checkVisibility()
+          ? document.querySelector("#next-who strong")?.textContent
+          : null,
+      );
+    await tap("#line");
+    for (const { id } of [ALICE, BOB]) {
+      await tap(`[data-id="${id}"] .tile`);
+      await until(
+        () =>
+          popup.page.evaluate(
+            (wanted) =>
+              document.querySelector(`[data-id="${wanted}"].in-line`) !== null,
+            id,
+          ),
+        `${id} waits`,
+      );
+    }
+    await tap("#line-done");
+    assert.equal(await next(), ALICE.name);
+    await tap("#play-next");
+    await expectPlayer(page, ALICE);
+    await until(async () => (await next()) === BOB.name, "Bob is next");
   }),
 );
 

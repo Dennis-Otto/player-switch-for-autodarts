@@ -247,6 +247,24 @@
     "message": "Later",
     "description": "The button beside the next player of the line who isn't there now: they go to the end of the line."
   },
+  "gone": {
+    "message": "Has left",
+    "description": "The button beside the next player of the line who went home: they leave the line. It says so of the player, whose name stands above it; keep it short."
+  },
+  "staysLabel": {
+    "message": "Stays on:",
+    "description": "Below the next player of the line, before the names of those who just played together: a tap on one, such as the winner, has them play the next match as well."
+  },
+  "stayAs": {
+    "message": "$NAME$ stays on",
+    "description": "The name of such a button for a screen reader; the button shows the name of the player alone.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "staysOn": {
+    "message": "$NAME$ stays on for the next match.",
+    "description": "The status line after a tap on such a button.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
   "lineTitle": {
     "message": "Who's next?",
     "description": "The button below the tiles, and the heading while a tap on a tile lines the player up for the board."
@@ -415,6 +433,11 @@
   },
   "switchButtonPlaying": {
     "message": "$NAME$ is playing. Switch players",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "buttonNext": {
+    "message": "Up next: $NAME$",
+    "description": "Beside the round button on the Autodarts page while players wait for the board: who is next.",
     "placeholders": { "name": { "content": "$1" } }
   },
   "matchTitle": {
@@ -724,6 +747,14 @@
   "stillHere": {
     "message": "I'm still here",
     "description": "The button of that notice, which keeps the player signed in."
+  },
+  "closesSoon": {
+    "message": "This list closes in 20 seconds.",
+    "description": "A notice in the players on the Autodarts page once nobody touched them for a while. The time is fixed."
+  },
+  "keepOpen": {
+    "message": "Keep open",
+    "description": "The button of that notice; it is about the list of the players."
   },
   "guestsHeading": {
     "message": "Accounts of guests",

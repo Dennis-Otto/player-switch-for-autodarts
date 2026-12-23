@@ -7,6 +7,7 @@ import { adoptNewSignIn, startAddingAccount } from "../switch.ts";
 import { settleTab } from "../tabs.ts";
 import type { IconBadge } from "./badge.ts";
 import type { Context } from "./context.ts";
+import type { LineRecord } from "./line.ts";
 
 /**
  * When to look for the session of a new sign-in after an Autodarts page has finished
@@ -17,12 +18,14 @@ export const PICK_UP_DELAYS_MS: readonly number[] = [0, 1000, 2000, 4000, 8000];
 
 /**
  * After an Autodarts tab has finished loading: saves the session of a new account that
- * signed in there while an account is being added, and keeps the badge current, also for
- * a session that Autodarts stores a moment after the load.
+ * signed in there while an account is being added, which moves the line at the board on when
+ * it is the next one's, and keeps the badge current, also for a session that Autodarts
+ * stores a moment after the load.
  */
 export async function pickUp(
   context: Context,
   badge: IconBadge,
+  line: LineRecord,
   tabId: number,
 ): Promise<void> {
   const { platform, tabs, noMatchRuns } = context;
@@ -41,6 +44,7 @@ export async function pickUp(
     await platform.wait(delay);
     const result = await adoptNewSignIn(deps, ready).catch(() => null);
     if (result?.kind === "saved") {
+      await line.signedIn(result.identity.id, result);
       await badge.confirmSaved(result.identity.name);
       return;
     }

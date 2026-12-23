@@ -49,6 +49,8 @@ class FakeArea {
   readonly data = new Map<string, unknown>();
   /** Makes each read or write fail, as a browser with a broken profile does. */
   failing = { get: false, set: false };
+  /** A key whose reads and writes fail, while every other one works. */
+  failingKey: string | null = null;
   accessLevel: string | null = null;
   setAccessLevel?:
     | ((options: { accessLevel: string }) => Promise<void>)
@@ -73,7 +75,7 @@ class FakeArea {
   }
 
   get(keys: string[]): Promise<Record<string, unknown>> {
-    if (this.failing.get) {
+    if (this.failing.get || keys.some((key) => key === this.failingKey)) {
       return Promise.reject(new Error("storage broken"));
     }
     const found: Record<string, unknown> = {};
@@ -86,7 +88,10 @@ class FakeArea {
   }
 
   set(items: Record<string, unknown>): Promise<void> {
-    if (this.failing.set) {
+    if (
+      this.failing.set ||
+      Object.keys(items).some((key) => key === this.failingKey)
+    ) {
       return Promise.reject(new Error("storage broken"));
     }
     const changes: Record<string, StorageChange> = {};

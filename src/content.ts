@@ -7,8 +7,8 @@
 //
 // And it shows the switcher in the page, for a display in fullscreen or kiosk mode
 // where the toolbar of the browser is out of reach: a round button in a corner with
-// the picture of the player, and on a tap the switcher itself, switcher.html, in a
-// frame over the page. The frame is a page of the extension, of another origin than
+// the picture of the player, the name of the next one beside it while players wait for the
+// board, and on a tap the switcher itself, switcher.html, in a frame over the page. The frame is a page of the extension, of another origin than
 // Autodarts, so the scripts of the page can't read the accounts out of it. The button
 // and the frame sit in a closed shadow root, apart from the styles of the page.
 //
@@ -43,6 +43,7 @@
     host: HTMLElement;
     root: ShadowRoot;
     button: HTMLButtonElement;
+    next: HTMLElement;
     frame: HTMLIFrameElement | null;
     notice: HTMLElement | null;
   }
@@ -148,6 +149,11 @@
   const STYLE = `
 :host {
   all: initial;
+  --size: clamp(56px, 6vmin, 88px);
+  --right: max(16px, env(safe-area-inset-right));
+  --bottom: max(16px, env(safe-area-inset-bottom));
+  --left: max(16px, env(safe-area-inset-left));
+  --top: max(16px, env(safe-area-inset-top));
 }
 .button {
   position: fixed;
@@ -155,8 +161,8 @@
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  width: clamp(56px, 6vmin, 88px);
-  height: clamp(56px, 6vmin, 88px);
+  width: var(--size);
+  height: var(--size);
   margin: 0;
   padding: 0;
   overflow: hidden;
@@ -183,20 +189,68 @@
   outline-offset: 2px;
 }
 .bottom-right {
-  right: max(16px, env(safe-area-inset-right));
-  bottom: max(16px, env(safe-area-inset-bottom));
+  right: var(--right);
+  bottom: var(--bottom);
 }
 .bottom-left {
-  left: max(16px, env(safe-area-inset-left));
-  bottom: max(16px, env(safe-area-inset-bottom));
+  left: var(--left);
+  bottom: var(--bottom);
 }
 .top-right {
-  right: max(16px, env(safe-area-inset-right));
-  top: max(16px, env(safe-area-inset-top));
+  right: var(--right);
+  top: var(--top);
 }
 .top-left {
-  left: max(16px, env(safe-area-inset-left));
-  top: max(16px, env(safe-area-inset-top));
+  left: var(--left);
+  top: var(--top);
+}
+/* Who is next at the board, beside the button and as quiet, where the page is wide enough
+   to spare the room. A tap on it opens the players as well. */
+.next {
+  position: fixed;
+  z-index: 2147483645;
+  display: none;
+  box-sizing: border-box;
+  max-width: min(34vw, 20em);
+  padding: 0.35em 0.9em;
+  overflow: hidden;
+  border: 2px solid #8ea2ff;
+  border-radius: 999px;
+  background: #14161d;
+  color: #eceef4;
+  font: 600 clamp(15px, 2vmin, 30px)/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0.88;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.next:hover {
+  opacity: 1;
+}
+.next.bottom-right,
+.next.top-right {
+  right: calc(var(--right) + var(--size) + 10px);
+}
+.next.bottom-left,
+.next.top-left {
+  left: calc(var(--left) + var(--size) + 10px);
+}
+.next.bottom-right,
+.next.bottom-left {
+  bottom: calc(var(--bottom) + var(--size) / 2);
+  transform: translateY(50%);
+}
+.next.top-right,
+.next.top-left {
+  top: calc(var(--top) + var(--size) / 2);
+  transform: translateY(-50%);
+}
+@media (min-width: 1000px) {
+  .next:not([hidden]) {
+    display: block;
+  }
 }
 .button img {
   width: 100%;
@@ -316,6 +370,7 @@
   let view: PageButtonView = {
     settings: { showButton: false, corner: "bottom-right" },
     player: null,
+    next: null,
     reportActivity: false,
   };
   // When the page last told the worker of an input.
@@ -341,8 +396,13 @@
       button.addEventListener("click", (event) =>
         toggleSwitcher(event.detail > 0 ? "pointer" : "keyboard"),
       );
-      root.append(style, button);
-      ui = { host, root, button, frame: null, notice: null };
+      // A screen reader has the name in that of the button, which does the same.
+      const next = document.createElement("div");
+      next.hidden = true;
+      next.setAttribute("aria-hidden", "true");
+      next.addEventListener("click", () => toggleSwitcher("pointer"));
+      root.append(style, button, next);
+      ui = { host, root, button, next, frame: null, notice: null };
     }
     place();
     return ui;
@@ -419,12 +479,17 @@
   }
 
   function drawButton(): void {
-    const { button } = ensureUi();
+    const { button, next } = ensureUi();
     const { settings, player } = view;
-    const label =
+    const playing =
       player === null
         ? t("switchButton")
         : t("switchButtonPlaying", player.name);
+    const upNext = view.next === null ? "" : t("buttonNext", view.next);
+    const label = upNext === "" ? playing : `${playing}. ${upNext}`;
+    next.className = `next ${settings.corner}`;
+    next.hidden = !settings.showButton || upNext === "";
+    next.textContent = upNext;
     button.className = `button ${settings.corner}`;
     button.hidden = !settings.showButton;
     button.title = label;

@@ -56,10 +56,10 @@ would find the tokens and passwords there only encrypted
   the one that played on the page then, so that their tiles say "In the lobby" and the
   next lobby offers to seat them again. No token and no name; the browser forgets
   it as it closes.
-- **Who waits for the board,** once the players line up and while the browser runs: the
-  ids of the saved accounts in the line, in their order, and of those who came on last.
-  No token and no name; it ends after eight hours without a change, and the browser
-  forgets it as it closes.
+- **Who waits for the board,** once the players line up: the ids of the saved accounts
+  in the line, in their order, of those who came on last and of those who stay on. No
+  token and no name; it ends after eight hours without a change, and is deleted when the
+  players open the next time after that.
 - **The time of the last renewal**, and whether Autodarts turned every account
   away in it, so the extension can catch up after the computer was off and tell you
   when it may need an update.

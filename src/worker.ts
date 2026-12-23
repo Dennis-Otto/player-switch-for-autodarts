@@ -39,8 +39,8 @@
  * which the popup itself never sees (decision 0384).
  *
  * The players who wait for the board line up in the popup or the switcher (`line.ts`,
- * decision 0423): the worker keeps the line in `chrome.storage.session`, and a switch to
- * the next one, or their join, moves it on (`worker/line.ts`).
+ * decision 0423): the worker keeps the line in `chrome.storage.local`, and a switch to the
+ * next one, their join or their sign-in on the page moves it on (`worker/line.ts`).
  *
  * The venue mode, which the options page turns on, comes from `venue.ts`: the worker
  * checks the PIN of every switch to an account that has one, and of its join, and of
@@ -51,6 +51,7 @@
  * after a break that the content script measures, never during a match
  * (`worker/break.ts`).
  */
+import { LINE_KEY } from "./line.ts";
 import { readRequest } from "./messages.ts";
 import { welcomes } from "./onboarding.ts";
 import { isPlayPage, SETTINGS_KEY } from "./page.ts";
@@ -92,11 +93,12 @@ export function startWorker(api: ChromeApi, platform: Platform): StartedWorker {
   const badge = createBadge(context);
   const breaks = createBreakReturn(context);
   const renewal = createRenewal(context);
+  const line = createLine(context);
   const answerPlayers = createPlayers(
     context,
     pins,
     createSeats(context),
-    createLine(context),
+    line,
   );
   const answerVenue = createVenueRequests(context, pins, breaks);
 
@@ -164,9 +166,9 @@ export function startWorker(api: ChromeApi, platform: Platform): StartedWorker {
     }
   });
 
-  // A change of the settings or of the accounts redraws the button in every Autodarts
-  // tab; one of the venue settings tells the content script as well whether to report
-  // the inputs. Every change of the accounts, from the popup or the renewal, updates the
+  // A change of the settings, of the accounts or of the line at the board redraws the button
+  // in every Autodarts tab; one of the venue settings tells the content script as well
+  // whether to report the inputs. Every change of the accounts, from the popup or the renewal, updates the
   // badge.
   api.storage.onChanged.addListener((changes, area) => {
     if (area !== "local") {
@@ -175,6 +177,7 @@ export function startWorker(api: ChromeApi, platform: Platform): StartedWorker {
     if (
       SETTINGS_KEY in changes ||
       ACCOUNTS_KEY in changes ||
+      LINE_KEY in changes ||
       VENUE_KEY in changes
     ) {
       redrawButtons(context).catch(
@@ -210,7 +213,9 @@ export function startWorker(api: ChromeApi, platform: Platform): StartedWorker {
   // An Autodarts page that finished loading may hold the session of a new sign-in.
   api.tabs.onUpdated.addListener((tabId, change, tab) => {
     if (change.status === "complete" && isPlayPage(tab.url)) {
-      pickUp(context, badge, tabId).catch(logFailure("saving a new sign-in"));
+      pickUp(context, badge, line, tabId).catch(
+        logFailure("saving a new sign-in"),
+      );
     }
   });
 

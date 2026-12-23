@@ -15,7 +15,8 @@
 // manager   1 sets a manager PIN, which "Manage accounts" then asks for (none)
 // lobby     1 shows a lobby on the Autodarts page, which the parked players join (none)
 // group     1 has every account at the display in the lobby before that one (none)
-// line      how many of the accounts after the first one wait for the board (none)
+// line      how many of the accounts after those who came on wait for the board (none)
+// on        how many of the accounts, from the first one on, came on last (1)
 // guests    1 makes every account but the first one a guest's, as after it was added at a
 //           display with a manager PIN, and has each of them play three days ago (none)
 // signin    1 opens the popup on the sign-in page of Autodarts, which a player with a
@@ -83,8 +84,9 @@
   /** @type {string[]} */
   const seated = [];
   const grouped = setup.get("group") === "1";
-  // Who waits for the board, the accounts after the one that plays.
+  // Who waits for the board, the accounts after those who came on last.
   const waits = Number(setup.get("line") ?? 0) || 0;
+  const cameOn = Number(setup.get("on") ?? 1) || 1;
   // Whether the accounts after the first one are those of guests.
   const guests = setup.get("guests") === "1";
   // Whether the tab in front shows the sign-in page of Autodarts.
@@ -180,13 +182,15 @@
   let activeId = accounts[0]?.id ?? null;
   /** The line at the board, which moves as line.ts moves it. @type {PlayersView["line"]} */
   let line = {
-    waiting: accounts.slice(1, waits + 1).map((account) => account.id),
-    on: waits > 0 && activeId !== null ? [activeId] : [],
+    waiting: accounts.slice(cameOn, cameOn + waits).map(({ id }) => id),
+    on: waits > 0 ? accounts.slice(0, cameOn).map(({ id }) => id) : [],
+    stays: [],
   };
   /** @param {string} id */
   const outOfLine = (id) => ({
     waiting: line.waiting.filter((other) => other !== id),
     on: line.on.filter((other) => other !== id),
+    stays: line.stays.filter((other) => other !== id),
   });
   // True after "Add account", until the next sign-in or "Cancel".
   let adding = false;
@@ -273,9 +277,15 @@
         const account = demo(request.id);
         activeId = account.id;
         if (line.waiting[0] === account.id) {
+          const { stays } = line;
           line = {
-            waiting: [...line.waiting.slice(1), ...line.on],
+            waiting: [
+              ...stays,
+              ...line.waiting.slice(1),
+              ...line.on.filter((other) => !stays.includes(other)),
+            ],
             on: [account.id],
+            stays: [],
           };
         }
         account.renewedAgo = null;
@@ -291,7 +301,7 @@
         seated.push(account.id);
         if (line.waiting.includes(account.id)) {
           const { waiting, on } = outOfLine(account.id);
-          line = { waiting, on: [...on, account.id] };
+          line = { waiting, on: [...on, account.id], stays: [] };
         }
         return { ok: true, joined: account.name, view: view() };
       }
@@ -322,16 +332,20 @@
         adding = false;
         break;
       case "line": {
-        const { waiting, on } = outOfLine(demo(request.id).id);
+        const { waiting, on, stays } = outOfLine(demo(request.id).id);
         line = !request.waits
-          ? { waiting, on }
+          ? { waiting, on, stays }
           : request.id === activeId
-            ? { waiting, on: [...on, request.id] }
-            : { waiting: [...waiting, request.id], on };
+            ? { waiting, on: [...on, request.id], stays }
+            : { waiting: [...waiting, request.id], on, stays };
         break;
       }
+      case "stays":
+        // One of the two of the made-up match stays on, never both.
+        line = { ...line, stays: request.stays ? [request.id] : [] };
+        break;
       case "emptyLine":
-        line = { waiting: [], on: [] };
+        line = { waiting: [], on: [], stays: [] };
         break;
       case "diagnostics":
         // What worker.ts answers, for made-up accounts that stand as their tiles show.

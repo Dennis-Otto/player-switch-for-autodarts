@@ -101,7 +101,7 @@ Let the house account [remember its password](help.md#remember-password), and th
 
 Five wrong PINs in a row lock every PIN of the display for a minute, so that nobody tries them all by hand. The extension keeps no PIN, only a salted hash of it.
 
-More players than the board takes? [They line up](help.md#who-is-next) with a tap on **Who's next?**, and one tap brings the next one on.
+More players than the board takes? [They line up](help.md#who-is-next) with a tap on **Who's next?**, and one tap brings the next one on. Their name also stands beside the round button.
 
 With many regulars, **Settings** → **The players** → **Order of the tiles** → **Last played first** brings those who play most to the top, and from nine accounts a field above the tiles finds a player as they type their name: [many players](help.md#many-players).
 

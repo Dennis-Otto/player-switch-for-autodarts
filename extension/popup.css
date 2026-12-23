@@ -90,10 +90,11 @@ header .link {
   margin-inline-end: -8px;
 }
 
-/* "Manage accounts" and "Show password" while they are pressed: a pill around the text,
+/* "Manage accounts", "Show password" and a player who stays on while they are pressed: a pill around the text,
    inside its target, which the transparent border keeps clear. The tick is a picture
    only, outside the name. */
 #manage[aria-pressed="true"],
+.link.stay[aria-pressed="true"],
 .link.show-password[aria-pressed="true"] {
   border-block: 8px solid transparent;
   border-radius: 14px;
@@ -103,6 +104,7 @@ header .link {
 }
 
 #manage[aria-pressed="true"]::before,
+.link.stay[aria-pressed="true"]::before,
 .link.show-password[aria-pressed="true"]::before {
   content: "\2713" / "";
   margin-inline-end: 4px;
@@ -717,9 +719,16 @@ input:focus-visible {
   overflow-wrap: anywhere;
 }
 
+/* The two buttons for a player who isn't there go below the first one together, where the
+   three don't fit side by side. */
+.next-absent {
+  display: flex;
+  flex: 0 0 auto;
+}
+
 .next-actions {
   display: flex;
-  flex: 1 0 auto;
+  flex: 1 1 100%;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 8px;
@@ -729,6 +738,30 @@ input:focus-visible {
 .line-actions .primary,
 .next-actions .primary {
   flex: 1 0 auto;
+}
+
+/* Who of the match before stays on, such as the winner: their names as toggles. */
+#stays {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 4px;
+  font-size: 13px;
+}
+
+#stays-buttons {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.stay {
+  overflow-wrap: anywhere;
+}
+
+/* On the tint of the box, a pressed one takes the color of a card. */
+.link.stay[aria-pressed="true"] {
+  background-color: var(--card);
 }
 
 /* The players of the lobby before, whom a new one seats again with one tap: above the
@@ -991,6 +1024,7 @@ dialog.pin .form-actions {
 
   .chip.playing,
   #manage[aria-pressed="true"],
+  .link.stay[aria-pressed="true"],
   .link.show-password[aria-pressed="true"] {
     forced-color-adjust: none;
     background-color: Highlight;

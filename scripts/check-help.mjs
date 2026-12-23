@@ -64,6 +64,7 @@ const explained = [
   "returnQuestion",
   "returnTo",
   "returnSignOut",
+  "closesSoon",
 ];
 
 // Names, labels, buttons, titles and the texts of the welcome page, which the help
@@ -73,6 +74,10 @@ const plain = [
   "nextBehind",
   "playNow",
   "later",
+  "gone",
+  "staysLabel",
+  "stayAs",
+  "staysOn",
   "lineTitle",
   "lineHint",
   "lineDone",
@@ -82,6 +87,7 @@ const plain = [
   "lineOn",
   "lineLeft",
   "stillHere",
+  "keepOpen",
   "signInNow",
   "signInNowAs",
   "signInWaiting",
@@ -149,6 +155,7 @@ const plain = [
   "version",
   "switchButton",
   "switchButtonPlaying",
+  "buttonNext",
   "matchConfirm",
   "matchSignOutConfirm",
   "matchSaveConfirm",

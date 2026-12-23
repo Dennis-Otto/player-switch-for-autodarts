@@ -450,12 +450,18 @@ With three saved accounts or more, the players can line up, in the popup or in t
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/line.dark.png">
-  <img src="images/line.png" alt="The players wait for the board, in the switcher on the Autodarts page: Mia Keller plays, and above the tiles stands Up next, Jonas Berg, then Lena Vogt and Sam Ortiz, with the buttons Play now and Later. The tiles of those who wait say Waits: 1 to Waits: 3.">
+  <img src="images/line.png" alt="The players wait for the board, in the switcher on the Autodarts page: Mia Keller plays, and above the tiles stands Up next, Lena Vogt, then Sam Ortiz, with the buttons Play now, Later and Has left, and below them Stays on, with Mia Keller and Jonas Berg, who played together. The tiles of those who wait say Waits: 1 and Waits: 2.">
 </picture>
 
-**The next player isn't there?** **Later** sends them to the end, and the one behind them is next. A tap on the tile of the next player counts as their turn as well; anybody else who taps their own tile, such as for a look at their statistics, keeps their place. Someone who goes home leaves the line with a tap on their tile under **Who's next?**, and **Empty the line** starts over. The house account of the [venue mode](shared-display.md#venue-mode) stays out of the line.
+**The next player isn't there?** **Later** sends them to the end, and the one behind them is next. **Has left** takes them out of the line, as when they went home; for anybody else, tap their tile under **Who's next?**, and **Empty the line** starts over. A tap on the tile of the next player counts as their turn as well; anybody else who taps their own tile, such as for a look at their statistics, keeps their place. The house account of the [venue mode](shared-display.md#venue-mode) stays out of the line.
 
-The extension only knows who came on, not who won: with other rules, such as the winner staying on, tap the tiles yourself. The line ends when the browser closes, and after eight hours without a change.
+**The winner stays on?** After a match between players of the line, their names stand below the next player, after **Stays on**. Tap the one who won, or both of a pair in a doubles: they play the next match as well, and the others wait at the end. The extension doesn't know who won, so nothing happens without that tap. If the winner played from the page, open the next lobby, and the next player joins it. If someone else won, bring the next player on with **Play now** and open a lobby: the winner is then the next to join it.
+
+**The next player has to sign in again?** Then the button beside their name says **Sign in now**. It signs the page out, and once they have signed in on Autodarts, they have had their turn.
+
+On a screen that is wide enough, the name of the next player also stands beside the round button on the Autodarts page, so they see it without opening the players.
+
+The line goes on after a restart of the browser, and ends after eight hours without a change. With two boards that have a display each, each display has its own line: a player who is still busy at the other board steps back with **Later**.
 
 ### Who can play under my account?
 
@@ -472,6 +478,14 @@ Anyone at that display can switch to any account saved on it: it is made for a d
 **What it means:** nobody used the Autodarts page for almost as long as the break that someone set under **Return after a break**. In a minute, the display [returns to the house account](#returned-after-break), or signs out when there is none.
 
 **What to do:** tap **I'm still here**, or anywhere on the page, or press any key. You play on, and the break starts anew. When the minute is over, your session stays parked, and a tap on your tile brings you back.
+
+### This list closes in 20 seconds {#closes-soon}
+
+> This list closes in 20 seconds.
+
+**What it means:** the players on the Autodarts page were open for almost two minutes, and nobody touched them. They lie over the page, so they close by themselves, and the score of the match shows again. Nothing else changes: whoever plays goes on playing, and the line stays as it is.
+
+**What to do:** tap **Keep open** or anywhere on the list, press any key or move the mouse, and the two minutes start anew. A tap on the round button opens the players again at any time.
 
 ### The display switched to another player by itself {#returned-after-break}
 

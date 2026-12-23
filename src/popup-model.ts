@@ -5,7 +5,7 @@
  * "Join again" on a page with a lobby, "Fill in sign-in" on the sign-in page of Autodarts,
  * "Sign in now" for a player who has to sign in again, or what a player at a venue display
  * does with their own account, whom a new lobby offers to seat again, who is next in the
- * line at the board, and when "Manage accounts" opens. `pages/players.ts` draws it and sends
+ * line at the board and who stays on, and when "Manage accounts" opens. `pages/players.ts` draws it and sends
  * the taps; the end-to-end tests check the two together in the real extension.
  *
  * Every text comes from `t`, the texts of the extension, which a test passes in.
@@ -459,6 +459,56 @@ export function nextUp(
   return next === undefined
     ? null
     : { next, behind: waiting.filter((player) => player !== next) };
+}
+
+/** A player who came on last, and whether they play the next match as well. */
+export interface MayStay {
+  readonly player: PlayerView;
+  readonly stays: boolean;
+}
+
+/**
+ * The players of whom one may stay on for the next match, such as the winner (decision 0427):
+ * those who came on last, once at least two of them played together while someone waits.
+ * While all of them sit in the lobby that the page shows, their match is still to come.
+ */
+export function mayStay(
+  view: Pick<PlayersView, "profiles" | "lobby" | "line">,
+): MayStay[] {
+  const { profiles, lobby, line } = view;
+  const on = line.on.flatMap((id) =>
+    profiles.filter((profile) => profile.id === id),
+  );
+  const toCome =
+    lobby !== null &&
+    on.every(({ id, active }) => active || lobby.seated.includes(id));
+  return on.length < 2 || toCome || nextUp(view) === null
+    ? []
+    : on.map((player) => ({ player, stays: line.stays.includes(player.id) }));
+}
+
+/** What the button beside the next player does, and its text. */
+export interface NextStep {
+  readonly kind: "switch" | "join" | "signIn";
+  readonly text: string;
+}
+
+/**
+ * How the next player comes on: with a switch, or on a page with a lobby with a seat in it,
+ * since a switch would leave it. One whose session has ended signs in first, as below their
+ * tile, or can't come on now, while the tab in front is the sign-in page already.
+ */
+export function nextStep(
+  { next }: NextUp,
+  view: Pick<PlayersView, "lobby" | "signIn">,
+  t: Translate,
+): NextStep | null {
+  if (next.needsSignIn) {
+    return view.signIn ? null : { kind: "signIn", text: t("signInNow") };
+  }
+  return view.lobby === null
+    ? { kind: "switch", text: t("playNow") }
+    : { kind: "join", text: t("joinLobby") };
 }
 
 /**

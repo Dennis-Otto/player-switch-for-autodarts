@@ -82,7 +82,7 @@ Unten im Popup:
 
 ## Am Board-Display
 
-Ein Board-Display läuft oft im Vollbild oder als Kiosk, wo die Symbolleiste mit ihrem Popup nicht erreichbar ist. Darum trägt die Autodarts-Seite selbst einen runden Knopf in einer Ecke, mit dem Bild des Spielers. Ein Tipp darauf zeigt die Spieler über der Seite, in großen Kacheln für einen Touchscreen, mit allem, was das Popup kann.
+Ein Board-Display läuft oft im Vollbild oder als Kiosk, wo die Symbolleiste mit ihrem Popup nicht erreichbar ist. Darum trägt die Autodarts-Seite selbst einen runden Knopf in einer Ecke, mit dem Bild des Spielers. Ein Tipp darauf zeigt die Spieler über der Seite, in großen Kacheln für einen Touchscreen, mit allem, was das Popup kann. Bleiben sie offen, schließen sie sich nach zwei Minuten von selbst, damit sie den Spielstand nicht verdecken; zwanzig Sekunden vorher sagen sie es, und jede Berührung hält sie offen.
 
 - **Tastatur:** <kbd>Alt</kbd>+<kbd>Umschalt</kbd>+<kbd>O</kbd> öffnet und schließt die Spieler auf der Seite, <kbd>Alt</kbd>+<kbd>Umschalt</kbd>+<kbd>P</kbd> das Popup; die Tasten <kbd>1</kbd> bis <kbd>9</kbd> wählen einen Spieler und <kbd>Esc</kbd> schließt. **Tastenkürzel ändern** in den **Einstellungen** des Popups ändert sie.
 - **Jeder Bildschirm:** Die Kacheln passen auf einen Monitor hochkant wie quer, bei jedem Zoom der Seite. Wenige Spieler teilen sich die Breite des Fensters, und ein langer Name oder ein langer Text deiner Sprache bricht in die nächste Zeile um; nichts wird abgeschnitten.
@@ -111,7 +111,7 @@ Autodarts zählt ein Match für jedes Konto, das in seiner Lobby sitzt, während
 - **Nur auf einer Lobby:** Die Kacheln bieten es nur an, solange der Autodarts-Tab eine Lobby zeigt, darum bleibt ein laufendes Match unberührt.
 - **Erneut beitreten:** Die Erweiterung beobachtet die Lobby nicht, darum zeigt eine Kachel weiter **In der Lobby**, nachdem der Gastgeber diesen Spieler herausgenommen hat. **Erneut beitreten** darunter setzt ihn noch einmal hinein und ändert nichts für einen Spieler, der noch dort sitzt ([Hilfe](help.md#join-lobby)).
 - **Noch einmal dieselben Spieler:** Die nächste Lobby nennt die der letzten über den Kacheln, und **Alle wieder in die Lobby** setzt sie alle mit einem Tipp hinein ([Hilfe](help.md#two-players)).
-- **Mehr Spieler als Plätze:** Sie [stellen sich an](help.md#who-is-next), mit einem Tipp auf **Wer ist dran?**, und ein Tipp holt den nächsten auf die Seite oder setzt ihn in die Lobby. Die Reihe läuft von selbst im Kreis.
+- **Mehr Spieler als Plätze:** Sie [stellen sich an](help.md#who-is-next), mit einem Tipp auf **Wer ist dran?**, und ein Tipp holt den nächsten auf die Seite oder setzt ihn in die Lobby. Die Reihe läuft von selbst im Kreis, oder [der Sieger bleibt am Board](help.md#who-is-next).
 - **Privat:** Die Erweiterung setzt den Spieler mit der Sitzung in die Lobby, die sie für ihn geparkt hält, und diese gelangt nie in die Seite ([Entscheidung 0016](decisions/0016-join-a-lobby-with-a-parked-session.md)).
 
 <picture>

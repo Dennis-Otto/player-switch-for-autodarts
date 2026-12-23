@@ -450,12 +450,18 @@ Ab drei gespeicherten Konten können sich die Spieler anstellen, im Popup oder i
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/line.de.dark.png">
-  <img src="images/line.de.png" alt="Die Spieler warten auf das Board, im Wechsler auf der Autodarts-Seite: Mia Keller spielt, und über den Kacheln steht Als Nächstes, Jonas Berg, danach Lena Vogt und Sam Ortiz, mit den Knöpfen Jetzt spielen und Später. Die Kacheln der Wartenden zeigen Wartet: 1 bis Wartet: 3.">
+  <img src="images/line.de.png" alt="Die Spieler warten auf das Board, im Wechsler auf der Autodarts-Seite: Mia Keller spielt, und über den Kacheln steht Als Nächstes, Lena Vogt, danach Sam Ortiz, mit den Knöpfen Jetzt spielen, Später und Ist weg, darunter Bleibt am Board, mit Mia Keller und Jonas Berg, die zusammen gespielt haben. Die Kacheln der Wartenden zeigen Wartet: 1 und Wartet: 2.">
 </picture>
 
-**Der nächste Spieler ist gerade nicht da?** **Später** schickt ihn ans Ende, und der hinter ihm ist dran. Auch ein Tipp auf die Kachel des nächsten Spielers zählt als sein Zug; wer sonst auf seine Kachel tippt, etwa für einen Blick auf seine Statistik, behält seinen Platz. Wer nach Hause geht, verlässt die Reihe mit einem Tipp auf seine Kachel unter **Wer ist dran?**, und **Reihe leeren** fängt von vorn an. Das Hauskonto des [Modus für Verein und Kneipe](shared-display.md#venue-mode) steht nie in der Reihe.
+**Der nächste Spieler ist gerade nicht da?** **Später** schickt ihn ans Ende, und der hinter ihm ist dran. **Ist weg** nimmt ihn aus der Reihe, etwa wenn er nach Hause gegangen ist; bei allen anderen tippst du unter **Wer ist dran?** auf ihre Kachel, und **Reihe leeren** fängt von vorn an. Auch ein Tipp auf die Kachel des nächsten Spielers zählt als sein Zug; wer sonst auf seine Kachel tippt, etwa für einen Blick auf seine Statistik, behält seinen Platz. Das Hauskonto des [Modus für Verein und Kneipe](shared-display.md#venue-mode) steht nie in der Reihe.
 
-Die Erweiterung weiß nur, wer drankam, nicht, wer gewonnen hat: Mit anderen Regeln, etwa wenn der Sieger stehen bleibt, tippe die Kacheln selbst an. Die Reihe endet, wenn der Browser schließt, und nach acht Stunden ohne Änderung.
+**Der Sieger bleibt am Board?** Nach einem Match zwischen Spielern der Reihe stehen ihre Namen unter dem nächsten Spieler, hinter **Bleibt am Board**. Tippe auf den, der gewonnen hat, oder im Doppel auf beide des Paars: Sie spielen auch das nächste Match, und die anderen warten am Ende. Die Erweiterung weiß nicht, wer gewonnen hat, darum passiert ohne diesen Tipp nichts. Spielte der Sieger auf der Seite, öffne die nächste Lobby, und der nächste Spieler tritt ihr bei. Hat jemand anderes gewonnen, hole den nächsten Spieler mit **Jetzt spielen** auf die Seite und öffne eine Lobby: Der Sieger ist dann der Nächste, der ihr beitritt.
+
+**Der nächste Spieler muss sich neu anmelden?** Dann heißt der Knopf neben seinem Namen **Jetzt anmelden**. Er meldet die Seite ab, und sobald sich der Spieler auf Autodarts angemeldet hat, war er dran.
+
+Auf einem Bildschirm, der breit genug ist, steht der Name des nächsten Spielers auch neben dem runden Knopf auf der Autodarts-Seite, so sieht er ihn, ohne die Spieler zu öffnen.
+
+Die Reihe geht nach einem Neustart des Browsers weiter und endet nach acht Stunden ohne Änderung. Bei zwei Boards mit je einem Display hat jedes Display seine eigene Reihe: Wer noch am anderen Board spielt, tritt mit **Später** zurück.
 
 ### Wer kann unter meinem Konto spielen?
 
@@ -472,6 +478,14 @@ Jede Person an diesem Display kann zu jedem dort gespeicherten Konto wechseln: D
 **Was es bedeutet:** Niemand hat die Autodarts-Seite benutzt, und die Pause, die jemand unter **Zurück nach einer Pause** eingestellt hat, ist fast vorbei. In einer Minute [kehrt das Display zum Hauskonto zurück](#returned-after-break), oder es meldet sich ab, wenn es keins gibt.
 
 **Was zu tun ist:** Tippe auf **Ich bin noch da** oder irgendwo auf die Seite, oder drücke eine Taste. Du spielst weiter, und die Pause beginnt von vorn. Ist die Minute vorbei, bleibt deine Sitzung geparkt, und ein Tipp auf deine Kachel holt dich zurück.
+
+### Diese Liste schließt sich in 20 Sekunden {#closes-soon}
+
+> Diese Liste schließt sich in 20 Sekunden.
+
+**Was es bedeutet:** Die Spieler auf der Autodarts-Seite waren fast zwei Minuten offen, und niemand hat sie berührt. Sie liegen über der Seite, darum schließen sie sich von selbst, und der Spielstand ist wieder zu sehen. Sonst ändert sich nichts: Wer spielt, spielt weiter, und die Reihe bleibt, wie sie ist.
+
+**Was zu tun ist:** Tippe auf **Offen lassen** oder irgendwo auf die Liste, drücke eine Taste oder bewege die Maus, und die zwei Minuten beginnen von vorn. Ein Tipp auf den runden Knopf öffnet die Spieler jederzeit wieder.
 
 ### Das Display hat von selbst zu einem anderen Spieler gewechselt {#returned-after-break}
 

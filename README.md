@@ -127,7 +127,7 @@ The icon tells you what is open: a `+` for someone who is signed in but not save
 In fullscreen or in kiosk mode, tap the round button in the corner of the Autodarts page. It shows the players over the page, with everything that the popup has.
 
 - **With a keyboard:** <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> opens and closes the players, <kbd>1</kbd> to <kbd>9</kbd> pick one, and <kbd>Esc</kbd> closes. <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> opens the popup.
-- **An evening with many players:** **Who's next?** lines them up with a tap on each tile, and **Play now** brings the next one on. [The line goes round by itself.](https://dennis-otto.github.io/player-switch-for-autodarts/help.html#who-is-next)
+- **An evening with many players:** **Who's next?** lines them up with a tap on each tile, and **Play now** brings the next one on. [The line goes round by itself, or the winner stays on.](https://dennis-otto.github.io/player-switch-for-autodarts/help.html#who-is-next)
 - **With many accounts:** from nine on, just type a name to find a player.
 - **Your way:** **Settings** in the popup moves the button to another corner or hides it, orders the tiles and changes the shortcuts.
 

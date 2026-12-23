@@ -8,9 +8,13 @@ import {
   type Diagnostics,
 } from "../src/diagnostics.ts";
 import { REFRESH_PERIOD_MINUTES, RETRY_MS } from "../src/health.ts";
-import { LINE_KEY } from "../src/line.ts";
+import { LINE_KEY, LINE_LASTS_MS, NO_LINE } from "../src/line.ts";
 import { SEATS_KEY } from "../src/lobby.ts";
-import type { PlayersView, VenueAccount } from "../src/messages.ts";
+import type {
+  PageButtonView,
+  PlayersView,
+  VenueAccount,
+} from "../src/messages.ts";
 import { SETTINGS_KEY } from "../src/page.ts";
 import { SIGN_IN_FORM } from "../src/signin.ts";
 import {
@@ -462,6 +466,7 @@ test("the content script may ask what its button shows, but never sees or change
   assert.deepEqual(reply, {
     settings: { showButton: true, corner: "bottom-right" },
     player: { name: "ada", picture: null, initial: "A" },
+    next: null,
     reportActivity: false,
   });
 });
@@ -1597,6 +1602,7 @@ test("a change of the settings, the accounts or the venue mode redraws the butto
       view: {
         settings: { showButton: false, corner: "top-left" },
         player: null,
+        next: null,
         reportActivity: false,
       },
     },
@@ -2486,7 +2492,7 @@ async function lineUp(
   fake: FakeBrowser,
   ...ids: string[]
 ): Promise<PlayersView["line"]> {
-  let line: PlayersView["line"] = { waiting: [], on: [] };
+  let line: PlayersView["line"] = NO_LINE;
   for (const id of ids) {
     const reply = await popup(fake, { action: "line", id, waits: true });
     assert.equal(reply.ok, true);
@@ -2501,12 +2507,13 @@ test("the players line up for the board, and the line goes round with each turn"
   fake.addTab();
   await started(fake);
   const first = await popup(fake, { action: "view" });
-  assert.deepEqual(first.view.line, { waiting: [], on: [] });
+  assert.deepEqual(first.view.line, NO_LINE);
 
   // Ada plays, so the line that starts is hers as well.
   assert.deepEqual(await lineUp(fake, "bob", "cy", "dee"), {
     waiting: ["bob", "cy", "dee"],
     on: ["ada"],
+    stays: [],
   });
   // Bob is at the bar: "Later" sends him to the end, and Cy is next.
   assert.deepEqual((await lineUp(fake, "bob")).waiting, ["cy", "dee", "bob"]);
@@ -2515,20 +2522,22 @@ test("the players line up for the board, and the line goes round with each turn"
   assert.deepEqual(turn.view.line, {
     waiting: ["dee", "bob", "ada"],
     on: ["cy"],
+    stays: [],
   });
   // Ada looks at her statistics out of turn, and nobody loses a place.
   const peek = await popup(fake, { action: "switch", id: "ada" });
   assert.deepEqual(peek.view.line, turn.view.line);
 
-  // The ids alone, in the storage that the browser empties as it closes.
-  assert.deepEqual(fake.sessionArea.data.get(LINE_KEY), {
+  // The ids alone, in the storage that outlives a crash of the browser.
+  assert.deepEqual(fake.local.data.get(LINE_KEY), {
     ...turn.view.line,
     changedAt: fake.clock,
   });
   const left = await popup(fake, { action: "line", id: "bob", waits: false });
   assert.deepEqual(left.view.line.waiting, ["dee", "ada"]);
   const empty = await popup(fake, { action: "emptyLine" });
-  assert.deepEqual(empty.view.line, { waiting: [], on: [] });
+  assert.deepEqual(empty.view.line, NO_LINE);
+  assert.equal(fake.local.data.has(LINE_KEY), false);
   await popup(fake, { action: "switch", id: "bob" });
   assert.deepEqual(
     (await popup(fake, { action: "view" })).view.line,
@@ -2544,7 +2553,11 @@ test("the next player joins the lobby on the page, and the ones of the lobby bef
   await lineUp(fake, "bob", "cy");
 
   const joined = await popup(fake, { action: "join", id: "bob" });
-  assert.deepEqual(joined.view.line, { waiting: ["cy"], on: ["ada", "bob"] });
+  assert.deepEqual(joined.view.line, {
+    waiting: ["cy"],
+    on: ["ada", "bob"],
+    stays: [],
+  });
   // Dee joins without having lined up: the line stays as it is.
   const guest = await popup(fake, { action: "join", id: "dee" });
   assert.deepEqual(guest.view.line, joined.view.line);
@@ -2552,7 +2565,130 @@ test("the next player joins the lobby on the page, and the ones of the lobby bef
   // Ada stays on and opens the next lobby, which Cy joins: Bob waits behind.
   fake.addTab({ url: lobbyPage(fake.autodarts.openLobby("ada")) });
   const next = await popup(fake, { action: "join", id: "cy" });
-  assert.deepEqual(next.view.line, { waiting: ["bob"], on: ["ada", "cy"] });
+  assert.deepEqual(next.view.line, {
+    waiting: ["bob"],
+    on: ["ada", "cy"],
+    stays: [],
+  });
+});
+
+test("the winner stays on, and is next again once the next player has come on", async () => {
+  const fake = browser();
+  await fourPlayers(fake);
+  fake.addTab({ url: lobbyPage(fake.autodarts.openLobby("ada")) });
+  await started(fake);
+  await lineUp(fake, "bob", "cy", "dee");
+  await popup(fake, { action: "join", id: "bob" });
+
+  // Bob won: a tap says so, and another one would take it back.
+  const wrong = await popup(fake, { action: "stays", id: "ada", stays: true });
+  assert.deepEqual(wrong.view.line.stays, ["ada"]);
+  await popup(fake, { action: "stays", id: "ada", stays: false });
+  const won = await popup(fake, { action: "stays", id: "bob", stays: true });
+  assert.deepEqual(won.view.line, {
+    waiting: ["cy", "dee"],
+    on: ["ada", "bob"],
+    stays: ["bob"],
+  });
+  const turn = await popup(fake, { action: "switch", id: "cy" });
+  assert.deepEqual(turn.view.line, {
+    waiting: ["bob", "dee", "ada"],
+    on: ["cy"],
+    stays: [],
+  });
+});
+
+test("the next player whose session has ended comes on with a sign-in, and that is their turn", async () => {
+  for (const way of ["by itself", "in the popup", "Save account"]) {
+    const fake = browser();
+    await fourPlayers(fake);
+    const tab = fake.addTab();
+    await started(fake);
+    await lineUp(fake, "bob", "cy");
+    if (way === "Save account") {
+      // Bob signed in on the page while nobody waited for a new account.
+      fake.pageToken = null;
+      await popup(fake, { action: "view" });
+    } else {
+      await popup(fake, { action: "signout" });
+    }
+    fake.pageToken = fake.autodarts.issue("bob");
+    if (way === "by itself") {
+      fake.tabs.onUpdated.fire(tab.id, { status: "complete" }, tab);
+      await until(() => fake.badge.text === "✓", "the check mark");
+    }
+    const { view } = await popup(fake, {
+      action: way === "Save account" ? "adopt" : "view",
+    });
+    assert.deepEqual(
+      view.line,
+      { waiting: ["cy", "ada"], on: ["bob"], stays: [] },
+      way,
+    );
+  }
+});
+
+test("the button in the page names the next player, and forgets them with the line", async () => {
+  const fake = browser();
+  await fourPlayers(fake);
+  fake.addTab();
+  await started(fake);
+  const next = async () =>
+    (
+      (await fake.send({ type: "button" }, { id: EXTENSION_ID, url: PLAY }))
+        .reply as PageButtonView
+    ).next;
+  assert.equal(await next(), null);
+  fake.told.length = 0;
+  await lineUp(fake, "bob", "cy");
+  assert.equal(await next(), "bob");
+  // Every Autodarts tab hears of it.
+  await until(
+    () =>
+      fake.told.some(
+        ({ message }) =>
+          message.action === "button" && message.view.next === "bob",
+      ),
+    "the redraw",
+  );
+  // Whoever plays on the page is there already.
+  await popup(fake, { action: "switch", id: "bob" });
+  assert.equal(await next(), "cy");
+  fake.pageToken = null;
+  await popup(fake, { action: "view" });
+  assert.equal(await next(), "cy");
+  fake.clock += LINE_LASTS_MS;
+  assert.equal(await next(), null);
+});
+
+test("the line of another evening and of a removed account leaves the storage with the next look", async () => {
+  const fake = browser();
+  await fourPlayers(fake);
+  fake.addTab();
+  await started(fake);
+  await lineUp(fake, "bob", "cy");
+  const before = fake.clock;
+  fake.clock += 1000;
+  await popup(fake, { action: "removeAccount", id: "bob" });
+  // A removal is no change of the players: the line lasts no longer for it.
+  assert.deepEqual(fake.local.data.get(LINE_KEY), {
+    waiting: ["cy"],
+    on: ["ada"],
+    stays: [],
+    changedAt: before,
+  });
+  fake.clock = before + LINE_LASTS_MS;
+  const { view } = await popup(fake, { action: "view" });
+  assert.deepEqual(view.line, NO_LINE);
+  assert.equal(fake.local.data.has(LINE_KEY), false);
+
+  // Nor does a line that everybody left one after the other leave anything behind.
+  await lineUp(fake, "cy");
+  for (const id of ["cy", "ada"]) {
+    assert.equal(fake.local.data.has(LINE_KEY), true);
+    await popup(fake, { action: "line", id, waits: false });
+  }
+  assert.equal(fake.local.data.has(LINE_KEY), false);
 });
 
 test("a join while no saved account plays on the page moves the line as well", async () => {
@@ -2565,7 +2701,11 @@ test("a join while no saved account plays on the page moves the line as well", a
   await lineUp(fake, "bob", "cy");
   const joined = await popup(fake, { action: "join", id: "bob" });
   assert.equal(joined.joined, "bob");
-  assert.deepEqual(joined.view.line, { waiting: ["cy"], on: ["bob"] });
+  assert.deepEqual(joined.view.line, {
+    waiting: ["cy"],
+    on: ["bob"],
+    stays: [],
+  });
 });
 
 test("the house account keeps the display between two players and no place in the line", async () => {
@@ -2577,6 +2717,7 @@ test("the house account keeps the display between two players and no place in th
   assert.deepEqual(await lineUp(fake, "bob", "cy"), {
     waiting: ["bob", "cy"],
     on: [],
+    stays: [],
   });
 });
 
@@ -2589,7 +2730,11 @@ test("a removed account leaves the line, and the one after it is next", async ()
   const removed = await popup(fake, { action: "removeAccount", id: "bob" });
   assert.deepEqual(removed.view.line.waiting, ["cy", "dee"]);
   const turn = await popup(fake, { action: "switch", id: "cy" });
-  assert.deepEqual(turn.view.line, { waiting: ["dee", "ada"], on: ["cy"] });
+  assert.deepEqual(turn.view.line, {
+    waiting: ["dee", "ada"],
+    on: ["cy"],
+    stays: [],
+  });
 });
 
 test("a line that can't be read or written holds up no switch", async () => {
@@ -2598,10 +2743,10 @@ test("a line that can't be read or written holds up no switch", async () => {
   fake.addTab();
   await started(fake);
   await lineUp(fake, "bob");
-  fake.sessionArea.failing.get = true;
+  fake.local.failingKey = LINE_KEY;
   const turn = await popup(fake, { action: "switch", id: "bob" });
   assert.equal(turn.ok, true);
-  assert.deepEqual(turn.view.line, { waiting: [], on: [] });
+  assert.deepEqual(turn.view.line, NO_LINE);
   assert.equal((await accounts(fake)).activeId, "bob");
   assert.ok(
     fake.logs.includes("Player Switch: moving the line at the board failed."),

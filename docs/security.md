@@ -44,10 +44,11 @@ and never leaves it except to Autodarts itself:
   ids of the last eight lobbies, of the accounts that the extension seated in
   each and of the one that played on the page then, for "In the lobby" on their tiles
   and **Seat all again** in the next lobby. It holds no token and no name.
-- **Who waits for the board,** in `chrome.storage.session`, once the players line up:
-  the ids of the accounts in the line and of those who came on last, and when it last
-  changed ([decision 0423](decisions/0423-line-the-players-up-for-the-board.md)). It
-  holds no token and no name, and counts for nothing after eight hours.
+- **Who waits for the board,** once the players line up: the ids of the accounts in the
+  line, of those who came on last and of those who stay on, and when it last changed
+  ([decision 0427](decisions/0427-let-a-person-say-who-stays-on.md)). It holds no token
+  and no name. It counts for nothing after eight hours, and the next look at the players
+  deletes it then.
 - **Whom the boards of each account are shared with,** as Autodarts last answered for
   it: the ids of the boards, of their owners and of the accounts that they are shared
   with, for **No board shared** on a tile, never the name of a board, its address or
@@ -163,8 +164,8 @@ as `extension/lib/content.js`.
    page, so the scripts of the page can't read the accounts out of it, and it sits in
    a closed shadow root. Only that page is web-accessible, and only for
    `play.autodarts.com`. The content script in the page learns only the name and
-   picture of the player on the button, never a token or a password, and can't read
-   the storage ([in Firefox](#firefox) it can). The service worker takes a request to see or change the accounts only
+   picture of the player on the button and the name of the next one at the board, never a
+   token or a password, and can't read the storage ([in Firefox](#firefox) it can). The service worker takes a request to see or change the accounts only
    from a page of this extension, by the id and the address of the sender, not from
    the content script, which may only ask what its button shows. The content script
    in turn takes requests only from this extension, and writes only a token into the
@@ -324,7 +325,7 @@ stored data is ready for that:
 | A page that starts renews its session while the extension parks it | With no tab that answers, the extension opens or reloads one and waits until the page has renewed the session it started with, so it parks the fresh token of the player before and not a spent one. In every case it reads the token right before it sends it, and a token that Autodarts refuses while the page holds a newer one counts for nothing: it then asks with the newer one |
 | Someone signs in as another account right in the page, and a tap saves that session under the tile of the player before, who then plays under the wrong name | Only Autodarts can say whose a token is, so a switch or a sign-out renews the token of the page once as it leaves the page, and parks the fresh token with the account that Autodarts names. The player who was signed out shows that they need a new sign-in. A session of an account without a tile isn't saved, as a sign-in is saved only with a tap. Without an answer from Autodarts, the page stays as it is |
 | The extension sees more of the browser than it needs | It asks for no `tabs` permission: it finds the Autodarts tabs through its host access and asks only for them, and the browser gives it the address and title of no other tab |
-| The scripts of the Autodarts page read the saved accounts out of the switcher | The switcher is a page of the extension in a frame of another origin, inside a closed shadow root; the content script gets only the player on the button from the service worker |
+| The scripts of the Autodarts page read the saved accounts out of the switcher | The switcher is a page of the extension in a frame of another origin, inside a closed shadow root; the content script gets only the player on the button and the name of the next one at the board from the service worker |
 | A script of the Autodarts page changes the address of the tab, so a join seats a player in another lobby | Only a page of the extension can ask for a join, in the venue mode behind the PIN of that player; the worker reads the lobby from the address that the browser reports, the token never reaches the page, and the player only takes a seat in a lobby, at the board of the display, nothing else ([decision 0016](decisions/0016-join-a-lobby-with-a-parked-session.md)) |
 | A switch during a match ends it by surprise | On a match page, the service worker refuses a switch or a sign-out until the person confirms, before it spends a token |
 | A change adds a permission or a host, and after the update Chrome disables the extension on a kiosk display until someone accepts the new warning | `scripts/check-extension.mjs` fails `scripts/check.sh` unless `store/permissions.json` allows the permission with its reason and the store listing of every language justifies it. It also refuses `externally_connectable`, optional permissions, a content script in the world of the page and a content security policy that runs scripts from elsewhere |

@@ -14,8 +14,10 @@ import {
   linedUpText,
   lockedText,
   matchQuestion,
+  mayStay,
   mustUnlock,
   namesOf,
+  nextStep,
   nextUp,
   offersLine,
   pinQuestion,
@@ -71,7 +73,7 @@ const VIEW: PlayersView = {
   updateHint: false,
   lobby: null,
   signIn: false,
-  line: { waiting: [], on: [] },
+  line: { waiting: [], on: [], stays: [] },
 };
 
 test("the status line names each problem, and says nothing once a request went through", () => {
@@ -754,8 +756,11 @@ test("a new lobby offers to seat the players of the one before again, those who 
   assert.deepEqual(ids({ lobby: { seated: [], group: [] } }), []);
   assert.deepEqual(ids({ lobby: null }), []);
   // Someone waits for the board: the next of them takes the seat, not the same group.
-  assert.deepEqual(ids({ line: { waiting: ["c"], on: ["a"] } }), []);
-  assert.deepEqual(ids({ line: { waiting: [], on: ["a"] } }), ["b", "c"]);
+  assert.deepEqual(ids({ line: { waiting: ["c"], on: ["a"], stays: [] } }), []);
+  assert.deepEqual(ids({ line: { waiting: [], on: ["a"], stays: [] } }), [
+    "b",
+    "c",
+  ]);
 
   assert.equal(namesOf([{ name: "Bob" }, { name: "Cy" }], "en"), "Bob and Cy");
   assert.equal(namesOf([{ name: "Bob" }, { name: "Cy" }], "de"), "Bob und Cy");
@@ -813,7 +818,11 @@ test("the next player of the line is the first who isn't at the board, with thos
     const found = nextUp({ ...VIEW, profiles, ...view });
     return found && [found.next.id, found.behind.map(({ id }) => id)];
   };
-  const waiting = (...ids: string[]) => ({ waiting: ids, on: ["a"] });
+  const waiting = (...ids: string[]) => ({
+    waiting: ids,
+    on: ["a"],
+    stays: [],
+  });
 
   assert.equal(up({}), null);
   assert.deepEqual(up({ line: waiting("d") }), ["d", []]);
@@ -832,7 +841,7 @@ test("the players can line up from three accounts on, and as long as anyone wait
   const offers = (accounts: number, waiting: string[] = []) =>
     offersLine({
       profiles: Array.from({ length: accounts }, () => ada),
-      line: { waiting, on: [] },
+      line: { waiting, on: [], stays: [] },
     });
   assert.equal(offers(LINE_FROM - 1), false);
   assert.equal(offers(LINE_FROM), true);
@@ -846,7 +855,7 @@ test("while the players line up, a tile shows the place alone and whether it is 
     now: NOW,
     language: "en",
     t,
-    line: { waiting: ["x", "a"], on: ["b"] },
+    line: { waiting: ["x", "a"], on: ["b"], stays: [] },
   };
   const place = { text: "linePlace: 2", kind: "line" };
   const chipOf = (profile: PlayerView, liningUp?: boolean) => {
@@ -876,8 +885,55 @@ test("while the players line up, a tile shows the place alone and whether it is 
   assert.deepEqual(chipOf({ ...ada, active: true }), [playing, null]);
 });
 
+test("of those who played together, one may stay on while someone waits, but not before their match", () => {
+  const player = (id: string, change: Partial<PlayerView> = {}) => ({
+    ...ada,
+    id,
+    ...change,
+  });
+  const profiles = [
+    player("a", { active: true }),
+    player("b"),
+    player("c"),
+    player("d"),
+  ];
+  const line = { waiting: ["d"], on: ["b", "a"], stays: ["b"] };
+  const may = (view: Partial<PlayersView>) =>
+    mayStay({ ...VIEW, profiles, line, ...view }).map(
+      ({ player: { id }, stays }) => [id, stays],
+    );
+  const played = [
+    ["b", true],
+    ["a", false],
+  ];
+  // In the order in which they came on.
+  assert.deepEqual(may({}), played);
+  // The next lobby, where only the one on the page sits yet.
+  assert.deepEqual(may({ lobby: { seated: [], group: [] } }), played);
+  // Both sit in the lobby: their match is still to come.
+  assert.deepEqual(may({ lobby: { seated: ["b"], group: [] } }), []);
+  // One came on alone, or the other one's account is gone, or nobody waits.
+  assert.deepEqual(may({ line: { ...line, on: ["a"] } }), []);
+  assert.deepEqual(may({ line: { ...line, on: ["a", "gone"] } }), []);
+  assert.deepEqual(may({ line: { ...line, waiting: [] } }), []);
+});
+
+test("the next player comes on with a switch, with a seat in the lobby, or signs in again first", () => {
+  const step = (view: Partial<PlayersView>, next: PlayerView = ada) =>
+    nextStep({ next, behind: [] }, { ...VIEW, ...view }, t);
+  const lobby = { seated: [], group: [] };
+  assert.deepEqual(step({}), { kind: "switch", text: "playNow" });
+  assert.deepEqual(step({ lobby }), { kind: "join", text: "joinLobby" });
+  const signedOut = { ...ada, needsSignIn: true };
+  assert.deepEqual(step({ lobby }, signedOut), {
+    kind: "signIn",
+    text: "signInNow",
+  });
+  assert.equal(step({ signIn: true }, signedOut), null);
+});
+
 test("a tap while the players line up is answered with the place of the player", () => {
-  const line = { waiting: ["b", "a"], on: ["c"] };
+  const line = { waiting: ["b", "a"], on: ["c"], stays: [] };
   assert.equal(linedUpText(ada, line, t), "lineWaits: Ada, 2");
   assert.equal(linedUpText({ id: "c", name: "Cy" }, line, t), "lineOn: Cy");
   assert.equal(linedUpText({ id: "d", name: "Dee" }, line, t), "lineLeft: Dee");

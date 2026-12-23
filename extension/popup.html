@@ -30,11 +30,19 @@
       </section>
 
       <section id="next" aria-labelledby="next-label" hidden>
-        <p id="next-who"><span id="next-label" data-i18n="upNext">Up next</span> <strong id="next-name"></strong></p>
+        <p id="next-who"><span id="next-label" data-i18n="upNext">Up next</span> <strong id="next-name"></strong> <span id="next-warning" class="chip warn" data-i18n="needsSignIn" hidden>Sign in again</span></p>
         <p id="next-behind" hidden></p>
         <div class="next-actions">
           <button type="button" id="play-next" class="primary" aria-describedby="next-name"></button>
-          <button type="button" id="later" class="link" aria-describedby="next-name" data-i18n="later">Later</button>
+          <div class="next-absent">
+            <button type="button" id="later" class="link" aria-describedby="next-name" data-i18n="later">Later</button>
+            <button type="button" id="gone" class="link" aria-describedby="next-name" data-i18n="gone">Has left</button>
+          </div>
+        </div>
+        <!-- biome-ignore lint/a11y/useSemanticElements: the players who may stay on are toggles and no form; a fieldset would bring a frame, a padding and a minimum width of its own. -->
+        <div id="stays" role="group" aria-labelledby="stays-label" hidden>
+          <span id="stays-label" data-i18n="staysLabel">Stays on:</span>
+          <span id="stays-buttons"></span>
         </div>
       </section>
 
