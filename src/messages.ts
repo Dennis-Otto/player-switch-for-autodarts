@@ -60,8 +60,11 @@ export type PlayersAction =
    * only with the person's yes.
    */
   | { readonly action: "adopt" }
-  /** Signs the page out for a new account, which is saved as it signs in. */
-  | { readonly action: "signout" }
+  /**
+   * Signs the page out for a new account, which is saved as it signs in, or for the player
+   * `id`, who has to sign in again.
+   */
+  | { readonly action: "signout"; readonly id?: string }
   /** Opens Autodarts, or shows its tab. */
   | { readonly action: "openPage" }
   /** Stops waiting for a new account. */
@@ -231,6 +234,11 @@ export interface PlayerView extends ProfileView {
 /** What the popup and the switcher show. */
 export interface PlayersView extends View {
   profiles: PlayerView[];
+  /**
+   * While `adding` waits for a sign-in after "Sign in now": the name of that player, or null
+   * for a new one.
+   */
+  addingFor: string | null;
   /**
    * Whether a manager PIN guards "Manage accounts"; the account whose player may give it
    * a PIN of their own without the manager, below its tile: the one that plays on the
@@ -412,7 +420,9 @@ function extrasFit(fields: Fields): boolean {
     optional(fields, "managerPin", isString) &&
     optional(fields, "pin", isString) &&
     optional(fields, "confirmed", isBoolean) &&
-    optional(fields, "byItself", isBoolean)
+    optional(fields, "byItself", isBoolean) &&
+    // Of a "signout"; every other action that names an account needs it.
+    optional(fields, "id", isString)
   );
 }
 

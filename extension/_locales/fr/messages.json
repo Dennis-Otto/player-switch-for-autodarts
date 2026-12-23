@@ -72,6 +72,10 @@
   "addingText": {
     "message": "Connectez-vous sur Autodarts avec le nouveau joueur. Le compte est enregistré automatiquement."
   },
+  "addingFor": {
+    "message": "En attente de la connexion de $NAME$ sur Autodarts. La session est ensuite enregistrée automatiquement.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
   "savedAccount": {
     "message": "Le compte de $NAME$ est enregistré. Autodarts lui montre la cible d'une autre personne dès que son propriétaire la partage avec $USERNAME$.",
     "placeholders": {
@@ -207,6 +211,9 @@
   },
   "joinLobby": {
     "message": "Rejoindre le lobby"
+  },
+  "joinToo": {
+    "message": "Rejoindre aussi"
   },
   "joinLobbyAs": {
     "message": "Rejoindre le lobby en tant que $NAME$",

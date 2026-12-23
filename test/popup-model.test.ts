@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import type { PlayersView, PlayerView } from "../src/messages.ts";
 import {
+  addingText,
   answered,
   BOARD_HELP,
   FILTER_FROM,
@@ -70,6 +71,7 @@ const VIEW: PlayersView = {
   profiles: [],
   unsaved: false,
   adding: false,
+  addingFor: null,
   venue: { manager: false, protectable: null, removable: null },
   updateHint: false,
   lobby: null,
@@ -929,14 +931,48 @@ test("the next player comes on with a switch, with a seat in the lobby, or signs
   const step = (view: Partial<PlayersView>, next: PlayerView = ada) =>
     nextStep({ next, behind: [] }, { ...VIEW, ...view }, t);
   const lobby = { seated: [], group: [] };
-  assert.deepEqual(step({}), { kind: "switch", text: "playNow" });
-  assert.deepEqual(step({ lobby }), { kind: "join", text: "joinLobby" });
+  assert.deepEqual(step({}), {
+    kind: "switch",
+    text: "playNow",
+    quiet: false,
+  });
+  assert.deepEqual(step({ lobby }), {
+    kind: "join",
+    text: "joinLobby",
+    quiet: false,
+  });
   const signedOut = { ...ada, needsSignIn: true };
   assert.deepEqual(step({ lobby }, signedOut), {
     kind: "signIn",
     text: "signInNow",
+    quiet: false,
   });
   assert.equal(step({ signIn: true }, signedOut), null);
+});
+
+test("the seat of the next player steps back once as many sit in the lobby as in the one before", () => {
+  const player = (id: string, active = false) => ({ ...ada, id, active });
+  const profiles = [player("host", true), player("b"), player("c"), ada];
+  const quiet = (seated: string[], group: string[]) =>
+    nextStep(
+      { next: ada, behind: [] },
+      { ...VIEW, profiles, lobby: { seated, group } },
+      t,
+    )?.quiet;
+  // A singles before: the one who plays on the page and one more fill it.
+  assert.equal(quiet([], ["host", "c"]), false);
+  assert.equal(quiet(["b"], ["host", "c"]), true);
+  // Three of a match for three, and a seat of an account that is gone counts for nobody.
+  assert.equal(quiet(["b"], ["host", "b", "c"]), false);
+  assert.equal(quiet(["b", "gone"], ["host", "b", "c"]), false);
+  assert.equal(quiet(["b", "c"], ["host", "b", "c"]), true);
+  // The first lobby of an evening: nobody knows how many play.
+  assert.equal(quiet(["b"], []), false);
+});
+
+test("the notice of a sign-in names the player who signs in again", () => {
+  assert.equal(addingText(VIEW, t), "addingText");
+  assert.equal(addingText({ addingFor: "Ada" }, t), "addingFor: Ada");
 });
 
 test("a tap while the players line up is answered with the place of the player", () => {

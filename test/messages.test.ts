@@ -15,6 +15,7 @@ test("readRequest takes every request that the pages and the content script send
     { type: "popup", action: "fill", id: "a", pin: "1234" },
     { type: "popup", action: "adopt" },
     { type: "popup", action: "signout", confirmed: false },
+    { type: "popup", action: "signout", id: "a" },
     { type: "popup", action: "openPage" },
     { type: "popup", action: "stopAdding" },
     { type: "popup", action: "line", id: "a", waits: true },

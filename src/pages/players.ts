@@ -19,7 +19,12 @@
  * PIN, or to remove it with that PIN, without the manager (decision 0018).
  */
 import type { PlayersView } from "../messages.ts";
-import { showsEmpty, showsFillHint, stayText } from "../popup-model.ts";
+import {
+  addingText,
+  showsEmpty,
+  showsFillHint,
+  stayText,
+} from "../popup-model.ts";
 import { find, t, translate } from "./dom.ts";
 import { language } from "./language.ts";
 import { mountList, type PlayersList } from "./list.ts";
@@ -61,6 +66,7 @@ export function mountPlayers({
   // "Open Autodarts", which only the popup has: the switcher is in an Autodarts page.
   const openPageButton = document.querySelector<HTMLElement>("#open-page");
   const adding = find("#adding");
+  const addingWords = find("#adding p");
 
   // Each part gets the ones that it needs; a part that comes later is asked by its name.
   const requests = createRequests({ render, itemOf: (id) => list.itemOf(id) });
@@ -85,6 +91,7 @@ export function mountPlayers({
       list.draw();
       unsaved.hidden = !view.unsaved;
       adding.hidden = !view.adding;
+      addingWords.textContent = addingText(view, t);
       updateHint.hidden = !view.updateHint;
       if (fillHint !== null) {
         fillHint.hidden = !showsFillHint(view);

@@ -84,6 +84,8 @@
   /** @type {string[]} */
   const seated = [];
   const grouped = setup.get("group") === "1";
+  // The lobby before was a singles of the first two.
+  const singles = setup.get("group") === "singles";
   // Who waits for the board, the accounts after those who came on last.
   const waits = Number(setup.get("line") ?? 0) || 0;
   const cameOn = Number(setup.get("on") ?? 1) || 1;
@@ -194,6 +196,8 @@
   });
   // True after "Add account", until the next sign-in or "Cancel".
   let adding = false;
+  /** @type {string | null} */
+  let addingFor = null;
 
   /**
    * The view of worker.ts: the active account renews in the page, not here.
@@ -221,6 +225,7 @@
       ),
       unsaved: false,
       adding,
+      addingFor: adding ? addingFor : null,
       // The player who plays protects an account without a PIN, and removes one with a
       // PIN, as in worker.ts; the made-up accounts are all guests, none the house account.
       venue: {
@@ -233,7 +238,9 @@
       lobby: lobby
         ? {
             seated: [...seated],
-            group: grouped ? accounts.map((account) => account.id) : [],
+            group: accounts
+              .slice(0, singles ? 2 : grouped ? undefined : 0)
+              .map((account) => account.id),
           }
         : null,
       signIn,
@@ -327,6 +334,7 @@
         return { ok: true, ended: true, view: view() };
       case "signout":
         adding = true;
+        addingFor = request.id === undefined ? null : demo(request.id).name;
         break;
       case "stopAdding":
         adding = false;

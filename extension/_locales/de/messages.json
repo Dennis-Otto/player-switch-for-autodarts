@@ -60,6 +60,10 @@
   "addingText": {
     "message": "Melde dich auf Autodarts mit dem neuen Spieler an. Das Konto wird von selbst gespeichert."
   },
+  "addingFor": {
+    "message": "Wartet, bis sich $NAME$ auf Autodarts anmeldet. Die Sitzung wird dann von selbst gespeichert.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
   "savedAccount": {
     "message": "$NAME$ ist gespeichert. Ein fremdes Board zeigt Autodarts erst, wenn sein Besitzer es mit $USERNAME$ teilt.",
     "placeholders": {
@@ -172,6 +176,9 @@
   "joinLobby": {
     "message": "Der Lobby beitreten",
     "description": "Die Schaltfläche unter der Kachel eines geparkten Spielers, solange Autodarts eine Lobby zeigt: Sie setzt diesen Spieler in die Lobby, und die Seite bleibt beim Spieler, der dort spielt."
+  },
+  "joinToo": {
+    "message": "Auch beitreten"
   },
   "joinLobbyAs": {
     "message": "Als $NAME$ der Lobby beitreten",

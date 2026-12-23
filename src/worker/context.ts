@@ -79,12 +79,21 @@ export interface Context {
    * Autodarts tab, which would end a match without asking, as a switch asks first.
    */
   noMatchRuns(): Promise<boolean>;
+  /**
+   * The account that signs in again on the page, as "Sign in now" noted it for the notice
+   * of the popup, or null for a new one; the browser forgets it as it closes.
+   */
+  signingIn(): Promise<string | null>;
+  noteSigningIn(id: string | null): Promise<void>;
   loadHealth(): Promise<Health>;
   loadSettings(): Promise<PageSettings>;
   loadVenue(): Promise<Venue>;
   /** Changes the venue settings: `change` gets the stored ones and answers the new ones. */
   changeVenue(change: (venue: Venue) => Venue): Promise<Venue>;
 }
+
+/** The key of the account that signs in again on the page, in `chrome.storage.session`. */
+const SIGNING_IN_KEY = "signingIn";
 
 /** Makes what the parts of the service worker share, on this browser. */
 export function createContext(api: ChromeApi, platform: Platform): Context {
@@ -226,6 +235,13 @@ export function createContext(api: ChromeApi, platform: Platform): Context {
     async noMatchRuns() {
       return !(await playTabs()).some((tab) => mustConfirm(tab.url, false));
     },
+    async signingIn() {
+      const { [SIGNING_IN_KEY]: id } = await api.storage.session.get([
+        SIGNING_IN_KEY,
+      ]);
+      return typeof id === "string" ? id : null;
+    },
+    noteSigningIn: (id) => api.storage.session.set({ [SIGNING_IN_KEY]: id }),
     async loadHealth() {
       const data = await api.storage.local.get([HEALTH_KEY]);
       return parseHealth(data[HEALTH_KEY]);

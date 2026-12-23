@@ -72,6 +72,10 @@
   "addingText": {
     "message": "Inicia sesión en Autodarts con el nuevo jugador. La cuenta se guarda sola."
   },
+  "addingFor": {
+    "message": "Esperando a que $NAME$ inicie sesión en Autodarts. La sesión se guarda después sola.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
   "savedAccount": {
     "message": "La cuenta de $NAME$ está guardada. Autodarts le muestra la diana de otra persona en cuanto su propietario la comparte con $USERNAME$.",
     "placeholders": {
@@ -207,6 +211,9 @@
   },
   "joinLobby": {
     "message": "Unirse al lobby"
+  },
+  "joinToo": {
+    "message": "Unirse también"
   },
   "joinLobbyAs": {
     "message": "Unirse al lobby como $NAME$",

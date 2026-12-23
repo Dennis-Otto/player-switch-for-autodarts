@@ -745,6 +745,37 @@ test("Add account says when Autodarts can't be reached, and the page stays signe
   assert.equal(state.addingUntil, null);
 });
 
+test("the notice of a sign-in names whoever signs in again, until they have, and nobody after Add account", async () => {
+  const fake = browser();
+  await twoPlayers(fake);
+  fake.addTab();
+  await started(fake);
+  const waitsFor = async (request: Record<string, unknown>) => {
+    const { view } = (await popup(fake, request)) as Reply & {
+      view: { adding: boolean; addingFor: string | null };
+    };
+    return [view.adding, view.addingFor];
+  };
+  assert.deepEqual(await waitsFor({ action: "signout", id: "bob" }), [
+    true,
+    "bob",
+  ]);
+  // The popup closed for the sign-in and opens again: it still knows who.
+  assert.deepEqual(await waitsFor({ action: "view" }), [true, "bob"]);
+  assert.deepEqual(await waitsFor({ action: "stopAdding" }), [false, null]);
+  assert.deepEqual(await waitsFor({ action: "signout" }), [true, null]);
+
+  // A record that can't be read or written costs the name alone.
+  fake.sessionArea.failing.set = true;
+  assert.deepEqual(await waitsFor({ action: "signout", id: "bob" }), [
+    true,
+    null,
+  ]);
+  fake.sessionArea.failing.set = false;
+  fake.sessionArea.failing.get = true;
+  assert.deepEqual(await waitsFor({ action: "view" }), [true, null]);
+});
+
 test("with no Autodarts tab and no answer, Add account leaves the popup open with the reason", async () => {
   const fake = browser();
   await twoPlayers(fake);

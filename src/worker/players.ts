@@ -48,14 +48,17 @@ export function createPlayers(
    * the lobby that the tab shows, with the accounts seated there.
    */
   async function popupView(tab: RequestTab): Promise<PlayersView> {
-    const [view, health, venue, lobby, settings, signIn] = await Promise.all([
-      readView(context.pageOf((await tab)?.id)),
-      context.loadHealth(),
-      context.loadVenue(),
-      lobbyView(tab),
-      context.loadSettings(),
-      signInTab(context),
-    ]);
+    const [view, health, venue, lobby, settings, signIn, signingIn] =
+      await Promise.all([
+        readView(context.pageOf((await tab)?.id)),
+        context.loadHealth(),
+        context.loadVenue(),
+        lobbyView(tab),
+        context.loadSettings(),
+        signInTab(context),
+        // The notice names nobody when this can't be read.
+        context.signingIn().catch(() => null),
+      ]);
     const playingNow = view.profiles.find((profile) => profile.active);
     return {
       ...view,
@@ -77,6 +80,9 @@ export function createPlayers(
       },
       updateHint: suggestsUpdate(health, view.profiles),
       lobby,
+      addingFor: view.adding
+        ? (view.profiles.find(({ id }) => id === signingIn)?.name ?? null)
+        : null,
       signIn: signIn !== null,
       line: await line.of(view.profiles),
     };
@@ -90,6 +96,7 @@ export function createPlayers(
       venue: { manager: false, protectable: null, removable: null },
       updateHint: false,
       lobby: null,
+      addingFor: null,
       signIn: false,
       line: NO_LINE,
     }));

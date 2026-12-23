@@ -325,9 +325,13 @@ async function signOut(
     () => signOutForNewAccount(deps),
     (outcome) => outcome.ok,
   );
-  return result.ok
-    ? { ok: true, page: true }
-    : { ok: false, reason: result.reason, page: true };
+  if (!result.ok) {
+    return { ok: false, reason: result.reason, page: true };
+  }
+  await context
+    .noteSigningIn(message.id ?? null)
+    .catch(context.logFailure("noting who signs in"));
+  return { ok: true, page: true };
 }
 
 /** Ends the session of an account at Autodarts and forgets the account. */

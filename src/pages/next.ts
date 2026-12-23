@@ -84,6 +84,7 @@ export function mountNext(requests: Requests, drawTiles: () => void): Next {
     step = next === null ? null : nextStep(next, view, t);
     playNextButton.hidden = step === null;
     playNextButton.textContent = step?.text ?? "";
+    playNextButton.classList.toggle("quiet", step?.quiet === true);
     drawStays(mayStay(view));
     const offered = offersLine({ profiles, line });
     lineButton.hidden = !offered;
@@ -138,9 +139,9 @@ export function mountNext(requests: Requests, drawTiles: () => void): Next {
   }
 
   /** Signs the page out for the sign-in of a player, and says who signs in there now. */
-  async function signOutFor({ name }: PlayerView): Promise<void> {
+  async function signOutFor({ id, name }: PlayerView): Promise<void> {
     requests.showStatus("");
-    const reply = await requests.send({ action: "signout" });
+    const reply = await requests.send({ action: "signout", id });
     if (reply !== undefined && "ok" in reply && reply.ok) {
       requests.showStatus(t("signInWaiting", name));
     }

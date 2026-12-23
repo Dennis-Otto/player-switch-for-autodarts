@@ -52,6 +52,7 @@ const NO_VIEW: PlayersView = {
   profiles: [],
   unsaved: false,
   adding: false,
+  addingFor: null,
   venue: { manager: false, protectable: null, removable: null },
   updateHint: false,
   lobby: null,

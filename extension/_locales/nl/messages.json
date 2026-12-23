@@ -72,6 +72,10 @@
   "addingText": {
     "message": "Log op Autodarts in met de nieuwe speler. Het account wordt vanzelf opgeslagen."
   },
+  "addingFor": {
+    "message": "Wacht tot $NAME$ inlogt op Autodarts. De sessie wordt dan vanzelf opgeslagen.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
   "savedAccount": {
     "message": "$NAME$ is opgeslagen. Autodarts toont het bord van iemand anders zodra de eigenaar het deelt met $USERNAME$.",
     "placeholders": {
@@ -207,6 +211,9 @@
   },
   "joinLobby": {
     "message": "Deelnemen aan de lobby"
+  },
+  "joinToo": {
+    "message": "Ook deelnemen"
   },
   "joinLobbyAs": {
     "message": "Deelnemen aan de lobby als $NAME$",

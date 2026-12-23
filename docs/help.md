@@ -455,6 +455,8 @@ With three saved accounts or more, the players can line up, in the popup or in t
 
 **The next player isn't there?** **Later** sends them to the end, and the one behind them is next. **Has left** takes them out of the line, as when they went home; for anybody else, tap their tile under **Who's next?**, and **Empty the line** starts over. A tap on the tile of the next player counts as their turn as well; anybody else who taps their own tile, such as for a look at their statistics, keeps their place. The house account of the [venue mode](shared-display.md#venue-mode) stays out of the line.
 
+**Two of you sit in the lobby already?** Once as many players sit there as in the lobby before, the button steps back and says **Join as well**: the next player waits for the match after it, or joins when you want to be one more this time. In the first lobby of an evening, the extension doesn't know how many of you play.
+
 **The winner stays on?** After a match between players of the line, their names stand below the next player, after **Stays on**. Tap the one who won, or both of a pair in a doubles: they play the next match as well, and the others wait at the end. The extension doesn't know who won, so nothing happens without that tap. If the winner played from the page, open the next lobby, and the next player joins it. If someone else won, bring the next player on with **Play now** and open a lobby: the winner is then the next to join it.
 
 **The next player has to sign in again?** Then the button beside their name says **Sign in now**. It signs the page out, and once they have signed in on Autodarts, they have had their turn.

@@ -160,6 +160,11 @@ test("an account whose session has died and that remembers no password has to si
   await popup.ready();
   await popup.expectStatus(display.t("signInWaiting", ALICE.name));
   await expectPlayer(page, null);
+  // The notice still says who signs in once the popup closed and opened again.
+  await popup.reopen();
+  await expect(popup.page.locator("#adding p")).toHaveText(
+    display.t("addingFor", ALICE.name),
+  );
   await display.signIn(page, ALICE);
   await popup.reopen();
   await popup.expectAccounts([ALICE, BOB], ALICE);
