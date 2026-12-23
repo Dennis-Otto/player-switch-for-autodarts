@@ -26,6 +26,11 @@ export const VENUE_KEY = "venue";
 export const LOCKOUT_KEY = "venueLockout";
 /** The key of the last input on the Autodarts page, in `chrome.storage.session`. */
 export const ACTIVITY_KEY = "venueActivity";
+/**
+ * The key of the notice before a return, in `chrome.storage.session`: when the display said
+ * that it returns in a minute, until someone uses it.
+ */
+export const NOTICE_KEY = "venueNotice";
 
 /** A PIN has 4 to 8 digits; the options page asks for 4 by default. */
 export const PIN_PATTERN = /^\d{4,8}$/;
@@ -50,6 +55,12 @@ export const GUEST_DAYS: readonly number[] = [3, 7, 14, 30, 90];
  * so a lobby that everyone walked away from still returns the display.
  */
 export const LOBBY_STRETCH = 3;
+
+/**
+ * How long a notice stands at least before the display returns: the worker looks once a
+ * minute, so the next look but a few seconds.
+ */
+export const NOTICE_MS = 45_000;
 
 /** How many wrong PINs in a row lock the PINs, and for how long. */
 export const MAX_FAILURES = 5;
@@ -559,6 +570,8 @@ export interface IdleInput {
   unsaved: boolean;
   /** The last input on the Autodarts page, or null when the worker knows of none yet. */
   lastActivity: number | null;
+  /** When the display said that it returns in a minute, or null when it didn't. */
+  noticedAt: number | null;
   now: number;
   /** A match runs in an Autodarts tab. */
   matchRunning: boolean;
@@ -572,8 +585,13 @@ export type IdleStep =
   | { kind: "off" }
   /** A match runs: it never ends by a return, and counts as input. */
   | { kind: "match" }
-  /** The break isn't long enough yet. */
+  /** The break isn't long enough yet, or the notice stands too short a time. */
   | { kind: "wait" }
+  /**
+   * The break is over in a minute: the display says so, and where it returns to, the
+   * account `house`, or null for a sign-out. Whoever is still there has a minute to say so.
+   */
+  | { kind: "notice"; house: string | null }
   /** The display is where it returns to already. */
   | { kind: "home" }
   /** Switch to the house account, which parks the session of the player before. */
@@ -591,6 +609,10 @@ export type IdleStep =
  * restart of the browser, the break starts now, and so it does when the clock went back
  * behind the last input. A house account that has to sign in again can't take over the
  * page, so the page signs out instead.
+ *
+ * No return comes without a notice a minute before: at the look before the break is over,
+ * or, when a computer slept through that one or a lobby closed, at the first look after it.
+ * An input takes the notice back, and the next break has one of its own.
  */
 export function idleTick(input: IdleInput): {
   step: IdleStep;
@@ -605,21 +627,32 @@ export function idleTick(input: IdleInput): {
   }
   const lastActivity = Math.min(input.lastActivity ?? now, now);
   const stretch = input.lobbyOpen ? LOBBY_STRETCH : 1;
-  if (now - lastActivity < venue.idleMinutes * stretch * MINUTE) {
+  const left = lastActivity + venue.idleMinutes * stretch * MINUTE - now;
+  if (left > MINUTE) {
     return { step: { kind: "wait" }, lastActivity };
   }
   const house = profiles.find(
     (profile) => profile.id === venue.house && !profile.needsSignIn,
   );
-  if (house !== undefined) {
+  const someone = unsaved || profiles.some((profile) => profile.active);
+  if (house === undefined ? !someone : house.active) {
+    return { step: { kind: left > 0 ? "wait" : "home" }, lastActivity };
+  }
+  const { noticedAt } = input;
+  if (noticedAt === null || noticedAt < lastActivity || noticedAt > now) {
     return {
-      step: house.active ? { kind: "home" } : { kind: "switch", id: house.id },
+      step: { kind: "notice", house: house?.id ?? null },
       lastActivity,
     };
   }
-  const someone = unsaved || profiles.some((profile) => profile.active);
+  if (left > 0 || now - noticedAt < NOTICE_MS) {
+    return { step: { kind: "wait" }, lastActivity };
+  }
   return {
-    step: someone ? { kind: "signout" } : { kind: "home" },
+    step:
+      house === undefined
+        ? { kind: "signout" }
+        : { kind: "switch", id: house.id },
     lastActivity,
   };
 }

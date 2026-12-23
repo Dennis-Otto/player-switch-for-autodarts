@@ -20,7 +20,10 @@
 //
 // While the venue mode returns the display after a break, the service worker asks it to
 // say when someone touches, clicks, scrolls or types on the page: only that it
-// happened, never where or what, and at most every 15 seconds.
+// happened, never where or what, and at most every 15 seconds. A minute before the display
+// returns, the worker has it show a notice with the button "I'm still here", in the same
+// shadow root; any input on the page takes the notice away, and so does the worker once
+// someone used the display elsewhere, such as in the popup.
 //
 // After an update of the extension, the service worker runs this script again in the
 // Autodarts tabs that are open, and the script of the version before loses its link to
@@ -30,6 +33,7 @@
 (() => {
   type PageRequest = import("./messages.ts").PageRequest;
   type PageButtonView = import("./messages.ts").PageButtonView;
+  type ReturnNotice = import("./messages.ts").ReturnNotice;
   type ButtonPlayer = import("./page.ts").ButtonPlayer;
   /** What opened the switcher: a tap or a click, or a key. */
   type OpenedBy = "pointer" | "keyboard";
@@ -40,6 +44,7 @@
     root: ShadowRoot;
     button: HTMLButtonElement;
     frame: HTMLIFrameElement | null;
+    notice: HTMLElement | null;
   }
 
   // The service worker can also run this script itself, in a tab that it picked by its
@@ -83,6 +88,12 @@
   // The inputs on the page that the venue mode counts, and how often it hears of them.
   const INPUTS = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
   const ACTIVITY_EVERY_MS = 15_000;
+  // How long the notice of a return stays at most: the display returns after a minute, and
+  // when it couldn't, as while Autodarts is out of reach, the notice goes all the same.
+  const NOTICE_LASTS_MS = 90_000;
+  // How long the notice still takes the taps after it went: a finger that lands on it lifts
+  // a moment later, and would press what lies below it on the page otherwise.
+  const NOTICE_LEAVES_MS = 500;
 
   const t = (key: string, substitution?: string) =>
     chrome.i18n.getMessage(key, substitution);
@@ -144,8 +155,8 @@
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  width: 56px;
-  height: 56px;
+  width: clamp(56px, 6vmin, 88px);
+  height: clamp(56px, 6vmin, 88px);
   margin: 0;
   padding: 0;
   overflow: hidden;
@@ -154,7 +165,7 @@
   background: #4f66f6;
   color: #ffffff;
   box-shadow: 0 4px 14px rgb(0 0 0 / 0.35);
-  font: 600 22px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: 600 clamp(22px, 2.4vmin, 36px)/1 system-ui, -apple-system, "Segoe UI", sans-serif;
   cursor: pointer;
   opacity: 0.88;
   touch-action: manipulation;
@@ -193,8 +204,8 @@
   object-fit: cover;
 }
 .button svg {
-  width: 28px;
-  height: 28px;
+  width: 50%;
+  height: 50%;
 }
 .frame {
   position: fixed;
@@ -209,7 +220,87 @@
   /* The same as the page in the frame, so that the browser keeps the frame see-through. */
   color-scheme: light dark;
 }
+/* In the middle of the edge that the button leaves free, above an open switcher as well,
+   and large enough to read and to hit from the board. */
+.notice {
+  position: fixed;
+  z-index: 2147483647;
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 28px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 20px 24px 24px;
+  overflow: hidden;
+  border: 2px solid #8ea2ff;
+  border-radius: 20px;
+  background: #14161d;
+  color: #eceef4;
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.55);
+  font: 400 clamp(17px, 2.4vmin, 32px)/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.notice.top {
+  top: max(16px, env(safe-area-inset-top));
+}
+.notice.bottom {
+  bottom: max(16px, env(safe-area-inset-bottom));
+}
+.notice.gone {
+  opacity: 0;
+}
+.notice p {
+  margin: 0;
+}
+.notice .question {
+  font-size: 1.25em;
+  font-weight: 650;
+}
+.notice button {
+  flex: 1 0 auto;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: clamp(56px, 8vmin, 96px);
+  padding: 8px 28px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: #8ea2ff;
+  color: #14161d;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.notice button:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+/* The minute as it runs out: a picture only, which a system without motion leaves out. */
+.notice .minute {
+  display: none;
+}
 @media (prefers-reduced-motion: no-preference) {
+  .notice {
+    transition: opacity 0.2s ease;
+  }
+  .notice .minute {
+    display: block;
+    position: absolute;
+    inset: auto 0 0;
+    height: 6px;
+    background: #8ea2ff;
+    transform-origin: left;
+    animation: minute 60s linear forwards;
+  }
+  @keyframes minute {
+    to {
+      transform: scaleX(0);
+    }
+  }
   .button {
     transition: opacity 0.15s ease, transform 0.15s ease;
   }
@@ -251,7 +342,7 @@
         toggleSwitcher(event.detail > 0 ? "pointer" : "keyboard"),
       );
       root.append(style, button);
-      ui = { host, root, button, frame: null };
+      ui = { host, root, button, frame: null, notice: null };
     }
     place();
     return ui;
@@ -415,6 +506,71 @@
     }
   }
 
+  /**
+   * Says that the display returns in a minute, and offers "I'm still here". It takes no
+   * focus: whoever types on the page goes on, and that input answers it. A screen reader
+   * reads it out at once.
+   */
+  function showNotice(notice: ReturnNotice): void {
+    const current = ensureUi();
+    current.notice?.remove();
+    const question = document.createElement("p");
+    question.className = "question";
+    question.textContent = t("returnQuestion");
+    const text = document.createElement("p");
+    text.textContent =
+      notice.house === null ? t("returnSignOut") : t("returnTo", notice.house);
+    const words = document.createElement("div");
+    words.append(question, text);
+    const stay = document.createElement("button");
+    stay.type = "button";
+    stay.textContent = t("stillHere");
+    // A tap or a key was seen on its way here (`noteInput`); the click of a screen reader
+    // comes without either.
+    stay.addEventListener("click", () => {
+      reportActivity();
+      hideNotice();
+    });
+    const minute = document.createElement("div");
+    minute.className = "minute";
+    const box = document.createElement("div");
+    box.className = `notice ${view.settings.corner.startsWith("bottom") ? "top" : "bottom"}`;
+    box.setAttribute("role", "alert");
+    box.append(words, stay, minute);
+    current.root.append(box);
+    current.notice = box;
+    setTimeout(() => {
+      if (ui?.notice === box) {
+        hideNotice();
+      }
+    }, NOTICE_LASTS_MS);
+  }
+
+  /** Takes the notice away; it still catches the tap that did it. */
+  function hideNotice(): void {
+    if (ui === null || ui.notice === null) {
+      return;
+    }
+    const box = ui.notice;
+    ui.notice = null;
+    // Out of sight and out of reach of a keyboard and a screen reader at once.
+    box.classList.add("gone");
+    box.setAttribute("aria-hidden", "true");
+    for (const button of box.querySelectorAll("button")) {
+      button.disabled = true;
+    }
+    setTimeout(() => box.remove(), NOTICE_LEAVES_MS);
+  }
+
+  /** An input on the page: someone is there, whatever the notice says. */
+  function noteInput(event: Event): void {
+    reportActivity();
+    // The button of the notice answers its own tap, once the finger lifts.
+    if (ui === null || event.target !== ui.host) {
+      hideNotice();
+    }
+  }
+
   /** Tells the worker that someone used the page, when the venue mode asks for it. */
   function reportActivity(): void {
     const now = Date.now();
@@ -435,7 +591,7 @@
   /** Takes the button and the switcher of this script, which was cut off, off the page. */
   function retire(): void {
     for (const type of INPUTS) {
-      window.removeEventListener(type, reportActivity, true);
+      window.removeEventListener(type, noteInput, true);
     }
     document.removeEventListener("fullscreenchange", place);
     if (ui !== null) {
@@ -469,7 +625,7 @@
     document.addEventListener("fullscreenchange", place);
     // Seen before the page itself sees them, and never held up: the page stays as fast.
     for (const type of INPUTS) {
-      window.addEventListener(type, reportActivity, {
+      window.addEventListener(type, noteInput, {
         capture: true,
         passive: true,
       });
@@ -545,6 +701,14 @@
         // The settings or the player changed.
         view = message.view;
         drawButton();
+        sendResponse({ ok: true });
+        return;
+      case "returning":
+        if (message.notice === null) {
+          hideNotice();
+        } else {
+          showNotice(message.notice);
+        }
         sendResponse({ ok: true });
         return;
       case "toggleSwitcher":

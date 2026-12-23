@@ -440,13 +440,42 @@ The extension seats the player with the session that it keeps parked for them, a
   <img src="images/diagrams/join-a-lobby.svg" alt="Join the lobby with a parked player: Ada plays on the page and opens a lobby on Autodarts at the board of the display. On that page, the tile of each parked player in the popup and in the switcher offers Join the lobby. A tap on Bob's, or later on Join again below his tile, renews his parked session and keeps the rotated token first. When his session is dead or Autodarts can't be reached, his tile says why and nothing else changes. Otherwise the extension reads the lobby with his own access token, which never reaches the page. When Bob sits there already, the popup says so and Autodarts gets no second seat. Otherwise the extension seats Bob at the board of the display. When Autodarts refuses the seat because the lobby is full, closed or started, the popup says so. Otherwise his tile says In the lobby, with Join again below it for when the host takes him out, the page stays with Ada without a switch or a reload, and the match counts for both accounts.">
 </picture>
 
+### Who is next at the board? {#who-is-next}
+
+With three saved accounts or more, the players can line up, in the popup or in the players on the Autodarts page:
+
+1. Tap **Who's next?** below the tiles, then each player who waits for the board, one after the other. The tile says **Waits: 1**, **Waits: 2** and so on; a second tap takes a player out again.
+2. Tap **Done**. The next player then stands above the tiles, with **Play now**: one tap brings them on, after their PIN if they have one. On a page with a lobby, the button says **Join the lobby** and seats them there.
+3. The line goes round by itself. Whoever comes on leaves it, and those who came on before wait at its end, so nobody lines up twice.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/line.dark.png">
+  <img src="images/line.png" alt="The players wait for the board, in the switcher on the Autodarts page: Mia Keller plays, and above the tiles stands Up next, Jonas Berg, then Lena Vogt and Sam Ortiz, with the buttons Play now and Later. The tiles of those who wait say Waits: 1 to Waits: 3.">
+</picture>
+
+**The next player isn't there?** **Later** sends them to the end, and the one behind them is next. A tap on the tile of the next player counts as their turn as well; anybody else who taps their own tile, such as for a look at their statistics, keeps their place. Someone who goes home leaves the line with a tap on their tile under **Who's next?**, and **Empty the line** starts over. The house account of the [venue mode](shared-display.md#venue-mode) stays out of the line.
+
+The extension only knows who came on, not who won: with other rules, such as the winner staying on, tap the tiles yourself. The line ends when the browser closes, and after eight hours without a change.
+
 ### Who can play under my account?
 
 Anyone at that display can switch to any account saved on it: it is made for a display that the people of a household, a club or a venue share and trust. In a club or a pub, the [venue mode](shared-display.md#venue-mode) gives your account a PIN that the display asks for before anyone plays under it. Leave a club, or play elsewhere from now on? Remove your account from the display, under **Manage accounts**. The [security design](security.md) lists what is kept and which risks remain.
 
+### Is anyone still here? {#still-here}
+
+> Is anyone still here?
+>
+> In a minute, this display returns to Club.
+>
+> In a minute, this display signs out.
+
+**What it means:** nobody used the Autodarts page for almost as long as the break that someone set under **Return after a break**. In a minute, the display [returns to the house account](#returned-after-break), or signs out when there is none.
+
+**What to do:** tap **I'm still here**, or anywhere on the page, or press any key. You play on, and the break starts anew. When the minute is over, your session stays parked, and a tap on your tile brings you back.
+
 ### The display switched to another player by itself {#returned-after-break}
 
-The [venue mode](shared-display.md#venue-mode) can return the display to a house account, or sign it out, after a break without a tap, a click or a key on the Autodarts page, so that the next games don't count for the player who left. It never interrupts a match: the break starts once the match has ended. A lobby that waits for players holds the display for three times the break. The player before keeps their session parked, and a tap brings them back. **Settings** → **For a club or pub** → **Return after a break** sets how long the break is, or turns it off.
+The [venue mode](shared-display.md#venue-mode) can return the display to a house account, or sign it out, after a break without a tap, a click or a key on the Autodarts page, so that the next games don't count for the player who left. It never interrupts a match: the break starts once the match has ended. A lobby that waits for players holds the display for three times the break. A minute before, the page [asks whether anyone is still there](#still-here). The player before keeps their session parked, and a tap brings them back. **Settings** → **For a club or pub** → **Return after a break** sets how long the break is, or turns it off.
 
 ### A guest's account is gone {#guest-left}
 

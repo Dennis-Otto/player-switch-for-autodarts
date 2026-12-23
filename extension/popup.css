@@ -305,6 +305,27 @@ body.managing .tile {
   cursor: default;
 }
 
+/* The player who comes on: their tile stays in full color while the others fade, and its
+   picture breathes until the page loads anew. */
+.profile.pending {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.profile.pending .tile {
+  opacity: 1;
+}
+
+.profile.pending .avatar {
+  animation: coming-on 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes coming-on {
+  to {
+    transform: scale(1.08);
+  }
+}
+
 body.managing .tile:hover {
   background: transparent;
 }
@@ -365,7 +386,8 @@ body.popup:not(:has(:focus-visible)) .key {
   color: var(--warn);
 }
 
-.chip.lobby {
+.chip.lobby,
+.chip.line {
   background: var(--accent-soft);
   color: var(--accent);
 }
@@ -471,8 +493,30 @@ body.popup:not(:has(:focus-visible)) .key {
 body.managing .join,
 body.managing .fill,
 body.managing .sign-in,
-body.managing .own {
+body.managing .own,
+body.lining-up .join,
+body.lining-up .fill,
+body.lining-up .sign-in,
+body.lining-up .own,
+body.lining-up .unshared {
   display: none;
+}
+
+/* While the players line up for the board, each tile is a toggle: the ones in the line
+   have the tint of the accent, besides their place on the chip. */
+.profile.in-line {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.profile.in-line .chip.line {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+/* The circle behind an initial has that tint itself, and would vanish in it. */
+.profile.in-line .avatar.initial {
+  background: var(--card);
 }
 
 /* Its one column is as wide as the card and never wider, whatever its texts ask for:
@@ -596,9 +640,8 @@ input:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  width: 100%;
+  flex: 1 1 auto;
   min-height: 44px;
-  margin-top: 12px;
   padding: 11px;
   border: 1px dashed var(--line);
   border-radius: 12px;
@@ -617,6 +660,75 @@ input:focus-visible {
 .plus {
   font-size: 18px;
   line-height: 1;
+}
+
+/* "Who's next?" and "Add account" below the tiles, side by side where both fit. */
+.ghosts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* "Done" and "Empty the line", in their place while the players line up. */
+.line-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 12px;
+}
+
+/* Who is next at the board, above the tiles: the name, who waits behind it, and the
+   button that brings the player on. */
+#next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  background: var(--accent-soft);
+}
+
+#next p {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+#next-label {
+  display: block;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#next-name {
+  font-size: 17px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+#next-behind {
+  color: var(--fg);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.next-actions {
+  display: flex;
+  flex: 1 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 8px;
+}
+
+.line-actions .primary,
+.next-actions .primary {
+  flex: 1 0 auto;
 }
 
 /* The players of the lobby before, whom a new one seats again with one tap: above the
@@ -651,8 +763,16 @@ input:focus-visible {
   width: 100%;
 }
 
-/* It steps aside while the accounts are managed, as "Join the lobby" below a tile does. */
-body.managing #group {
+/* They step aside while the accounts are managed, as "Join the lobby" below a tile does,
+   and while the players line up, when only the tiles and "Done" are of use. */
+body.managing #group,
+body.managing #next,
+body.managing #line,
+body.lining-up #group,
+body.lining-up #next,
+body.lining-up #unsaved,
+body.lining-up #manage,
+body.lining-up .ghosts {
   display: none;
 }
 
@@ -856,7 +976,9 @@ dialog.pin .form-actions {
    own colors and drops the shadows: the player who plays, the chips and the pressed
    "Manage accounts" keep a mark of their own in its colors. */
 @media (forced-colors: active) {
-  .profile.active {
+  .profile.active,
+  .profile.in-line,
+  .profile.pending {
     border: 3px solid Highlight;
     box-shadow: none;
   }

@@ -38,12 +38,16 @@ and never leaves it except to Autodarts itself:
   of the break and the house account, which accounts are those of guests, and after
   how many days without a game they leave (see [the venue mode](#venue-mode)). In
   `chrome.storage.session`, which the browser empties as it closes: the count of
-  wrong PINs in a row, and the time of the last input on the Autodarts page, which
-  says only that there was one.
+  wrong PINs in a row, the time of the last input on the Autodarts page, which says
+  only that there was one, and since when the page says that the display returns.
 - **Who joined which lobby from this display,** in `chrome.storage.session`: the
   ids of the last eight lobbies, of the accounts that the extension seated in
   each and of the one that played on the page then, for "In the lobby" on their tiles
   and **Seat all again** in the next lobby. It holds no token and no name.
+- **Who waits for the board,** in `chrome.storage.session`, once the players line up:
+  the ids of the accounts in the line and of those who came on last, and when it last
+  changed ([decision 0423](decisions/0423-line-the-players-up-for-the-board.md)). It
+  holds no token and no name, and counts for nothing after eight hours.
 - **Whom the boards of each account are shared with,** as Autodarts last answered for
   it: the ids of the boards, of their owners and of the accounts that they are shared
   with, for **No board shared** on a tile, never the name of a board, its address or
@@ -259,7 +263,10 @@ someone who can use the computer.
   page. The content script tells the service worker only that an input happened,
   never where or what, at most every 15 seconds, and only while the return is on.
   A match that runs in any Autodarts tab counts as input, so the return never ends
-  one, and the player before keeps their session parked.
+  one, and the player before keeps their session parked. A minute before, the page says
+  so in the closed shadow root of the button, with the name of the house account. A
+  script of the page that reads that name or takes the notice away learns and changes no
+  more than it can already: any input keeps the player on, and none brings a player on.
 - **What it doesn't stop:** whoever can use the computer can remove the extension in
   `chrome://extensions`, turn the venue mode off in the console of its service
   worker (the [guide](shared-display.md#forgotten-manager-pin) shows how, for a

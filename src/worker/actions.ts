@@ -7,7 +7,7 @@ import type { Identity } from "../autodarts.ts";
 import type { Outcome, PlayersRequest } from "../messages.ts";
 import { lobbyOf } from "../page.ts";
 import { fillSignIn, SIGN_IN_FORM } from "../signin.ts";
-import { forgetCredentials } from "../state.ts";
+import { forgetCredentials, type State } from "../state.ts";
 import {
   adoptCurrentSession,
   adoptNewSignIn,
@@ -28,6 +28,7 @@ import { NoPageError, showPage, withPage } from "../tabs.ts";
 import { forgetAccount, setPlayerPin } from "../venue.ts";
 import type { Context } from "./context.ts";
 import { diagnose } from "./diagnosis.ts";
+import type { LineRecord } from "./line.ts";
 import { newPin, type Pins } from "./pins.ts";
 import { mustAskFirst, type RequestTab, signInTab } from "./request-tab.ts";
 import type { SeatRecord } from "./seats.ts";
@@ -37,6 +38,7 @@ export interface Scope {
   readonly context: Context;
   readonly pins: Pins;
   readonly seats: SeatRecord;
+  readonly line: LineRecord;
   readonly tab: RequestTab;
 }
 
@@ -93,6 +95,17 @@ export async function runAction(
     case "stopAdding":
       await stopAddingAccount(deps);
       return { ok: true };
+    case "line": {
+      const { id, waits } = message;
+      const accounts = await savedAccounts(context);
+      await (waits
+        ? scope.line.linesUp(id, accounts)
+        : scope.line.leaves(id, accounts));
+      return { ok: true };
+    }
+    case "emptyLine":
+      await scope.line.empty();
+      return { ok: true };
     case "remember": {
       // Autodarts checks the sign-in first, so a typo shows now and not when it's needed.
       const { id, username, password } = message;
@@ -126,6 +139,11 @@ export async function runAction(
   }
 }
 
+/** The saved accounts as they are, once the changes before this request are through. */
+function savedAccounts({ shared, store }: Context): Promise<State> {
+  return shared.queue(() => store.load());
+}
+
 /** The players as they are, once a new account that signed in meanwhile is saved. */
 async function view({ context }: Scope, deps: Deps): Promise<Outcome> {
   // A new account that signed in before the page told the worker is saved now.
@@ -148,7 +166,7 @@ async function view({ context }: Scope, deps: Deps): Promise<Outcome> {
 
 /** Brings an account onto the page. */
 async function switchPlayer(
-  { context, pins, tab }: Scope,
+  { context, pins, line, tab }: Scope,
   deps: Deps,
   message: Request<"switch">,
 ): Promise<Outcome> {
@@ -160,20 +178,23 @@ async function switchPlayer(
   if (await mustAskFirst(context, tab, message.confirmed)) {
     return { ok: false, reason: "match" };
   }
+  const before = await savedAccounts(context);
   // With no Autodarts tab that answers, the switch opens one and goes on there.
   const result = await withPage(
     context.tabs,
     () => switchTo(deps, message.id),
     (outcome) => outcome.ok,
   );
-  return result.ok
-    ? { ok: true, page: true }
-    : { ok: false, reason: result.reason, page: true };
+  if (!result.ok) {
+    return { ok: false, reason: result.reason, page: true };
+  }
+  await line.cameOn(message.id, before);
+  return { ok: true, page: true };
 }
 
 /** Seats a parked account in the lobby that the display shows. */
 async function join(
-  { context, pins, seats, tab }: Scope,
+  { context, pins, seats, line, tab }: Scope,
   deps: Deps,
   message: Request<"join">,
 ): Promise<Outcome> {
@@ -199,6 +220,8 @@ async function join(
     await seats
       .note(lobby, message.id, result.state.activeId)
       .catch(context.logFailure("noting the seat in the lobby"));
+    const { seated } = await seats.of(lobby);
+    await line.tookSeat(message.id, result.state, seated);
     return result.kept
       ? { ok: true, joined: result.seated.name, kept: true }
       : { ok: true, joined: result.seated.name };
@@ -321,11 +344,10 @@ async function protect(
   { context }: Scope,
   message: Request<"protect">,
 ): Promise<Outcome> {
-  const { shared, store } = context;
   const { id } = message;
   const pin = await newPin(message.newPin);
   // Only a saved account gets a PIN, as on the options page.
-  const { profiles } = await shared.queue(() => store.load());
+  const { profiles } = await savedAccounts(context);
   if (pin === undefined || !profiles.some((profile) => profile.id === id)) {
     return { ok: false, reason: "invalid" };
   }

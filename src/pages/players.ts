@@ -6,7 +6,9 @@
  * a page with a lobby, each parked player's tile offers "Join the lobby", which seats
  * that player there while the page plays on (decision 0016), and "Join again" once it
  * says "In the lobby"; a button above the tiles seats the players of the lobby before
- * again, one after the other. The tile of a player who has to sign in again offers "Sign
+ * again, one after the other. "Who's next?" lines the players up for the board with a tap on
+ * each tile, and the next of them then stands above the tiles with a button that brings them
+ * on (decision 0423). The tile of a player who has to sign in again offers "Sign
  * in now", which signs the page out for that sign-in. On the sign-in page of Autodarts,
  * the tile of each account with a remembered password offers "Fill in sign-in", which has
  * the worker fill in that page (decision 0384). In the venue mode, the worker asks for a
@@ -16,6 +18,7 @@
  * PIN, or to remove it with that PIN, without the manager (decision 0018).
  */
 import { diagnosticsText } from "../diagnostics.ts";
+import { NO_LINE } from "../line.ts";
 import type {
   PlayersAction,
   PlayersReply,
@@ -31,10 +34,14 @@ import {
   filterTiles,
   groupToSeat,
   keptManagerPin,
+  linedUpText,
   type Manage,
   matchQuestion,
   mustUnlock,
+  type NextUp,
   namesOf,
+  nextUp,
+  offersLine,
   pinQuestion,
   questionOf,
   rememberRefused,
@@ -96,7 +103,7 @@ function pinMark(): HTMLSpanElement {
 
 // The controls that send a request to the service worker.
 const REQUEST_CONTROLS =
-  ".tile, .join, .fill, .sign-in, .own, .toggle-remember, .remove, .save-remember, #join-group, #adopt, #add, #open-page, #stop-adding, #forget-all, #diagnostics";
+  ".tile, .join, .fill, .sign-in, .own, .toggle-remember, .remove, .save-remember, #play-next, #later, #line, #empty-line, #join-group, #adopt, #add, #open-page, #stop-adding, #forget-all, #diagnostics";
 
 // The controls of a tile, so that the focus comes back to the same one when the tiles
 // are drawn anew after a request.
@@ -235,6 +242,17 @@ export function mountPlayers({
   const groupBox = find("#group");
   const groupNames = find("#group-names");
   const addButton = find("#add");
+  // The next player in the line at the board, with the button that brings them on, and
+  // "Who's next?", which has the taps on the tiles line the players up until "Done".
+  const heading = find("#heading");
+  const nextBox = find("#next");
+  const nextName = find("#next-name");
+  const nextBehind = find("#next-behind");
+  const playNextButton = find("#play-next");
+  const laterButton = find("#later");
+  const lineButton = find("#line");
+  const lineActions = find("#line-actions");
+  const emptyLineButton = find("#empty-line");
   // "Forget all accounts", which shows in "Manage accounts" while an account is saved.
   const forgetAllButton = document.querySelector<HTMLElement>("#forget-all");
   // "Copy diagnostics", beside "Report a problem" in the popup, in "Manage accounts".
@@ -267,6 +285,10 @@ export function mountPlayers({
   let group: PlayerView[] = [];
   // Whether the tab in front is the sign-in page of Autodarts.
   let signIn = false;
+  // The line at the board, who is next in it, and whether a tap on a tile lines up.
+  let line: PlayersView["line"] = NO_LINE;
+  let next: NextUp | null = null;
+  let liningUp = false;
 
   /**
    * Shows a message, an error in the region that is read out at once; "" clears both.
@@ -315,11 +337,22 @@ export function mountPlayers({
       return undefined;
     }
     setBusy(true);
+    // The tile of the player who comes on stands out from across the room meanwhile.
+    const item = action.action === "switch" ? itemOf(action.id) : undefined;
+    item?.classList.add("pending");
     try {
       return await request(action, signInHint);
     } finally {
+      item?.classList.remove("pending");
       setBusy(false);
     }
+  }
+
+  /** The entry of an account among the tiles that show. */
+  function itemOf(id: string): HTMLElement | undefined {
+    return ([...profiles.children] as HTMLElement[]).find(
+      (candidate) => candidate.dataset.id === id,
+    );
   }
 
   async function ask(message: Ask): Promise<PlayersReply | undefined> {
@@ -414,6 +447,9 @@ export function mountPlayers({
     group = groupToSeat(view);
     groupBox.hidden = group.length === 0;
     groupNames.textContent = t("groupBefore", namesOf(group, language));
+    line = view.line;
+    next = nextUp(view);
+    drawNext();
     drawTiles();
     unsaved.hidden = !view.unsaved;
     adding.hidden = !view.adding;
@@ -433,6 +469,37 @@ export function mountPlayers({
     }
     restoreFocus(before);
     onRender();
+  }
+
+  /**
+   * Shows who is next at the board. On a page with a lobby, the next player joins it, as a
+   * switch would leave it.
+   */
+  function drawNext(): void {
+    nextBox.hidden = next === null;
+    nextName.textContent = next?.next.name ?? "";
+    nextBehind.hidden = next === null || next.behind.length === 0;
+    laterButton.hidden = nextBehind.hidden;
+    nextBehind.textContent = t(
+      "nextBehind",
+      namesOf(next?.behind ?? [], language),
+    );
+    playNextButton.textContent = lobby === null ? t("playNow") : t("joinLobby");
+    const offered = offersLine({ profiles: shown, line });
+    lineButton.hidden = !offered;
+    emptyLineButton.hidden = line.waiting.length === 0;
+    if (!offered && liningUp) {
+      setLiningUp(false);
+    }
+  }
+
+  /** Has the taps on the tiles line the players up, or bring them on again. */
+  function setLiningUp(on: boolean): void {
+    liningUp = on;
+    document.body.classList.toggle("lining-up", on);
+    heading.textContent = on ? t("lineTitle") : t("title");
+    lineActions.hidden = !on;
+    drawTiles();
   }
 
   /**
@@ -481,9 +548,7 @@ export function mountPlayers({
    * fixed without typing everything again; the status line says what went wrong.
    */
   function reopenRemember(id: string, username: string): void {
-    const item = ([...profiles.children] as HTMLElement[]).find(
-      (candidate) => candidate.dataset.id === id,
-    );
+    const item = itemOf(id);
     if (item !== undefined) {
       openRemember(item, username);
     }
@@ -553,8 +618,11 @@ export function mountPlayers({
       lobby,
       venue,
       signIn,
+      line,
+      liningUp,
     });
     node.classList.toggle("active", profile.active);
+    node.classList.toggle("in-line", view.inLine === true);
     node.dataset.id = profile.id;
     translate(node);
 
@@ -564,6 +632,10 @@ export function mountPlayers({
     // tiles step aside, and the actions below each one carry its name.
     if (profile.active) {
       button.setAttribute("aria-current", "true");
+    }
+    // While the players line up, a tile is a toggle: pressed for a player in the line.
+    if (view.inLine !== null) {
+      button.setAttribute("aria-pressed", String(view.inLine));
     }
     button.inert = manage.managing;
     avatarOf(profile, find<HTMLImageElement>(".avatar", node));
@@ -709,6 +781,10 @@ export function mountPlayers({
     }
 
     button.addEventListener("click", () => {
+      if (view.inLine !== null) {
+        void lineUp(profile, !view.inLine);
+        return;
+      }
       if (busy || manage.managing || profile.active) {
         return;
       }
@@ -783,6 +859,14 @@ export function mountPlayers({
     });
 
     return node;
+  }
+
+  /** Lines a player up at the end of the line, or takes them out, and says where they stand. */
+  async function lineUp(player: PlayerView, waits: boolean): Promise<void> {
+    const reply = await send({ action: "line", id: player.id, waits });
+    if (reply !== undefined && "ok" in reply && reply.ok) {
+      showStatus(linedUpText(player, reply.view.line, t));
+    }
   }
 
   /**
@@ -883,6 +967,49 @@ export function mountPlayers({
       });
     } catch {
       showStatus(t("diagnosticsNotCopied"), true);
+    }
+  });
+
+  // Brings the next player of the line on, as a tap on their tile does, or seats them in
+  // the lobby of the page.
+  playNextButton.addEventListener("click", () => {
+    if (busy || next === null) {
+      return;
+    }
+    const { id, name } = next.next;
+    showStatus(lobby === null ? t("switching", name) : t("joining", name));
+    void send(
+      { action: lobby === null ? "switch" : "join", id },
+      t("switchSignIn", name),
+    );
+  });
+
+  // The next player isn't there: they go to the end of the line, and the one after is next.
+  laterButton.addEventListener("click", () => {
+    if (next !== null) {
+      void lineUp(next.next, true);
+    }
+  });
+
+  lineButton.addEventListener("click", () => {
+    if (busy) {
+      return;
+    }
+    setLiningUp(true);
+    showStatus(t("lineHint"));
+    profiles.querySelector<HTMLElement>(".tile")?.focus();
+  });
+
+  find("#line-done").addEventListener("click", () => {
+    setLiningUp(false);
+    showStatus("");
+    (reachable(playNextButton) ? playNextButton : lineButton).focus();
+  });
+
+  emptyLineButton.addEventListener("click", async () => {
+    const reply = await send({ action: "emptyLine" });
+    if (reply !== undefined && "ok" in reply && reply.ok) {
+      showStatus(t("lineHint"));
     }
   });
 

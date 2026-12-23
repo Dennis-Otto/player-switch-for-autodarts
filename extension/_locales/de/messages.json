@@ -207,6 +207,50 @@
     "message": "$NAMES$ sind jetzt in der Lobby, und das Spiel zählt für ihre eigenen Konten.",
     "placeholders": { "names": { "content": "$1" } }
   },
+  "upNext": {
+    "message": "Als Nächstes"
+  },
+  "nextBehind": {
+    "message": "Danach $NAMES$",
+    "placeholders": { "names": { "content": "$1" } }
+  },
+  "playNow": {
+    "message": "Jetzt spielen"
+  },
+  "later": {
+    "message": "Später"
+  },
+  "lineTitle": {
+    "message": "Wer ist dran?"
+  },
+  "lineHint": {
+    "message": "Tippe der Reihe nach alle an, die auf das Board warten. Ein zweiter Tipp nimmt jemanden wieder heraus."
+  },
+  "lineDone": {
+    "message": "Fertig"
+  },
+  "lineEmpty": {
+    "message": "Reihe leeren"
+  },
+  "linePlace": {
+    "message": "Wartet: $PLACE$",
+    "placeholders": { "place": { "content": "$1" } }
+  },
+  "lineWaits": {
+    "message": "$NAME$ wartet auf Platz $PLACE$.",
+    "placeholders": {
+      "name": { "content": "$1" },
+      "place": { "content": "$2" }
+    }
+  },
+  "lineOn": {
+    "message": "$NAME$ spielt gerade und stellt sich danach hinten an.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "lineLeft": {
+    "message": "$NAME$ steht nicht mehr in der Reihe.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
   "fillSignIn": {
     "message": "Anmeldedaten eintragen",
     "description": "Die Schaltfläche unter der Kachel eines Kontos mit gemerktem Passwort, solange das Popup auf der Anmeldeseite von Autodarts offen ist: Sie trägt Benutzername und Passwort dieses Kontos in die Seite ein und meldet an."
@@ -610,7 +654,20 @@
     "message": "Niemandem: abmelden"
   },
   "idleHint": {
-    "message": "Eine Pause ist die Zeit ohne Tippen, Klicken oder Taste auf der Autodarts-Seite. Ein Match wird nie unterbrochen: Die Pause beginnt erst, wenn es zu Ende ist. Eine Lobby, die auf Spieler wartet, hält das Display dreimal so lang. Der Spieler davor behält seine Sitzung geparkt, ein Tipp holt ihn zurück."
+    "message": "Eine Pause ist die Zeit ohne Tippen, Klicken oder Taste auf der Autodarts-Seite. Ein Match wird nie unterbrochen: Die Pause beginnt erst, wenn es zu Ende ist. Eine Lobby, die auf Spieler wartet, hält das Display dreimal so lang. Eine Minute, bevor sie um ist, fragt die Seite, ob noch jemand da ist. Der Spieler davor behält seine Sitzung geparkt, ein Tipp holt ihn zurück."
+  },
+  "returnQuestion": {
+    "message": "Ist noch jemand da?"
+  },
+  "returnTo": {
+    "message": "In einer Minute kehrt dieses Display zu $NAME$ zurück.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "returnSignOut": {
+    "message": "In einer Minute meldet sich dieses Display ab."
+  },
+  "stillHere": {
+    "message": "Ich bin noch da"
   },
   "guestsHeading": {
     "message": "Konten von Gästen"

@@ -15,6 +15,7 @@
 // manager   1 sets a manager PIN, which "Manage accounts" then asks for (none)
 // lobby     1 shows a lobby on the Autodarts page, which the parked players join (none)
 // group     1 has every account at the display in the lobby before that one (none)
+// line      how many of the accounts after the first one wait for the board (none)
 // guests    1 makes every account but the first one a guest's, as after it was added at a
 //           display with a manager PIN, and has each of them play three days ago (none)
 // signin    1 opens the popup on the sign-in page of Autodarts, which a player with a
@@ -82,6 +83,8 @@
   /** @type {string[]} */
   const seated = [];
   const grouped = setup.get("group") === "1";
+  // Who waits for the board, the accounts after the one that plays.
+  const waits = Number(setup.get("line") ?? 0) || 0;
   // Whether the accounts after the first one are those of guests.
   const guests = setup.get("guests") === "1";
   // Whether the tab in front shows the sign-in page of Autodarts.
@@ -175,6 +178,16 @@
   }
   /** @type {string | null} */
   let activeId = accounts[0]?.id ?? null;
+  /** The line at the board, which moves as line.ts moves it. @type {PlayersView["line"]} */
+  let line = {
+    waiting: accounts.slice(1, waits + 1).map((account) => account.id),
+    on: waits > 0 && activeId !== null ? [activeId] : [],
+  };
+  /** @param {string} id */
+  const outOfLine = (id) => ({
+    waiting: line.waiting.filter((other) => other !== id),
+    on: line.on.filter((other) => other !== id),
+  });
   // True after "Add account", until the next sign-in or "Cancel".
   let adding = false;
 
@@ -220,6 +233,7 @@
           }
         : null,
       signIn,
+      line,
     };
   }
 
@@ -258,6 +272,12 @@
       case "switch": {
         const account = demo(request.id);
         activeId = account.id;
+        if (line.waiting[0] === account.id) {
+          line = {
+            waiting: [...line.waiting.slice(1), ...line.on],
+            on: [account.id],
+          };
+        }
         account.renewedAgo = null;
         break;
       }
@@ -269,6 +289,10 @@
           return { ok: true, joined: account.name, kept: true, view: view() };
         }
         seated.push(account.id);
+        if (line.waiting.includes(account.id)) {
+          const { waiting, on } = outOfLine(account.id);
+          line = { waiting, on: [...on, account.id] };
+        }
         return { ok: true, joined: account.name, view: view() };
       }
       case "fill":
@@ -296,6 +320,18 @@
         break;
       case "stopAdding":
         adding = false;
+        break;
+      case "line": {
+        const { waiting, on } = outOfLine(demo(request.id).id);
+        line = !request.waits
+          ? { waiting, on }
+          : request.id === activeId
+            ? { waiting, on: [...on, request.id] }
+            : { waiting: [...waiting, request.id], on };
+        break;
+      }
+      case "emptyLine":
+        line = { waiting: [], on: [] };
         break;
       case "diagnostics":
         // What worker.ts answers, for made-up accounts that stand as their tiles show.

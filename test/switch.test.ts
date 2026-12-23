@@ -450,6 +450,7 @@ test("after a sign-out on the page, the return after a break switches to a house
     profiles: view.profiles,
     unsaved: view.unsaved,
     lastActivity: 0,
+    noticedAt: 0,
     now: 60 * 60_000,
     matchRunning: false,
     lobbyOpen: false,

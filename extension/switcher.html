@@ -37,6 +37,15 @@
         <button type="button" id="stop-adding" class="link" data-i18n="cancel">Cancel</button>
       </section>
 
+      <section id="next" aria-labelledby="next-label" hidden>
+        <p id="next-who"><span id="next-label" data-i18n="upNext">Up next</span> <strong id="next-name"></strong></p>
+        <p id="next-behind" hidden></p>
+        <div class="next-actions">
+          <button type="button" id="play-next" class="primary" aria-describedby="next-name"></button>
+          <button type="button" id="later" class="link" aria-describedby="next-name" data-i18n="later">Later</button>
+        </div>
+      </section>
+
       <section id="group" hidden>
         <p id="group-names"></p>
         <button type="button" id="join-group" class="primary" aria-describedby="group-names" data-i18n="joinGroup">Seat all again</button>
@@ -54,10 +63,18 @@
         <button type="button" id="adopt" class="primary" data-i18n="saveAccount">Save account</button>
       </section>
 
-      <button type="button" id="add" class="ghost">
-        <span class="plus" aria-hidden="true">+</span>
-        <span data-i18n="addAccount">Add account</span>
-      </button>
+      <div class="ghosts">
+        <button type="button" id="line" class="ghost" data-i18n="lineTitle" hidden>Who's next?</button>
+        <button type="button" id="add" class="ghost">
+          <span class="plus" aria-hidden="true">+</span>
+          <span data-i18n="addAccount">Add account</span>
+        </button>
+      </div>
+
+      <div id="line-actions" class="line-actions" hidden>
+        <button type="button" id="line-done" class="primary" data-i18n="lineDone">Done</button>
+        <button type="button" id="empty-line" class="link" data-i18n="lineEmpty">Empty the line</button>
+      </div>
 
       <button type="button" id="forget-all" class="link danger" data-i18n="forgetAll" hidden>Forget all accounts</button>
 

@@ -4,6 +4,7 @@
  */
 import { requestNote } from "../diagnostics.ts";
 import { suggestsUpdate } from "../health.ts";
+import { NO_LINE } from "../line.ts";
 import type {
   Failure,
   Outcome,
@@ -19,6 +20,7 @@ import { NoPageError } from "../tabs.ts";
 import { ownRemovalPin, protectsItself, withPins } from "../venue.ts";
 import { runAction } from "./actions.ts";
 import type { Context } from "./context.ts";
+import type { LineRecord } from "./line.ts";
 import type { Pins } from "./pins.ts";
 import { type RequestTab, signInTab } from "./request-tab.ts";
 import type { SeatRecord } from "./seats.ts";
@@ -28,6 +30,7 @@ export function createPlayers(
   context: Context,
   pins: Pins,
   seats: SeatRecord,
+  line: LineRecord,
 ): (message: PlayersRequest, tab: RequestTab) => Promise<PlayersReply> {
   const { journal, logFailure } = context;
 
@@ -75,6 +78,7 @@ export function createPlayers(
       updateHint: suggestsUpdate(health, view.profiles),
       lobby,
       signIn: signIn !== null,
+      line: await line.of(view.profiles),
     };
   }
 
@@ -87,6 +91,7 @@ export function createPlayers(
       updateHint: false,
       lobby: null,
       signIn: false,
+      line: NO_LINE,
     }));
   }
 
@@ -95,7 +100,10 @@ export function createPlayers(
     tab: RequestTab,
   ): Promise<PlayersReply> {
     try {
-      const result = await runAction({ context, pins, seats, tab }, message);
+      const result = await runAction(
+        { context, pins, seats, line, tab },
+        message,
+      );
       noteRequest(message, result);
       // The diagnostics go out also when the accounts can't be read, which they report.
       const view =

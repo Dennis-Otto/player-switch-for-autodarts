@@ -3,7 +3,8 @@
 //
 //   layout=frame   the popup alone (view=manage opens "Manage accounts", view=lobby
 //                  shows a lobby on the page, which the second player has joined)
-//   layout=board   the switcher over a match on a board display
+//   layout=board   the switcher over a match on a board display (view=line has the
+//                  players wait for the board)
 //   layout=store   a 1280×800 picture of the store listing, slide=1, 2 or 3
 //   layout=promo   the small promo tile of the store
 //   layout=marquee the large promo tile of the store
@@ -79,8 +80,11 @@ function popup(accounts, extra = "") {
   return make("div", "window", iframe);
 }
 
-/** The switcher over a made-up match, with that many accounts. */
-function board(accounts) {
+/**
+ * The switcher over a made-up match, with that many accounts; `extra` adds to the setup
+ * of its page, as for the popup.
+ */
+function board(accounts, extra = "") {
   const player = (name, score, up) =>
     make(
       "div",
@@ -104,7 +108,12 @@ function board(accounts) {
     ),
   );
   match.setAttribute("aria-hidden", "true");
-  return make("div", "board", match, extensionPage("switcher", accounts));
+  return make(
+    "div",
+    "board",
+    match,
+    extensionPage("switcher", accounts, extra),
+  );
 }
 
 function copy(slide, numbered) {
@@ -199,7 +208,7 @@ function joinLobby() {
 
 switch (layout) {
   case "board":
-    shot.append(board(4));
+    shot.append(board(4, setup.get("view") === "line" ? "&line=3" : ""));
     break;
   case "store": {
     const slide = Number(setup.get("slide"));

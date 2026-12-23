@@ -95,7 +95,7 @@ Die [Anleitung für ein gemeinsames Display](shared-display.md) richtet alles ei
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/switcher.de.dark.png">
-  <img src="images/switcher.de.png" alt="Der Wechsler über einem Match am Board-Display: die Spieler in großen Kacheln mit den Tasten 1 bis 4, Mia Keller spielt, dazu Konten verwalten, Konto hinzufügen und ein Knopf zum Schließen.">
+  <img src="images/switcher.de.png" alt="Der Wechsler über einem Match am Board-Display: die Spieler in großen Kacheln mit den Tasten 1 bis 4, Mia Keller spielt, dazu Konten verwalten, Wer ist dran?, Konto hinzufügen und ein Knopf zum Schließen.">
 </picture>
 
 <picture>
@@ -111,6 +111,7 @@ Autodarts zählt ein Match für jedes Konto, das in seiner Lobby sitzt, während
 - **Nur auf einer Lobby:** Die Kacheln bieten es nur an, solange der Autodarts-Tab eine Lobby zeigt, darum bleibt ein laufendes Match unberührt.
 - **Erneut beitreten:** Die Erweiterung beobachtet die Lobby nicht, darum zeigt eine Kachel weiter **In der Lobby**, nachdem der Gastgeber diesen Spieler herausgenommen hat. **Erneut beitreten** darunter setzt ihn noch einmal hinein und ändert nichts für einen Spieler, der noch dort sitzt ([Hilfe](help.md#join-lobby)).
 - **Noch einmal dieselben Spieler:** Die nächste Lobby nennt die der letzten über den Kacheln, und **Alle wieder in die Lobby** setzt sie alle mit einem Tipp hinein ([Hilfe](help.md#two-players)).
+- **Mehr Spieler als Plätze:** Sie [stellen sich an](help.md#who-is-next), mit einem Tipp auf **Wer ist dran?**, und ein Tipp holt den nächsten auf die Seite oder setzt ihn in die Lobby. Die Reihe läuft von selbst im Kreis.
 - **Privat:** Die Erweiterung setzt den Spieler mit der Sitzung in die Lobby, die sie für ihn geparkt hält, und diese gelangt nie in die Seite ([Entscheidung 0016](decisions/0016-join-a-lobby-with-a-parked-session.md)).
 
 <picture>

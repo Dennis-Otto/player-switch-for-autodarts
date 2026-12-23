@@ -41,13 +41,19 @@ verlässt ihn nie, außer an Autodarts selbst:
   selbst, die Länge der Pause und das Hauskonto, welche Konten die von Gästen sind, und
   nach wie vielen Tagen ohne Spiel sie gehen (siehe [den Modus für Verein und
   Kneipe](#venue-mode)). In `chrome.storage.session`, das der Browser beim Schließen
-  leert: die Zahl der falschen PINs in Folge und die Zeit der letzten Eingabe auf der
-  Autodarts-Seite, die nur sagt, dass es eine gab.
+  leert: die Zahl der falschen PINs in Folge, die Zeit der letzten Eingabe auf der
+  Autodarts-Seite, die nur sagt, dass es eine gab, und seit wann die Seite sagt, dass
+  das Display zurückkehrt.
 - **Wer von diesem Display aus welcher Lobby beigetreten ist,** in
   `chrome.storage.session`: die IDs der letzten acht Lobbys, der Konten, die die
   Erweiterung in jede gesetzt hat, und dessen, das dabei auf der Seite spielte, für „In
   der Lobby“ auf ihren Kacheln und **Alle wieder in die Lobby** in der nächsten Lobby.
   Das enthält keinen Token und keinen Namen.
+- **Wer auf das Board wartet,** in `chrome.storage.session`, sobald sich die Spieler
+  anstellen: die IDs der Konten in der Reihe und derer, die zuletzt drankamen, und wann
+  sie sich zuletzt geändert hat
+  ([Entscheidung 0423](decisions/0423-line-the-players-up-for-the-board.md)). Das
+  enthält keinen Token und keinen Namen und gilt nach acht Stunden nicht mehr.
 - **Mit wem die Boards jedes Kontos geteilt sind,** wie Autodarts zuletzt für es
   geantwortet hat: die IDs der Boards, ihrer Besitzer und der Konten, mit denen sie
   geteilt sind, für **Kein Board geteilt** auf einer Kachel, nie der Name eines Boards,
@@ -278,6 +284,10 @@ kann.
   Eingabe gab, nie wo oder welche, höchstens alle 15 Sekunden und nur, solange die
   Rückkehr an ist. Ein Match, das in einem Autodarts-Tab läuft, zählt als Eingabe, so
   beendet die Rückkehr nie eins, und der Spieler davor behält seine Sitzung geparkt.
+  Eine Minute vorher sagt die Seite es im geschlossenen Shadow Root des Knopfs, mit dem
+  Namen des Hauskontos. Ein Skript der Seite, das diesen Namen liest oder den Hinweis
+  wegnimmt, erfährt und ändert nicht mehr, als es ohnehin kann: Jede Eingabe lässt den
+  Spieler dran, und keine holt einen Spieler auf die Seite.
 - **Was er nicht verhindert:** Wer den Computer benutzen kann, kann die Erweiterung
   unter `chrome://extensions` entfernen, den Modus in der Konsole ihres Service
   Workers ausschalten (die [Anleitung](shared-display.md#forgotten-manager-pin) zeigt

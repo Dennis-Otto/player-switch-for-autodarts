@@ -43,8 +43,8 @@ would find the tokens and passwords there only encrypted
   break and the house account, which accounts are those of guests, and after how many
   days without a game they leave. While the browser runs, and only while the return
   after a break is on, also the time of the last tap, click, scroll or key on the
-  Autodarts page: never where or what it was. The browser forgets that time, and the count of
-  wrong PINs, as it closes.
+  Autodarts page, never where or what it was, and since when the page says that the
+  display returns. The browser forgets both, and the count of wrong PINs, as it closes.
 - **Whom the boards of each saved account are shared with,** as Autodarts last
   answered for that account: the id of each board that it owns or that is shared
   with it, the id of its owner and the ids of the accounts that the owner shares it
@@ -56,6 +56,10 @@ would find the tokens and passwords there only encrypted
   the one that played on the page then, so that their tiles say "In the lobby" and the
   next lobby offers to seat them again. No token and no name; the browser forgets
   it as it closes.
+- **Who waits for the board,** once the players line up and while the browser runs: the
+  ids of the saved accounts in the line, in their order, and of those who came on last.
+  No token and no name; it ends after eight hours without a change, and the browser
+  forgets it as it closes.
 - **The time of the last renewal**, and whether Autodarts turned every account
   away in it, so the extension can catch up after the computer was off and tell you
   when it may need an update.

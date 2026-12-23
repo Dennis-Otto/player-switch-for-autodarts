@@ -9,9 +9,11 @@ body {
   background: transparent;
 }
 
-main {
+/* The settings stand in a box of their own, which a manager PIN keeps hidden. */
+main,
+#settings {
   display: grid;
-  gap: 20px;
+  gap: 28px;
 }
 
 section {

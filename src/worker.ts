@@ -38,6 +38,10 @@
  * worker open the remembered password of the account and fill in that page with it,
  * which the popup itself never sees (decision 0384).
  *
+ * The players who wait for the board line up in the popup or the switcher (`line.ts`,
+ * decision 0423): the worker keeps the line in `chrome.storage.session`, and a switch to
+ * the next one, or their join, moves it on (`worker/line.ts`).
+ *
  * The venue mode, which the options page turns on, comes from `venue.ts`: the worker
  * checks the PIN of every switch to an account that has one, and of its join, and of
  * every change in "Manage accounts" while a manager PIN is set, so neither the popup
@@ -63,6 +67,7 @@ import { createBreakReturn, IDLE_ALARM } from "./worker/break.ts";
 import type { ChromeApi, Platform } from "./worker/browser.ts";
 import { buttonView, redrawButtons, tellPage } from "./worker/button.ts";
 import { createContext } from "./worker/context.ts";
+import { createLine } from "./worker/line.ts";
 import { pickUp, welcome } from "./worker/pick-up.ts";
 import { createPins } from "./worker/pins.ts";
 import { createPlayers } from "./worker/players.ts";
@@ -87,7 +92,12 @@ export function startWorker(api: ChromeApi, platform: Platform): StartedWorker {
   const badge = createBadge(context);
   const breaks = createBreakReturn(context);
   const renewal = createRenewal(context);
-  const answerPlayers = createPlayers(context, pins, createSeats(context));
+  const answerPlayers = createPlayers(
+    context,
+    pins,
+    createSeats(context),
+    createLine(context),
+  );
   const answerVenue = createVenueRequests(context, pins, breaks);
 
   // The saved accounts hold tokens and remembered passwords: only the service worker and
