@@ -389,6 +389,44 @@ test("the page fails with NoPageError when no tab answers, or none is open", asy
   );
 });
 
+test("a write reaches a page that is between two loads, where no script runs yet", async () => {
+  // Someone signs in on the page and it loads again, just as the worker renewed that session.
+  const browser = new FakeBrowser(null).add(1, {
+    active: true,
+    silentFor: 7,
+    blocked: true,
+  });
+  await createPage(browser).writeToken("fresh");
+  assert.equal(browser.token, "fresh+");
+  assert.ok(browser.log.includes("write 1"));
+
+  // A sign-out as well.
+  const signedIn = new FakeBrowser("t").add(1, { silentFor: 7, blocked: true });
+  await createPage(signedIn).clearToken();
+  assert.equal(signedIn.token, null);
+});
+
+test("a write gives up on a tab that never answers, and at once when the last tab closes", async () => {
+  const dead = new FakeBrowser("t").add(1, {
+    silentFor: Number.POSITIVE_INFINITY,
+    blocked: true,
+  });
+  await assert.rejects(createPage(dead).writeToken("n"), NoPageError);
+  assert.equal(dead.waits, ANSWER_ATTEMPTS - 1);
+
+  const closing = new FakeBrowser("t").add(1, {
+    silentFor: Number.POSITIVE_INFINITY,
+    blocked: true,
+  });
+  const wait = closing.wait.bind(closing);
+  closing.wait = (ms) => {
+    closing.tabs.length = 0;
+    return wait(ms);
+  };
+  await assert.rejects(createPage(closing).writeToken("n"), NoPageError);
+  assert.equal(closing.waits, 1);
+});
+
 test("the page reads no session from an answer without a token", async () => {
   const answers: unknown[] = [undefined, null, "t", { token: 7 }, {}];
   for (const answer of answers) {

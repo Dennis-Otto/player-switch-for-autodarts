@@ -2,8 +2,9 @@
 //
 // It is the only code that touches the page's stored session: it reads, writes and
 // clears the refresh token that Autodarts keeps in window.localStorage, on behalf of
-// the service worker. And a page that starts with a token that the service worker has
-// renewed, and so spent, starts without it (see RENEWING_KEY).
+// the service worker. A page that starts with a token that the service worker has renewed,
+// and so spent, starts without it (see RENEWING_KEY), and the token that the service worker
+// writes waits for the page that starts next (see NEXT_KEY).
 //
 // And it shows the switcher in the page, for a display in fullscreen or kiosk mode
 // where the toolbar of the browser is out of reach: a round button in a corner with
@@ -66,6 +67,12 @@
   // beside the session in localStorage, which every Autodarts tab shares and which a page
   // can read before any script of Autodarts runs.
   const RENEWING_KEY = "player_switch_renewing";
+  // The token that the service worker wrote ("write"), for the page that starts next. The
+  // page that is there goes on running until the server has sent the next one, and one that
+  // has just started reads its session only once its code has loaded: a token that lay in the
+  // session already would go to Autodarts from both, which takes it for a stolen one and ends
+  // the session. So it gets there as the next page starts, before Autodarts can read it.
+  const NEXT_KEY = "player_switch_next";
   // A page that starts while that token is still in localStorage starts after a renewal
   // whose next step never reached a page, as when the tab closed in between, or during
   // one. The token is spent then, and Autodarts, which renews its session as it starts,
@@ -74,6 +81,11 @@
   // So the page starts without it, before Autodarts can read it; only a page that
   // loads, since a page that runs has read its session already.
   if (document.readyState === "loading") {
+    const next = window.localStorage.getItem(NEXT_KEY);
+    if (next !== null) {
+      window.localStorage.setItem(SESSION_KEY, next);
+      window.localStorage.removeItem(NEXT_KEY);
+    }
     const renewing = window.localStorage.getItem(RENEWING_KEY);
     if (renewing !== null) {
       window.localStorage.removeItem(RENEWING_KEY);
@@ -717,11 +729,13 @@
   }
 
   /**
-   * The session of the page, and, where this script saw the page start, the one that it
-   * started with and how long ago that was.
+   * The session of the page, or the one that waits for the next page, and, where this script
+   * saw the page start, the one that it started with and how long ago that was.
    */
   function session(): import("./messages.ts").TokenReply {
-    const token = window.localStorage.getItem(SESSION_KEY);
+    const token =
+      window.localStorage.getItem(NEXT_KEY) ??
+      window.localStorage.getItem(SESSION_KEY);
     return startedWith === undefined
       ? { token }
       : { token, startedWith, age: performance.now() };
@@ -754,14 +768,15 @@
           sendResponse({ ok: false });
           return;
         }
-        window.localStorage.setItem(SESSION_KEY, message.token);
+        window.localStorage.setItem(NEXT_KEY, message.token);
         window.localStorage.removeItem(RENEWING_KEY);
         sendResponse({ ok: true });
-        // Let Autodarts pick up the new session.
+        // The page that loads now starts with the new session.
         window.location.reload();
         return;
       case "clear":
         window.localStorage.removeItem(SESSION_KEY);
+        window.localStorage.removeItem(NEXT_KEY);
         window.localStorage.removeItem(RENEWING_KEY);
         sendResponse({ ok: true });
         window.location.reload();
