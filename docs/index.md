@@ -81,7 +81,7 @@ At the bottom of the popup:
 
 ## On the board display
 
-A board display often runs in fullscreen or as a kiosk, where the toolbar and its popup are out of reach. So the Autodarts page itself carries a round button in a corner, with the picture of the player. A tap on it shows the players over the page in large tiles for a touch screen, with everything the popup has.
+A board display often runs in fullscreen or as a kiosk, where the toolbar and its popup are out of reach. So the Autodarts page itself carries a round button in a corner, with the picture of the player. A tap on it shows the players over the page in large tiles for a touch screen, with everything the popup has. Left open, they close by themselves after two minutes, so that they don't hide the score; twenty seconds before, they say so, and any touch keeps them open.
 
 - **Keyboard:** <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> opens and closes the players on the page, <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> the popup; the keys <kbd>1</kbd> to <kbd>9</kbd> pick a player and <kbd>Esc</kbd> closes. **Change shortcuts** in the **Settings** of the popup changes them.
 - **Any screen:** the tiles fit a monitor upright or across, at any zoom of the page. A few players share the width of the panel, and a long name or a long text in your language wraps onto the next line; nothing is cut off.
@@ -110,7 +110,7 @@ Autodarts counts a match for each account that sits in its lobby, while the page
 - **Only on a lobby:** the tiles offer it only while the Autodarts tab shows a lobby, so a running match is never touched.
 - **Join again:** the extension doesn't watch the lobby, so a tile goes on saying **In the lobby** after the host took that player out. **Join again** below it seats them once more, and changes nothing for a player who still sits there ([help](help.md#join-lobby)).
 - **The same players again:** the next lobby names those of the last one above the tiles, and **Seat all again** seats them all with one tap ([help](help.md#two-players)).
-- **More players than seats:** they [line up](help.md#who-is-next) with a tap on **Who's next?**, and one tap brings the next one on or seats them in the lobby. The line goes round by itself.
+- **More players than seats:** they [line up](help.md#who-is-next) with a tap on **Who's next?**, and one tap brings the next one on or seats them in the lobby. The line goes round by itself, or [the winner stays on](help.md#who-is-next).
 - **Private:** the extension seats the player with the session that it keeps parked for them, which never reaches the page ([decision 0016](decisions/0016-join-a-lobby-with-a-parked-session.md)).
 
 <picture>

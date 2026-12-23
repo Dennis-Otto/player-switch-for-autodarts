@@ -13,6 +13,8 @@
  * the console of the service worker.
  */
 import { readFileSync } from "node:fs";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -543,7 +545,14 @@ interface Fixtures {
   strayRequests: string[];
   /** The errors in the console of the service worker. */
   workerErrors: string[];
+  /**
+   * Starts the browser with the extension and the profile of this test: a second start, once
+   * the first browser is closed, finds what the first one kept, as after a crash.
+   */
+  launch: () => Promise<BrowserContext>;
   context: BrowserContext;
+  /** The display in a browser that `launch` started. */
+  displayIn: (context: BrowserContext) => Promise<Display>;
   display: Display;
 }
 
@@ -586,7 +595,7 @@ export const test = base.extend<Options & Fixtures>({
     expect(errors, "errors in the console of the service worker").toEqual([]);
   },
 
-  context: async (
+  launch: async (
     {
       server,
       strayRequests,
@@ -598,60 +607,78 @@ export const test = base.extend<Options & Fixtures>({
     },
     use,
   ) => {
-    const context = await chromium.launchPersistentContext("", {
-      // Playwright's own Chromium: Google Chrome no longer loads an unpacked
-      // extension from the command line since version 137. E2E_CHROME_PATH runs
-      // the tests in another Chrome for Testing instead, such as the Beta of the
-      // workflow Upstream, which loads it as well.
-      ...(CHROME === undefined
-        ? { channel: "chromium" }
-        : { executablePath: CHROME }),
-      headless,
-      colorScheme,
-      locale: language,
-      viewport: { width: 1280, height: 800 },
-      ...(keepsPages
-        ? { ignoreDefaultArgs: ["--disable-back-forward-cache"] }
-        : {}),
-      // chrome.i18n follows the language of the browser: --lang on Windows and
-      // macOS, LANGUAGE on Linux.
-      env: { ...process.env, LANGUAGE: language },
-      args: [
-        `--disable-extensions-except=${EXTENSION}`,
-        `--load-extension=${EXTENSION}`,
-        `--lang=${language}`,
-        // The three hosts of Autodarts go to the fake server, and no other host
-        // resolves, so nothing can reach the real Autodarts or anywhere else.
-        `--host-resolver-rules=MAP ${PLAY_HOST} 127.0.0.1:${server.port}, MAP ${AUTH_HOST} 127.0.0.1:${server.port}, MAP ${SIGN_IN_HOST} 127.0.0.1:${server.port}, MAP * ~NOTFOUND`,
-        // The certificate of the fake server, and no other, passes without a CA.
-        `--ignore-certificate-errors-spki-list=${server.spki}`,
-        ...(iconClicks ? ["--enable-unsafe-extension-debugging"] : []),
-      ],
+    const profile = await mkdtemp(path.join(tmpdir(), "player-switch-"));
+    const started: BrowserContext[] = [];
+    await use(async () => {
+      const context = await chromium.launchPersistentContext(profile, {
+        // Playwright's own Chromium: Google Chrome no longer loads an unpacked
+        // extension from the command line since version 137. E2E_CHROME_PATH runs
+        // the tests in another Chrome for Testing instead, such as the Beta of the
+        // workflow Upstream, which loads it as well.
+        ...(CHROME === undefined
+          ? { channel: "chromium" }
+          : { executablePath: CHROME }),
+        headless,
+        colorScheme,
+        locale: language,
+        viewport: { width: 1280, height: 800 },
+        ...(keepsPages
+          ? { ignoreDefaultArgs: ["--disable-back-forward-cache"] }
+          : {}),
+        // chrome.i18n follows the language of the browser: --lang on Windows and
+        // macOS, LANGUAGE on Linux.
+        env: { ...process.env, LANGUAGE: language },
+        args: [
+          `--disable-extensions-except=${EXTENSION}`,
+          `--load-extension=${EXTENSION}`,
+          `--lang=${language}`,
+          // The three hosts of Autodarts go to the fake server, and no other host
+          // resolves, so nothing can reach the real Autodarts or anywhere else.
+          `--host-resolver-rules=MAP ${PLAY_HOST} 127.0.0.1:${server.port}, MAP ${AUTH_HOST} 127.0.0.1:${server.port}, MAP ${SIGN_IN_HOST} 127.0.0.1:${server.port}, MAP * ~NOTFOUND`,
+          // The certificate of the fake server, and no other, passes without a CA.
+          `--ignore-certificate-errors-spki-list=${server.spki}`,
+          ...(iconClicks ? ["--enable-unsafe-extension-debugging"] : []),
+        ],
+      });
+      context.on("requestfailed", (request) => {
+        const url = new URL(request.url());
+        if (
+          url.protocol !== "chrome-extension:" &&
+          url.hostname !== PLAY_HOST &&
+          url.hostname !== AUTH_HOST &&
+          url.hostname !== SIGN_IN_HOST
+        ) {
+          strayRequests.push(request.url());
+        }
+      });
+      started.push(context);
+      return context;
     });
-    context.on("requestfailed", (request) => {
-      const url = new URL(request.url());
-      if (
-        url.protocol !== "chrome-extension:" &&
-        url.hostname !== PLAY_HOST &&
-        url.hostname !== AUTH_HOST &&
-        url.hostname !== SIGN_IN_HOST
-      ) {
-        strayRequests.push(request.url());
-      }
-    });
-    await use(context);
-    await context.close();
+    for (const context of started) {
+      await context.close();
+    }
+    await rm(profile, { recursive: true, force: true, maxRetries: 5 });
   },
 
-  display: async ({ context, language, workerErrors }, use) => {
-    const worker = await startedWorker(context);
-    worker.on("console", (message) => {
-      if (message.type() === "error") {
-        workerErrors.push(message.text());
-      }
+  context: async ({ launch }, use) => {
+    await use(await launch());
+  },
+
+  displayIn: async ({ language, workerErrors }, use) => {
+    await use(async (context) => {
+      const worker = await startedWorker(context);
+      worker.on("console", (message) => {
+        if (message.type() === "error") {
+          workerErrors.push(message.text());
+        }
+      });
+      const extensionId = new URL(worker.url()).host;
+      return new Display(context, worker, extensionId, translator(language));
     });
-    const extensionId = new URL(worker.url()).host;
-    await use(new Display(context, worker, extensionId, translator(language)));
+  },
+
+  display: async ({ context, displayIn }, use) => {
+    await use(await displayIn(context));
   },
 });
 

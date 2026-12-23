@@ -103,6 +103,13 @@ export async function runAction(
         : scope.line.leaves(id, accounts));
       return { ok: true };
     }
+    case "stays":
+      await scope.line.staysOn(
+        message.id,
+        message.stays,
+        await savedAccounts(context),
+      );
+      return { ok: true };
     case "emptyLine":
       await scope.line.empty();
       return { ok: true };
@@ -145,11 +152,14 @@ function savedAccounts({ shared, store }: Context): Promise<State> {
 }
 
 /** The players as they are, once a new account that signed in meanwhile is saved. */
-async function view({ context }: Scope, deps: Deps): Promise<Outcome> {
+async function view({ context, line }: Scope, deps: Deps): Promise<Outcome> {
   // A new account that signed in before the page told the worker is saved now.
   const picked = await adoptNewSignIn(deps, context.noMatchRuns).catch(
     () => null,
   );
+  if (picked?.kind === "saved") {
+    await line.signedIn(picked.identity.id, picked);
+  }
   // A missing page here is normal (the popup may be open with no Autodarts tab).
   try {
     await syncFromPage(deps);
@@ -279,7 +289,7 @@ async function fill(
 
 /** Saves the session on the page as an account. */
 async function adopt(
-  { context, tab }: Scope,
+  { context, line, tab }: Scope,
   deps: Deps,
   message: Request<"adopt">,
 ): Promise<Outcome> {
@@ -292,10 +302,12 @@ async function adopt(
   if (!result.ok) {
     return { ok: false, reason: result.reason, page: true };
   }
+  if (result.identity === null) {
+    return { ok: true, page: true };
+  }
+  await line.signedIn(result.identity.id, result);
   // The status line names the account, as after a sign-in that was saved by itself.
-  return result.identity === null
-    ? { ok: true, page: true }
-    : { ok: true, page: true, saved: savedOf(result.identity) };
+  return { ok: true, page: true, saved: savedOf(result.identity) };
 }
 
 /** Signs the page out for a new account, which is saved as it signs in. */

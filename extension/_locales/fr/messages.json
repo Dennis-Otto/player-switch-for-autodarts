@@ -270,6 +270,20 @@
   "later": {
     "message": "Plus tard"
   },
+  "gone": {
+    "message": "N'est plus là"
+  },
+  "staysLabel": {
+    "message": "Reste à la cible :"
+  },
+  "stayAs": {
+    "message": "$NAME$ reste à la cible",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "staysOn": {
+    "message": "$NAME$ reste à la cible pour le prochain match.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
   "lineTitle": {
     "message": "À qui le tour ?"
   },
@@ -454,6 +468,10 @@
         "content": "$1"
       }
     }
+  },
+  "buttonNext": {
+    "message": "Au suivant : $NAME$",
+    "placeholders": { "name": { "content": "$1" } }
   },
   "matchTitle": {
     "message": "Un match est en cours"
@@ -749,6 +767,12 @@
   },
   "stillHere": {
     "message": "Je suis encore là"
+  },
+  "closesSoon": {
+    "message": "Cette liste se ferme dans 20 secondes."
+  },
+  "keepOpen": {
+    "message": "Laisser ouvert"
   },
   "guestsHeading": {
     "message": "Comptes des invités"

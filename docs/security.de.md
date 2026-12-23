@@ -49,11 +49,12 @@ verlässt ihn nie, außer an Autodarts selbst:
   Erweiterung in jede gesetzt hat, und dessen, das dabei auf der Seite spielte, für „In
   der Lobby“ auf ihren Kacheln und **Alle wieder in die Lobby** in der nächsten Lobby.
   Das enthält keinen Token und keinen Namen.
-- **Wer auf das Board wartet,** in `chrome.storage.session`, sobald sich die Spieler
-  anstellen: die IDs der Konten in der Reihe und derer, die zuletzt drankamen, und wann
-  sie sich zuletzt geändert hat
-  ([Entscheidung 0423](decisions/0423-line-the-players-up-for-the-board.md)). Das
-  enthält keinen Token und keinen Namen und gilt nach acht Stunden nicht mehr.
+- **Wer auf das Board wartet,** sobald sich die Spieler anstellen: die IDs der Konten in
+  der Reihe, derer, die zuletzt drankamen, und derer, die am Board bleiben, und wann sie
+  sich zuletzt geändert hat
+  ([Entscheidung 0428](decisions/0428-let-a-person-say-who-stays-on.md)). Das enthält
+  keinen Token und keinen Namen. Es gilt nach acht Stunden nicht mehr, und der nächste
+  Blick auf die Spieler löscht es dann.
 - **Mit wem die Boards jedes Kontos geteilt sind,** wie Autodarts zuletzt für es
   geantwortet hat: die IDs der Boards, ihrer Besitzer und der Konten, mit denen sie
   geteilt sind, für **Kein Board geteilt** auf einer Kachel, nie der Name eines Boards,
@@ -176,8 +177,8 @@ das der Build als `extension/lib/content.js` schreibt.
    Ursprung als die Seite, darum können die Skripte der Seite die Konten nicht daraus
    lesen, und er sitzt in einem geschlossenen Shadow Root. Nur diese Seite ist von außen
    abrufbar, und nur für `play.autodarts.com`. Das Content-Skript in der Seite erfährt
-   nur Name und Bild des Spielers auf dem Knopf, nie einen Token oder ein Passwort, und
-   kann den Speicher nicht lesen ([in Firefox](#firefox) schon). Der Service Worker nimmt eine Anfrage, die Konten zu
+   nur Name und Bild des Spielers auf dem Knopf und den Namen des Nächsten am Board, nie
+   einen Token oder ein Passwort, und kann den Speicher nicht lesen ([in Firefox](#firefox) schon). Der Service Worker nimmt eine Anfrage, die Konten zu
    sehen oder zu ändern, nur von einer Seite dieser Erweiterung an, nach der ID und der
    Adresse des Absenders, nicht vom Content-Skript, das nur fragen darf, was sein Knopf
    zeigt. Das Content-Skript nimmt seinerseits nur Anfragen dieser Erweiterung an und
@@ -347,7 +348,7 @@ die gespeicherten Daten sind darauf vorbereitet:
 | Eine Seite, die gerade startet, erneuert ihre Sitzung, während die Erweiterung sie parkt | Antwortet kein Tab, öffnet die Erweiterung einen oder lädt einen neu und wartet, bis die Seite die Sitzung erneuert hat, mit der sie gestartet ist, darum parkt sie den frischen Token des vorigen Spielers und keinen verbrauchten. In jedem Fall liest sie den Token direkt, bevor sie ihn sendet, und ein Token, den Autodarts ablehnt, während die Seite schon einen neueren hält, zählt nicht: Sie fragt dann mit dem neueren |
 | Jemand meldet sich direkt in der Seite als anderes Konto an, und ein Tipp speichert diese Sitzung unter der Kachel des vorigen Spielers, der dann unter falschem Namen spielt | Wem ein Token gehört, kann nur Autodarts sagen, darum erneuert ein Wechsel oder eine Abmeldung den Token der Seite einmal, wenn er die Seite verlässt, und parkt den frischen Token bei dem Konto, das Autodarts nennt. Der abgemeldete Spieler zeigt, dass er sich neu anmelden muss. Die Sitzung eines Kontos ohne Kachel wird nicht gespeichert, denn eine Anmeldung wird nur mit einem Tipp gespeichert. Ohne Antwort von Autodarts bleibt die Seite, wie sie ist |
 | Die Erweiterung sieht mehr vom Browser, als sie braucht | Sie fragt nicht nach der Berechtigung `tabs`: Sie findet die Autodarts-Tabs über ihren Host-Zugriff und fragt nur nach ihnen, und der Browser gibt ihr Adresse und Titel keines anderen Tabs |
-| Die Skripte der Autodarts-Seite lesen die gespeicherten Konten aus dem Wechsler | Der Wechsler ist eine Seite der Erweiterung in einem Rahmen eines anderen Ursprungs, in einem geschlossenen Shadow Root; das Content-Skript bekommt vom Service Worker nur den Spieler auf dem Knopf |
+| Die Skripte der Autodarts-Seite lesen die gespeicherten Konten aus dem Wechsler | Der Wechsler ist eine Seite der Erweiterung in einem Rahmen eines anderen Ursprungs, in einem geschlossenen Shadow Root; das Content-Skript bekommt vom Service Worker nur den Spieler auf dem Knopf und den Namen des Nächsten am Board |
 | Ein Skript der Autodarts-Seite ändert die Adresse des Tabs, sodass ein Beitritt einen Spieler in eine andere Lobby setzt | Nur eine Seite der Erweiterung kann um einen Beitritt bitten, im Modus für Verein und Kneipe hinter der PIN dieses Spielers; der Worker liest die Lobby aus der Adresse, die der Browser meldet, der Token erreicht die Seite nie, und der Spieler nimmt nur einen Platz in einer Lobby ein, am Board des Displays, sonst nichts ([Entscheidung 0016](decisions/0016-join-a-lobby-with-a-parked-session.md)) |
 | Ein Wechsel während eines Matches beendet es unerwartet | Auf einer Match-Seite lehnt der Service Worker einen Wechsel oder eine Abmeldung ab, bis die Person bestätigt, bevor er einen Token verbraucht |
 | Eine Änderung fügt eine Berechtigung oder einen Host hinzu, und nach dem Update schaltet Chrome die Erweiterung auf einem Kiosk-Display ab, bis jemand die neue Warnung annimmt | `scripts/check-extension.mjs` lässt `scripts/check.sh` scheitern, solange `store/permissions.json` die Berechtigung nicht mit ihrem Grund erlaubt und nicht der Store-Eintrag jeder Sprache sie begründet. Es lehnt auch `externally_connectable` ab, optionale Berechtigungen, ein Content-Skript in der Welt der Seite und eine Content Security Policy, die Skripte von anderswo ausführt |

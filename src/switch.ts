@@ -459,7 +459,14 @@ export function edit(
  * can read, which leaves the page signed in and saves nothing.
  */
 export type AdoptResult =
-  | { state: State; ok: true; identity: Identity | null; reason?: undefined }
+  | {
+      state: State;
+      ok: true;
+      identity: Identity | null;
+      /** The account that played before, or null. */
+      before: string | null;
+      reason?: undefined;
+    }
   | { state: State; ok: false; reason: "unreachable" };
 
 /**
@@ -476,12 +483,18 @@ export function adoptCurrentSession(deps: Deps): Promise<AdoptResult> {
         state: await commit(deps, leavePage(state)),
         ok: true,
         identity: null,
+        before: state.activeId,
       };
     }
     const claimed = await claim(deps, state, token, renewed);
     return claimed.kind === "unknown"
       ? { state: claimed.state, ok: false, reason: "unreachable" }
-      : { state: claimed.state, ok: true, identity: claimed.identity };
+      : {
+          state: claimed.state,
+          ok: true,
+          identity: claimed.identity,
+          before: state.activeId,
+        };
   });
 }
 
@@ -556,11 +569,16 @@ async function claim(
 
 /**
  * What became of a page that finished loading: the new account it signed in with was
- * saved, an account is being added but no session is there to save yet, or no account
- * is being added.
+ * saved, where `before` played until then, an account is being added but no session is there
+ * to save yet, or no account is being added.
  */
 export type PickUp =
-  | { kind: "saved"; state: State; identity: Identity }
+  | {
+      kind: "saved";
+      state: State;
+      identity: Identity;
+      before: string | null;
+    }
   | { kind: "waiting"; state: State }
   | { kind: "idle"; state: State };
 
@@ -602,7 +620,12 @@ export function adoptNewSignIn(
     const claimed = await claim(deps, state, token, renewed);
     return claimed.kind === "unknown" || claimed.identity === null
       ? { kind: "waiting", state: claimed.state }
-      : { kind: "saved", state: claimed.state, identity: claimed.identity };
+      : {
+          kind: "saved",
+          state: claimed.state,
+          identity: claimed.identity,
+          before: state.activeId,
+        };
   });
 }
 

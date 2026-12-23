@@ -115,12 +115,14 @@ async function open({
   lobby = false,
   group = false,
   line = 0,
+  on = 1,
   guests = false,
   signin = false,
   long = false,
   trouble = false,
   pointer = false,
   zoom = 1,
+  clock = false,
 } = {}) {
   const context = await browser.newContext({
     viewport: { width: page === "popup" ? 340 : 1024, height: 720 },
@@ -137,10 +139,15 @@ async function open({
   await context.route("**/*", serve);
   await context.addInitScript({ path: STUB });
   const tab = await context.newPage();
+  if (clock) {
+    // The time of the page passes as the test says, on top of the real one, which a busy
+    // computer makes seconds of: a test leaves as much room before a limit.
+    await tab.clock.install();
+  }
   const errors = [];
   tab.on("pageerror", (error) => errors.push(error));
   await tab.goto(
-    `${ORIGIN}/extension/${page}.html?lang=${lang}&accounts=${accounts}${pins ? "&pins=1" : ""}${manager ? "&manager=1" : ""}${lobby ? "&lobby=1" : ""}${group ? "&group=1" : ""}${line ? `&line=${line}` : ""}${guests ? "&guests=1" : ""}${signin ? "&signin=1" : ""}${long ? "&long=1" : ""}${trouble ? "&trouble=1" : ""}${pointer ? "&by=pointer" : ""}`,
+    `${ORIGIN}/extension/${page}.html?lang=${lang}&accounts=${accounts}${pins ? "&pins=1" : ""}${manager ? "&manager=1" : ""}${lobby ? "&lobby=1" : ""}${group ? "&group=1" : ""}${line ? `&line=${line}&on=${on}` : ""}${guests ? "&guests=1" : ""}${signin ? "&signin=1" : ""}${long ? "&long=1" : ""}${trouble ? "&trouble=1" : ""}${pointer ? "&by=pointer" : ""}`,
   );
   // The options page draws its accounts also while a manager PIN keeps them hidden,
   // and the welcome page has its texts once its script has run, before the load.
@@ -676,17 +683,29 @@ suite("the line at the board", { skip: browser === null }, () => {
     for (const [lang, scheme] of LOOKS) {
       for (const page of ["popup", "switcher"]) {
         const view = `${page}, ${lang}, ${scheme}`;
-        const tab = await open({ page, lang, scheme, accounts: 4, line: 2 });
+        const tab = await open({
+          page,
+          lang,
+          scheme,
+          accounts: 5,
+          line: 2,
+          on: 2,
+        });
         assert.equal(await tab.isVisible("#next"), true);
         await check(tab, `who is next, ${view}`);
+        await whole(tab, `who is next, ${view},`);
+        await tab.click(".stay");
+        await settle(tab);
+        await check(tab, `who stays on, ${view}`);
+        await whole(tab, `who stays on, ${view},`);
         await tab.click("#line");
         await settle(tab);
         assert.equal(await tab.isVisible("#next"), false);
         await check(tab, `the players line up, ${view}`);
-        await tab.click(tile("samortiz"));
+        await tab.click(tile("noahf"));
         await settle(tab);
         assert.equal(
-          await tab.getAttribute(tile("samortiz"), "aria-pressed"),
+          await tab.getAttribute(tile("noahf"), "aria-pressed"),
           "true",
         );
         await check(tab, `one more in the line, ${view}`);
@@ -702,11 +721,10 @@ suite("the line at the board", { skip: browser === null }, () => {
         page: "switcher",
         lang,
         accounts: 4,
-        line: 3,
+        line: 2,
+        on: 2,
         long: true,
       });
-      await page.click("#later");
-      await settle(page);
       await page.click("#later");
       await settle(page);
       assert.match(await page.textContent("#next-name"), /^Maximiliane/);
@@ -779,6 +797,88 @@ suite("the line at the board", { skip: browser === null }, () => {
     await page.context().close();
   });
 
+  test("one of those who played together stays on, and the next player who has left is out", async () => {
+    const page = await open({ accounts: 4, line: 2, on: 2 });
+    const stays = (name) => page.getByRole("button", { name });
+    await tabTo(page, ".stay");
+    assert.equal(
+      await page.evaluate(() => document.activeElement?.textContent),
+      "Mia Keller",
+    );
+    await press(page, "Enter");
+    assert.equal(
+      await page.textContent("#status"),
+      "Mia Keller stays on for the next match.",
+    );
+    // The focus stays on the same button, which takes the choice back.
+    assert.equal(
+      await page.evaluate(() => document.activeElement?.ariaPressed),
+      "true",
+    );
+    await press(page, "Enter");
+    assert.equal(
+      await page.textContent("#status"),
+      "Mia Keller plays now, and waits at the end after that.",
+    );
+    await stays("Jonas Berg stays on").click();
+    await settle(page);
+
+    // Lena has left, so Sam comes on, and after him the winner is next, before Mia.
+    await tabTo(page, "#gone", true);
+    await press(page, "Enter");
+    assert.equal(
+      await page.textContent("#status"),
+      "Lena Vogt is no longer in the line.",
+    );
+    assert.equal(await focused(page), "#gone");
+    await page.click("#play-next");
+    await settle(page);
+    assert.equal(await page.textContent("#next-name"), "Jonas Berg");
+    assert.equal(await page.textContent("#next-behind"), "Then Mia Keller");
+    assert.equal(await page.isVisible("#stays"), false);
+    await page.context().close();
+  });
+
+  test("a next player who has to sign in again signs in from there, in every language and both color schemes", async () => {
+    for (const [lang, scheme] of LOOKS) {
+      for (const page of ["popup", "switcher"]) {
+        const view = `${page}, ${lang}, ${scheme}`;
+        const tab = await open({
+          page,
+          lang,
+          scheme,
+          accounts: 3,
+          line: 2,
+          trouble: true,
+          lobby: true,
+        });
+        assert.equal(await tab.isVisible("#next-warning"), true);
+        await check(tab, `the next player signs in, ${view}`);
+        await whole(tab, `the next player signs in, ${view},`);
+        await tab.click("#play-next");
+        await settle(tab);
+        assert.equal(await tab.isVisible("#adding"), true);
+        await check(tab, `the next player signs in now, ${view}`);
+        // Meanwhile the one after comes on.
+        await tab.click("#later");
+        await settle(tab);
+        assert.equal(await tab.isVisible("#next-warning"), false);
+        assert.deepEqual(tab.errors, []);
+        await tab.context().close();
+      }
+    }
+    // On the sign-in page itself, it is the page that signs them in.
+    const page = await open({
+      accounts: 4,
+      line: 2,
+      trouble: true,
+      signin: true,
+    });
+    assert.equal(await page.isVisible("#next-warning"), true);
+    assert.equal(await page.isVisible("#play-next"), false);
+    await page.context().close();
+  });
+
   test("Empty the line and too few players leave no trace of it", async () => {
     const page = await open({ accounts: 3, line: 2 });
     await page.click("#line");
@@ -821,6 +921,92 @@ suite("the line at the board", { skip: browser === null }, () => {
     await page.evaluate(() => window.harness.release());
     await settle(page);
     assert.equal(await page.locator(".pending").count(), 0);
+    await page.context().close();
+  });
+});
+
+suite("a switcher that nobody touches", { skip: browser === null }, () => {
+  /** The switcher with a clock of its own, and how often it asked the worker to close it. */
+  async function left(options = {}) {
+    const page = await open({
+      page: "switcher",
+      accounts: 4,
+      clock: true,
+      ...options,
+    });
+    await page.evaluate(() => {
+      const send = chrome.runtime.sendMessage;
+      window.closes = 0;
+      chrome.runtime.sendMessage = (message) => {
+        window.closes += message.type === "switcher" ? 1 : 0;
+        return send(message);
+      };
+    });
+    return { page, closes: () => page.evaluate(() => window.closes) };
+  }
+
+  test("says after a while that it closes, in every language and both color schemes, and closes", async () => {
+    for (const [lang, scheme] of LOOKS) {
+      const { page, closes } = await left({ lang, scheme });
+      await page.clock.fastForward(80_000);
+      assert.equal(await page.isVisible("#closing"), false);
+      await page.clock.fastForward(20_000);
+      assert.equal(await page.isVisible("#closing"), true);
+      assert.equal(await page.getAttribute("#closing p", "role"), "alert");
+      await check(page, `the switcher that closes soon, ${lang}, ${scheme}`);
+      for (const [width, height] of [
+        [320, 640],
+        [1080, 1920],
+      ]) {
+        await page.setViewportSize({ width, height });
+        await whole(page, `the switcher that closes soon, ${lang}, ${width},`);
+      }
+      // Those looks took their time: from the last key on, it is two minutes again.
+      await page.keyboard.press("Shift");
+      const before = await closes();
+      await page.clock.fastForward(100_000);
+      await page.clock.fastForward(10_000);
+      assert.equal(await closes(), before);
+      await page.clock.fastForward(10_000);
+      assert.equal(await closes(), before + 1);
+      assert.deepEqual(page.errors, []);
+      await page.context().close();
+    }
+  });
+
+  test("stays open for whoever is still there, and Keep open presses nothing behind it", async () => {
+    const { page, closes } = await left();
+    // A key or a finger starts the time anew.
+    await page.clock.fastForward(90_000);
+    await page.keyboard.press("Shift");
+    await page.clock.fastForward(90_000);
+    assert.equal(await page.isVisible("#closing"), false);
+    await page.clock.fastForward(10_000);
+    assert.equal(await page.isVisible("#closing"), true);
+
+    // Over a tile, on a low screen: the tap answers the notice, and switches nobody.
+    await page.setViewportSize({ width: 1024, height: 420 });
+    await page.click("#keep-open");
+    assert.equal(await page.isVisible("#closing"), false);
+    await settle(page);
+    assert.equal(
+      await page.getAttribute(tile("miakeller"), "aria-current"),
+      "true",
+    );
+    await page.clock.fastForward(60_000);
+    assert.equal(await closes(), 0);
+
+    // An open question waits for its answer.
+    await page.click("#manage");
+    await page.click(control("jonasberg", ".remove"));
+    await page.clock.fastForward(100_000);
+    await page.clock.fastForward(20_000);
+    assert.equal(await page.isVisible("#closing"), false);
+    assert.equal(await closes(), 0);
+    await page.keyboard.press("Escape");
+    await page.clock.fastForward(100_000);
+    assert.equal(await page.isVisible("#closing"), true);
+    assert.deepEqual(page.errors, []);
     await page.context().close();
   });
 });

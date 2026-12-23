@@ -220,6 +220,20 @@
   "later": {
     "message": "Später"
   },
+  "gone": {
+    "message": "Ist weg"
+  },
+  "staysLabel": {
+    "message": "Bleibt am Board:"
+  },
+  "stayAs": {
+    "message": "$NAME$ bleibt am Board",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "staysOn": {
+    "message": "$NAME$ bleibt für das nächste Match am Board.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
   "lineTitle": {
     "message": "Wer ist dran?"
   },
@@ -381,6 +395,10 @@
   },
   "switchButtonPlaying": {
     "message": "$NAME$ spielt. Spieler wechseln",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "buttonNext": {
+    "message": "Als Nächstes: $NAME$",
     "placeholders": { "name": { "content": "$1" } }
   },
   "matchTitle": {
@@ -668,6 +686,12 @@
   },
   "stillHere": {
     "message": "Ich bin noch da"
+  },
+  "closesSoon": {
+    "message": "Diese Liste schließt sich in 20 Sekunden."
+  },
+  "keepOpen": {
+    "message": "Offen lassen"
   },
   "guestsHeading": {
     "message": "Konten von Gästen"

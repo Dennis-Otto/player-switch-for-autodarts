@@ -15,6 +15,7 @@ import {
   leaves,
   linesUp,
   NO_LINE,
+  staysOn,
   tookSeat,
 } from "../src/line.ts";
 
@@ -26,6 +27,7 @@ test("whatever happens at the board, nobody stands in the line twice or gets los
     fc.record({ kind: fc.constant("leave" as const), id: person }),
     fc.record({ kind: fc.constant("switch" as const), id: person }),
     fc.record({ kind: fc.constant("join" as const), id: person }),
+    fc.record({ kind: fc.constant("stays" as const), id: person }),
   );
   fc.assert(
     fc.property(fc.array(step, { maxLength: 40 }), (steps) => {
@@ -40,12 +42,16 @@ test("whatever happens at the board, nobody stands in the line twice or gets los
         } else if (kind === "switch") {
           now = cameOn(now, id, playing);
           playing = id;
+        } else if (kind === "stays") {
+          now = staysOn(now, id, true);
+          assert.ok(now.on.length < 2 || now.stays.length < now.on.length);
         } else {
           now = tookSeat(now, id, playing === null ? [id] : [playing, id]);
         }
         const all = [...now.waiting, ...now.on].sort();
         assert.equal(new Set(all).size, all.length, JSON.stringify(now));
-        if (kind === "switch" || kind === "join") {
+        assert.ok(now.stays.every((stay) => now.on.includes(stay)));
+        if (kind !== "up" && kind !== "leave") {
           assert.deepEqual(all, before);
         }
       }

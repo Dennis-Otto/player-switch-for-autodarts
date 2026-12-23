@@ -127,7 +127,7 @@ Das Symbol sagt dir, was offen ist: ein `+` für jemanden, der angemeldet, aber 
 Im Vollbild oder im Kiosk-Modus tippst du auf den runden Knopf in der Ecke der Autodarts-Seite. Er zeigt die Spieler über der Seite, mit allem, was das Popup kann.
 
 - **Mit der Tastatur:** <kbd>Alt</kbd>+<kbd>Umschalt</kbd>+<kbd>O</kbd> öffnet und schließt die Spieler, <kbd>1</kbd> bis <kbd>9</kbd> wählen einen, und <kbd>Esc</kbd> schließt. <kbd>Alt</kbd>+<kbd>Umschalt</kbd>+<kbd>P</kbd> öffnet das Popup.
-- **Ein Abend mit vielen Spielern:** **Wer ist dran?** stellt sie mit einem Tipp auf jede Kachel an, und **Jetzt spielen** holt den nächsten auf die Seite. [Die Reihe läuft von selbst im Kreis.](https://dennis-otto.github.io/player-switch-for-autodarts/de/help.html#who-is-next)
+- **Ein Abend mit vielen Spielern:** **Wer ist dran?** stellt sie mit einem Tipp auf jede Kachel an, und **Jetzt spielen** holt den nächsten auf die Seite. [Die Reihe läuft von selbst im Kreis, oder der Sieger bleibt am Board.](https://dennis-otto.github.io/player-switch-for-autodarts/de/help.html#who-is-next)
 - **Mit vielen Konten:** Ab neun tippst du einfach einen Namen, um einen Spieler zu finden.
 - **So, wie du es magst:** **Einstellungen** im Popup setzt den Knopf in eine andere Ecke oder blendet ihn aus, ordnet die Kacheln und ändert die Tastenkürzel.
 

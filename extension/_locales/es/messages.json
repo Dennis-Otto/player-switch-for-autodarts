@@ -270,6 +270,20 @@
   "later": {
     "message": "Más tarde"
   },
+  "gone": {
+    "message": "Se ha ido"
+  },
+  "staysLabel": {
+    "message": "Se queda en la diana:"
+  },
+  "stayAs": {
+    "message": "$NAME$ se queda en la diana",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "staysOn": {
+    "message": "$NAME$ se queda en la diana para la próxima partida.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
   "lineTitle": {
     "message": "¿A quién le toca?"
   },
@@ -454,6 +468,10 @@
         "content": "$1"
       }
     }
+  },
+  "buttonNext": {
+    "message": "A continuación: $NAME$",
+    "placeholders": { "name": { "content": "$1" } }
   },
   "matchTitle": {
     "message": "Hay una partida en curso"
@@ -749,6 +767,12 @@
   },
   "stillHere": {
     "message": "Sigo aquí"
+  },
+  "closesSoon": {
+    "message": "Esta lista se cierra en 20 segundos."
+  },
+  "keepOpen": {
+    "message": "Dejar abierta"
   },
   "guestsHeading": {
     "message": "Cuentas de invitados"

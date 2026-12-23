@@ -263,6 +263,7 @@ input {
 /* Who is next at the board, readable from there: the name beside its button, and those
    behind it on a line below. */
 #next {
+  row-gap: 8px;
   margin-bottom: var(--gap);
   padding: clamp(14px, 2vmin, 28px) clamp(18px, 2.6vmin, 36px);
   border-radius: 18px;
@@ -291,9 +292,64 @@ input {
   min-width: 9em;
 }
 
-/* Below the name and its button, side by side or not. */
+/* Below the name and its button: who waits behind, and who stays on. */
 #next-behind {
   order: 1;
+}
+
+#stays {
+  order: 2;
+  font-size: var(--text);
+}
+
+/* Two rows of two where the panel has the room, so that more of the tiles show. */
+@media (min-width: 760px) {
+  #next {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 2px;
+  }
+
+  #stays {
+    justify-self: end;
+  }
+
+  #next:has(> #stays[hidden]) #next-behind {
+    grid-column: 1 / -1;
+  }
+}
+
+/* The switcher closes by itself soon: over the panel, as the return of the display is said
+   over the page. */
+#closing {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 28px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 18px 24px;
+  border: 2px solid var(--accent);
+  border-radius: 20px;
+  background: var(--card);
+  color: var(--fg);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.45);
+  font-size: clamp(17px, 2.4vmin, 32px);
+  transform: translateX(-50%);
+}
+
+#closing p {
+  margin: 0;
+  font-weight: 650;
+}
+
+#closing .primary {
+  flex: 1 0 auto;
+  font-size: 1em;
 }
 
 /* The foot of the panel: the hint of the keys and, quiet beside it, the version of

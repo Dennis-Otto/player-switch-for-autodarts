@@ -68,6 +68,11 @@ export type PlayersAction =
    * (`waits`); one that waits already moves to the end.
    */
   | { readonly action: "line"; readonly id: string; readonly waits: boolean }
+  /**
+   * Has an account that came on last play the next match as well, such as the winner's
+   * (`stays`), or takes that back.
+   */
+  | { readonly action: "stays"; readonly id: string; readonly stays: boolean }
   /** Takes everybody out of the line at the board. */
   | { readonly action: "emptyLine" }
   /** Remembers the password of an account. */
@@ -200,10 +205,13 @@ export interface DoneReply {
 }
 
 /**
- * What the button in the page shows, and whether the content script tells the worker of
- * the inputs on the page, which only the return of the venue mode after a break needs.
+ * What the button in the page shows, with the name of the next player in the line at the
+ * board beside it, or null while nobody waits, and whether the content script tells the
+ * worker of the inputs on the page, which only the return of the venue mode after a break
+ * needs.
  */
 export interface PageButtonView extends ButtonView {
+  readonly next: string | null;
   readonly reportActivity: boolean;
 }
 
@@ -244,7 +252,10 @@ export interface PlayersView extends View {
    * remembered password then offer to fill it in (decision 0384).
    */
   signIn: boolean;
-  /** The line at the board: who waits, the next one first, and who came on last. */
+  /**
+   * The line at the board: who waits, the next one first, who came on last, and who of them
+   * plays the next match as well.
+   */
   line: Line;
 }
 
@@ -371,6 +382,8 @@ export type VenueReply =
 type Fields = Readonly<Record<string, unknown>>;
 
 const isString = (value: unknown): value is string => typeof value === "string";
+const isBoolean = (value: unknown): value is boolean =>
+  typeof value === "boolean";
 const isStringOrNull = (value: unknown): value is string | null =>
   value === null || isString(value);
 const isNumberOrNull = (value: unknown): value is number | null =>
@@ -390,7 +403,7 @@ function answersFit(fields: Fields): boolean {
   return (
     optional(fields, "managerPin", isString) &&
     optional(fields, "pin", isString) &&
-    optional(fields, "confirmed", (value) => typeof value === "boolean")
+    optional(fields, "confirmed", isBoolean)
   );
 }
 
@@ -409,7 +422,8 @@ const PLAYERS_FIELDS: Readonly<
   signout: {},
   openPage: {},
   stopAdding: {},
-  line: { id: isString, waits: (value) => typeof value === "boolean" },
+  line: { id: isString, waits: isBoolean },
+  stays: { id: isString, stays: isBoolean },
   emptyLine: {},
   remember: { id: isString, username: isString, password: isString },
   forgetPassword: { id: isString },

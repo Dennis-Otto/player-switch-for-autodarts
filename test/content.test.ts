@@ -189,6 +189,10 @@ function page({
       assert.ok(root, "the script made no shadow root");
       return root.querySelector("button") as HTMLButtonElement;
     },
+    /** Who is next at the board, beside the button. */
+    next(): HTMLElement {
+      return roots.at(-1)?.querySelector(".next") as HTMLElement;
+    },
     frame(): HTMLIFrameElement | null {
       return roots.at(-1)?.querySelector("iframe") ?? null;
     },
@@ -217,6 +221,7 @@ const settle = () => new Promise((resolve) => setImmediate(resolve));
 const VIEW: PageButtonView = {
   settings: { showButton: true, corner: "top-left" },
   player: { name: "Ada", picture: null, initial: "A" },
+  next: null,
   reportActivity: false,
 };
 
@@ -423,6 +428,39 @@ test("the script of a new version takes over from one that was cut off, without 
   assert.equal(content.inert, false);
   assert.equal(content.hasAttribute("data-player-switch-inert"), false);
   assert.equal(tab.reloads.length, 0);
+});
+
+test("while players wait for the board, the next one stands beside the button and in its name", async () => {
+  const tab = page();
+  tab.chrome.button = { ...VIEW, next: "Bob" };
+  tab.run();
+  await settle();
+  const button = tab.button();
+  assert.equal(tab.next().hidden, false);
+  assert.equal(tab.next().className, "next top-left");
+  assert.equal(tab.next().textContent, "buttonNext: Bob");
+  assert.equal(
+    button.getAttribute("aria-label"),
+    "switchButtonPlaying: Ada. buttonNext: Bob",
+  );
+  // A tap on the name opens the players, and another one closes them.
+  tab.next().click();
+  assert.match(tab.frame()?.src ?? "", /switcher\.html\?by=pointer$/);
+  tab.next().click();
+  assert.equal(tab.frame(), null);
+
+  // The name goes with the line, and with the button.
+  const show = (view: PageButtonView) =>
+    tab.tell({ type: "page", action: "button", view });
+  show(VIEW);
+  assert.equal(tab.next().hidden, true);
+  assert.equal(button.title, "switchButtonPlaying: Ada");
+  show({
+    ...VIEW,
+    settings: { showButton: false, corner: "top-left" },
+    next: "Bob",
+  });
+  assert.equal(tab.next().hidden, true);
 });
 
 test("the button shows the player in the corner that the settings say", async () => {
