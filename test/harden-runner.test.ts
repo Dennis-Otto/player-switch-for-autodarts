@@ -534,6 +534,17 @@ suite("the gate of E2E after a stop of Harden-Runner", () => {
     ?.split(",")
     .map((job) => job.trim());
 
+  // A skipped job counts as passed, so the gate runs also when a job that it needs failed
+  // or was skipped. Only the run that a newer push cancelled ends without it, which GitHub
+  // lists as cancelled, no pass: under always() it kept the run of the new commit waiting
+  // for a runner (decision 1466 of the blueprint).
+  test("runs unless a newer push cancelled its run", () => {
+    assert.ok(
+      e2e.jobLines("gate").includes(`    if: \${{ !cancelled() }}`),
+      "the gate has the condition !cancelled()",
+    );
+  });
+
   test("hears from every job that it needs whether that job stopped", () => {
     assert.ok(needed && needed.length > 0, "the gate needs the other jobs");
     const env = e2e.step("gate", PASS).env;
