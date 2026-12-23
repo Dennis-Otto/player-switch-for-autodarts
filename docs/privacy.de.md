@@ -45,11 +45,13 @@ es aber könnte und die Tokens und Passwörter dort nur verschlüsselt fände
 - **Nur im Modus für Verein und Kneipe, sobald du ihn einschaltest:** ein gesalzener
   Hash der Manager-PIN und der PIN jedes Spielers, nie eine PIN selbst, die Länge der
   Pause und das Hauskonto, welche Konten die von Gästen sind, und nach wie vielen Tagen
-  ohne Spiel sie gehen. Solange der Browser läuft, und nur solange die Rückkehr
-  nach einer Pause an ist, auch die Zeit des letzten Tippens, Klickens, Scrollens oder Tastendrucks
-  auf der Autodarts-Seite, nie wo oder was es war, und seit wann die Seite sagt, dass das
-  Display zurückkehrt. Der Browser vergisst beides, und die Zahl der falschen PINs, wenn
-  er schließt.
+  ohne Spiel sie gehen.
+- **Nur solange nach einer Pause etwas geschieht,** also mit der Rückkehr im Modus für
+  Verein und Kneipe oder der Frage, wer spielt, und nur solange der Browser läuft: die
+  Zeit des letzten Tippens, Klickens, Scrollens oder Tastendrucks auf der
+  Autodarts-Seite, nie wo oder was es war, und seit wann die Seite fragt, wer spielt,
+  oder sagt, dass das Display zurückkehrt. Der Browser vergisst sie, und die Zahl der
+  falschen PINs, wenn er schließt.
 - **Mit wem die Boards jedes gespeicherten Kontos geteilt sind,** wie Autodarts
   zuletzt für dieses Konto geantwortet hat: die ID jedes Boards, das ihm gehört oder
   mit ihm geteilt ist, die ID seines Besitzers und die IDs der Konten, mit denen der
@@ -130,8 +132,8 @@ Formular selbst abschickst.
 ## Was sie nicht tut
 
 - Sie erhebt keine Statistiken, Nutzungsdaten oder Telemetrie. Die Zeit der letzten
-  Eingabe auf der Autodarts-Seite, im Modus für Verein und Kneipe, bleibt auf dem
-  Computer und entscheidet nur, wann das Display nach einer Pause zurückkehrt.
+  Eingabe auf der Autodarts-Seite bleibt auf dem Computer und entscheidet nur, wann das
+  Display nach einer Pause zurückkehrt oder fragt, wer spielt.
 - Sie liest oder speichert nichts von anderen Websites als Autodarts.
 - Sie kann Adresse und Titel deiner anderen Tabs und deinen Browserverlauf nicht
   lesen. Sie fragt nicht nach der Berechtigung `tabs`, darum gibt ihr der Browser die

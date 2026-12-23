@@ -43,7 +43,10 @@ export const SALT_BYTES = 16;
 /** The bytes of the hash. */
 export const HASH_BYTES = 32;
 
-/** The breaks after which the display returns, in minutes, as the options page offers them. */
+/**
+ * The breaks after which the display returns, or asks who plays (`ask.ts`), in minutes, as
+ * the options page offers them.
+ */
 export const IDLE_MINUTES: readonly number[] = [5, 10, 15, 30, 60];
 
 /** After how many days without a game a guest leaves, as the options page offers them. */
@@ -257,7 +260,10 @@ export function parseVenue(stored: unknown): Venue {
 }
 
 /** A number of those that the options page offers, or null for anything else. */
-function offered(value: unknown, choices: readonly number[]): number | null {
+export function offered(
+  value: unknown,
+  choices: readonly number[],
+): number | null {
   return typeof value === "number" && choices.includes(value) ? value : null;
 }
 
@@ -600,14 +606,32 @@ export type IdleStep =
   | { kind: "signout" };
 
 /**
+ * The time of the last input at the display, from which a break counts. A match that runs
+ * counts as input, so a break starts only once the match has ended. With no input known
+ * yet, as after a restart of the browser, the break starts now, and so it does when the
+ * clock went back behind the last input.
+ */
+export function lastInput({
+  lastActivity,
+  now,
+  matchRunning,
+}: Pick<IdleInput, "lastActivity" | "now" | "matchRunning">): number {
+  return matchRunning ? now : Math.min(lastActivity ?? now, now);
+}
+
+/**
+ * How long a break of so many minutes lasts, in milliseconds. A lobby that waits for
+ * players stretches it to `LOBBY_STRETCH` times its length, so that nobody has to tap the
+ * screen while an opponent joins, and a lobby left alone still ends it.
+ */
+export function breakLasts(minutes: number, lobbyOpen: boolean): number {
+  return minutes * (lobbyOpen ? LOBBY_STRETCH : 1) * MINUTE;
+}
+
+/**
  * Decides, each time the worker looks, whether the break on the display is over and
- * where it returns to, and gives the time of the last input to keep. A match that runs
- * is never interrupted: it counts as input, so the break starts only once the match has
- * ended. A lobby that waits for players stretches the break to `LOBBY_STRETCH` times
- * its length, so that nobody has to tap the screen while an opponent joins, and a lobby
- * left alone still returns the display in the end. With no input known yet, as after a
- * restart of the browser, the break starts now, and so it does when the clock went back
- * behind the last input. A house account that has to sign in again can't take over the
+ * where it returns to, and gives the time of the last input to keep (`lastInput`). A match
+ * that runs is never interrupted. A house account that has to sign in again can't take over the
  * page, so the page signs out instead.
  *
  * No return comes without a notice a minute before: at the look before the break is over,
@@ -616,18 +640,18 @@ export type IdleStep =
  */
 export function idleTick(input: IdleInput): {
   step: IdleStep;
-  lastActivity: number | null;
+  lastActivity: number;
 } {
   const { venue, profiles, unsaved, now } = input;
+  const lastActivity = lastInput(input);
   if (venue.idleMinutes === null) {
-    return { step: { kind: "off" }, lastActivity: input.lastActivity };
+    return { step: { kind: "off" }, lastActivity };
   }
   if (input.matchRunning) {
-    return { step: { kind: "match" }, lastActivity: now };
+    return { step: { kind: "match" }, lastActivity };
   }
-  const lastActivity = Math.min(input.lastActivity ?? now, now);
-  const stretch = input.lobbyOpen ? LOBBY_STRETCH : 1;
-  const left = lastActivity + venue.idleMinutes * stretch * MINUTE - now;
+  const left =
+    lastActivity + breakLasts(venue.idleMinutes, input.lobbyOpen) - now;
   if (left > MINUTE) {
     return { step: { kind: "wait" }, lastActivity };
   }

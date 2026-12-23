@@ -39,6 +39,7 @@ You could also sign out and in for every player, give each one a Chrome profile,
 - **Nobody gets signed out.** The account that steps aside keeps its session, and a tap brings it straight back, also next week: the extension renews it in the background.
 - **Made for the board display.** A round button on the Autodarts page opens the players right over it, also in fullscreen and in kiosk mode, where the toolbar of the browser is out of reach.
 - **A match never ends by surprise.** During a match, a switch asks first.
+- **Nobody plays on under the wrong name.** After a break of your choice, the page [asks who's playing](https://dennis-otto.github.io/player-switch-for-autodarts/shared-display.html#how-players-switch), once you turn it on.
 - **Ready for a club or a pub.** PINs for the players and the manager, and a return to a house account after a break, [all optional](#in-a-club-or-a-pub).
 - **Usable by everyone.** With a finger, a keyboard or a screen reader, in English, German, Dutch, French and Spanish.
 - **Private.** Everything stays in the browser on that computer and goes only to Autodarts. [What it may see](#what-it-may-see) has the details.

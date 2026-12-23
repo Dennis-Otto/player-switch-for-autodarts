@@ -146,6 +146,19 @@ def shots() -> list[Shot]:
                 fit=True,
             )
         )
+    # The lobby after that one, which seats the same players again with one tap.
+    for lang, path, dark in variants("group", "png"):
+        found.append(
+            Shot(
+                path,
+                f"layout=frame&view=group&lang={lang}",
+                480,
+                900,
+                2,
+                dark,
+                fit=True,
+            )
+        )
     for lang, path, dark in variants("switcher", "png"):
         found.append(Shot(path, f"layout=board&lang={lang}", 960, 600, 1.5, dark))
     # The players who wait for the board, on a tablet: 1280x800, as many of them have.

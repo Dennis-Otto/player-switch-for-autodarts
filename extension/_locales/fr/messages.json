@@ -72,6 +72,10 @@
   "addingText": {
     "message": "Connectez-vous sur Autodarts avec le nouveau joueur. Le compte est enregistré automatiquement."
   },
+  "addingFor": {
+    "message": "En attente de la connexion de $NAME$ sur Autodarts. La session est ensuite enregistrée automatiquement.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
   "savedAccount": {
     "message": "Le compte de $NAME$ est enregistré. Autodarts lui montre la cible d'une autre personne dès que son propriétaire la partage avec $USERNAME$.",
     "placeholders": {
@@ -208,6 +212,9 @@
   "joinLobby": {
     "message": "Rejoindre le lobby"
   },
+  "joinToo": {
+    "message": "Rejoindre aussi"
+  },
   "joinLobbyAs": {
     "message": "Rejoindre le lobby en tant que $NAME$",
     "placeholders": {
@@ -309,6 +316,10 @@
   },
   "lineOn": {
     "message": "$NAME$ joue en ce moment et se remet ensuite à la fin de la file.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "stillYou": {
+    "message": "Toujours $NAME$ ? Un toucher sur votre vignette continue.",
     "placeholders": { "name": { "content": "$1" } }
   },
   "lineLeft": {
@@ -434,6 +445,12 @@
   },
   "orderRecent": {
     "message": "Dernier joueur en premier"
+  },
+  "optionAsk": {
+    "message": "Demander qui joue après une pause de"
+  },
+  "optionAskHint": {
+    "message": "Les joueurs s'ouvrent alors d'eux-mêmes sur la page Autodarts, pour que personne ne continue sous le compte du joueur précédent. Un toucher sur la vignette de celui qui joue continue comme avant. Une partie n'est jamais interrompue, et un lobby qui attend des joueurs retarde la question trois fois plus longtemps."
   },
   "copyDiagnostics": {
     "message": "Copier le diagnostic"

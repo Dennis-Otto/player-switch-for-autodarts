@@ -18,8 +18,8 @@
 // page, the player) comes from the service worker, which takes it from the other
 // modules. The key of the session is the one of autodarts.ts, which a test checks.
 //
-// While the venue mode returns the display after a break, the service worker asks it to
-// say when someone touches, clicks, scrolls or types on the page: only that it
+// While the venue mode returns the display after a break, or the page asks who plays then,
+// which opens the switcher by itself, the service worker asks it to say when someone touches, clicks, scrolls or types on the page: only that it
 // happened, never where or what, and at most every 15 seconds. A minute before the display
 // returns, the worker has it show a notice with the button "I'm still here", in the same
 // shadow root; any input on the page takes the notice away, and so does the worker once
@@ -35,8 +35,8 @@
   type PageButtonView = import("./messages.ts").PageButtonView;
   type ReturnNotice = import("./messages.ts").ReturnNotice;
   type ButtonPlayer = import("./page.ts").ButtonPlayer;
-  /** What opened the switcher: a tap or a click, or a key. */
-  type OpenedBy = "pointer" | "keyboard";
+  /** What opened the switcher: a tap or a click, a key, or the page itself, to ask who plays. */
+  type OpenedBy = "pointer" | "keyboard" | "itself";
 
   /** The parts of the switcher in the page, made on first use. */
   interface Ui {
@@ -45,6 +45,8 @@
     button: HTMLButtonElement;
     next: HTMLElement;
     frame: HTMLIFrameElement | null;
+    /** The open switcher is the page's own question who plays, after a break. */
+    asks: boolean;
     notice: HTMLElement | null;
   }
 
@@ -402,7 +404,7 @@
       next.setAttribute("aria-hidden", "true");
       next.addEventListener("click", () => toggleSwitcher("pointer"));
       root.append(style, button, next);
-      ui = { host, root, button, next, frame: null, notice: null };
+      ui = { host, root, button, next, frame: null, asks: false, notice: null };
     }
     place();
     return ui;
@@ -523,7 +525,8 @@
   /**
    * Opens the switcher. Opened with a tap or a click, it shows the ring of the focus that
    * it sets itself only once a key is pressed (pages/switcher.ts), as a browser does after
-   * a click: the ring would be a second frame on the tile of the player who plays.
+   * a click: the ring would be a second frame on the tile of the player who plays. The same
+   * holds when it opens by itself, to ask who plays.
    */
   function openSwitcher(by: OpenedBy): void {
     const current = ensureUi();
@@ -535,13 +538,14 @@
     frame.className = "frame";
     frame.title = t("title");
     frame.src = chrome.runtime.getURL(
-      by === "pointer" ? "switcher.html?by=pointer" : "switcher.html",
+      by === "keyboard" ? "switcher.html" : `switcher.html?by=${by}`,
     );
     // The keyboard and the screen reader go on inside the switcher, also when a change of
     // fullscreen moves it (`place`), which loads it anew.
     frame.addEventListener("load", () => frame.focus());
     current.root.append(frame);
     current.frame = frame;
+    current.asks = by === "itself";
     current.button.setAttribute("aria-expanded", "true");
     makePageInert(current);
   }
@@ -636,7 +640,7 @@
     }
   }
 
-  /** Tells the worker that someone used the page, when the venue mode asks for it. */
+  /** Tells the worker that someone used the page, while anything happens after a break. */
   function reportActivity(): void {
     const now = Date.now();
     if (
@@ -779,6 +783,14 @@
       case "toggleSwitcher":
         // The keyboard shortcut, which works with the button hidden as well.
         toggleSwitcher("keyboard");
+        sendResponse({ ok: true });
+        return;
+      case "ask":
+        if (message.open) {
+          openSwitcher("itself");
+        } else if (ui?.asks === true) {
+          closeSwitcher();
+        }
         sendResponse({ ok: true });
         return;
       case "closeSwitcher":

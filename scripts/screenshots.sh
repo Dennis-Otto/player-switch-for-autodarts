@@ -15,7 +15,8 @@
 # - docs/images/switch.gif, an animated tap that switches players, for the README, and
 #   switch.mp4 and switch.webp beside it, the video and its poster for the website,
 #   and the popup's "Manage accounts" (manage.png), the popup on a lobby after a
-#   parked player joined it (lobby.png), the switcher on a board display
+#   parked player joined it (lobby.png) and on the next one, which offers to seat the
+#   same players again (group.png), the switcher on a board display
 #   (switcher.png) and the players who wait for the board in it (line.png), each also
 #   .dark and in German (.de, .de.dark);
 # - docs/images/popup.dark.png and popup.de.dark.png, that popup on a lobby as it

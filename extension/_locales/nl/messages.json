@@ -72,6 +72,10 @@
   "addingText": {
     "message": "Log op Autodarts in met de nieuwe speler. Het account wordt vanzelf opgeslagen."
   },
+  "addingFor": {
+    "message": "Wacht tot $NAME$ inlogt op Autodarts. De sessie wordt dan vanzelf opgeslagen.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
   "savedAccount": {
     "message": "$NAME$ is opgeslagen. Autodarts toont het bord van iemand anders zodra de eigenaar het deelt met $USERNAME$.",
     "placeholders": {
@@ -208,6 +212,9 @@
   "joinLobby": {
     "message": "Deelnemen aan de lobby"
   },
+  "joinToo": {
+    "message": "Ook deelnemen"
+  },
   "joinLobbyAs": {
     "message": "Deelnemen aan de lobby als $NAME$",
     "placeholders": {
@@ -309,6 +316,10 @@
   },
   "lineOn": {
     "message": "$NAME$ speelt nu en sluit daarna achteraan aan.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "stillYou": {
+    "message": "Nog steeds $NAME$? Eén tik op je tegel gaat verder.",
     "placeholders": { "name": { "content": "$1" } }
   },
   "lineLeft": {
@@ -434,6 +445,12 @@
   },
   "orderRecent": {
     "message": "Laatst gespeeld eerst"
+  },
+  "optionAsk": {
+    "message": "Vragen wie er speelt na een pauze van"
+  },
+  "optionAskHint": {
+    "message": "De spelers openen dan vanzelf op de Autodarts-pagina, zodat niemand verder speelt met het account van de vorige speler. Eén tik op de tegel van wie nu speelt gaat gewoon verder. Een wedstrijd wordt nooit onderbroken, en een lobby die op spelers wacht, stelt de vraag drie keer zo lang uit."
   },
   "copyDiagnostics": {
     "message": "Diagnose kopiëren"

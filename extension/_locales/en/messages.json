@@ -64,6 +64,11 @@
   "addingText": {
     "message": "Sign in on Autodarts with the new player. The account is saved by itself."
   },
+  "addingFor": {
+    "message": "Waiting for $NAME$ to sign in on Autodarts. The session is then saved by itself.",
+    "description": "The notice after 'Sign in now', in place of 'addingText', until $NAME$, who has to sign in again, has signed in on the Autodarts page.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
   "savedAccount": {
     "message": "$NAME$ is saved. Autodarts shows them a board of someone else once its owner shares it with $USERNAME$.",
     "description": "Shows each time an account was saved. Autodarts shows a board only to its owner and to the accounts that the owner shares it with, by the exact username, which $USERNAME$ is. It comes for every account, shared or not; only the chip boardNotShared tells, where the owner's answer proves it. The link savedAccountHelp follows it.",
@@ -190,6 +195,10 @@
     "message": "Join the lobby",
     "description": "The button below the tile of a parked player while Autodarts shows a lobby: it seats that player in the lobby, and the page stays with the player who plays there."
   },
+  "joinToo": {
+    "message": "Join as well",
+    "description": "The quieter button beside the next player in the line while as many players sit in the lobby as in the one before, such as both of a singles: it seats the next player in that lobby as well. Keep it as short as 'joinLobby'."
+  },
   "joinLobbyAs": {
     "message": "Join the lobby as $NAME$",
     "description": "The name of the button 'Join the lobby' for a screen reader, with the player whose seat it is. Start it with the words of 'Join the lobby' where the language allows.",
@@ -294,6 +303,11 @@
   "lineOn": {
     "message": "$NAME$ plays now, and waits at the end after that.",
     "description": "After a tap that lines up the player who plays on the page now.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "stillYou": {
+    "message": "Still $NAME$? A tap on your tile goes on.",
+    "description": "Below the heading 'Who's playing?' when the players opened by themselves after a break: how the one who plays, $NAME$, goes on without a change.",
     "placeholders": { "name": { "content": "$1" } }
   },
   "lineLeft": {
@@ -407,6 +421,13 @@
   },
   "orderRecent": {
     "message": "Last played first"
+  },
+  "optionAsk": {
+    "message": "Ask who's playing after a break of",
+    "description": "Label of a list of breaks in the settings, from 'Never' to '60 minutes': after such a break, the players open by themselves on the Autodarts page and ask who plays."
+  },
+  "optionAskHint": {
+    "message": "The players then open by themselves on the Autodarts page, so that nobody plays on under the account of the one before. A tap on the tile of the player who plays goes on as before. A match is never interrupted, and a lobby that waits for players holds the question back three times as long."
   },
   "copyDiagnostics": {
     "message": "Copy diagnostics"

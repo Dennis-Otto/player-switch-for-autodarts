@@ -38,8 +38,11 @@ export interface VenueAnswers {
 
 /** What the popup and the switcher ask the service worker to do with the accounts. */
 export type PlayersAction =
-  /** The players as they are; also saves a new account that signed in meanwhile. */
-  | { readonly action: "view" }
+  /**
+   * The players as they are; also saves a new account that signed in meanwhile. `byItself`
+   * says that they opened without a tap, as after a break: that is no input at the display.
+   */
+  | { readonly action: "view"; readonly byItself?: boolean }
   /** Brings an account onto the page. */
   | { readonly action: "switch"; readonly id: string }
   /**
@@ -57,8 +60,11 @@ export type PlayersAction =
    * only with the person's yes.
    */
   | { readonly action: "adopt" }
-  /** Signs the page out for a new account, which is saved as it signs in. */
-  | { readonly action: "signout" }
+  /**
+   * Signs the page out for a new account, which is saved as it signs in, or for the player
+   * `id`, who has to sign in again.
+   */
+  | { readonly action: "signout"; readonly id?: string }
   /** Opens Autodarts, or shows its tab. */
   | { readonly action: "openPage" }
   /** Stops waiting for a new account. */
@@ -166,6 +172,11 @@ export type PageRequest =
   | { readonly type: "page"; readonly action: "clear" }
   | { readonly type: "page"; readonly action: "toggleSwitcher" }
   | { readonly type: "page"; readonly action: "closeSwitcher" }
+  /**
+   * After a break: opens the switcher, which asks who plays (`ask.ts`), or, with `open`
+   * false, closes it again if that is what opened it, as once a match begins on the page.
+   */
+  | { readonly type: "page"; readonly action: "ask"; readonly open: boolean }
   | {
       readonly type: "page";
       readonly action: "button";
@@ -223,6 +234,11 @@ export interface PlayerView extends ProfileView {
 /** What the popup and the switcher show. */
 export interface PlayersView extends View {
   profiles: PlayerView[];
+  /**
+   * While `adding` waits for a sign-in after "Sign in now": the name of that player, or null
+   * for a new one.
+   */
+  addingFor: string | null;
   /**
    * Whether a manager PIN guards "Manage accounts"; the account whose player may give it
    * a PIN of their own without the manager, below its tile: the one that plays on the
@@ -398,12 +414,15 @@ function optional(
   return fields[name] === undefined || check(fields[name]);
 }
 
-/** Whether the answers that a request carries have the right types. */
-function answersFit(fields: Fields): boolean {
+/** Whether what a request may carry besides its fields has the right types. */
+function extrasFit(fields: Fields): boolean {
   return (
     optional(fields, "managerPin", isString) &&
     optional(fields, "pin", isString) &&
-    optional(fields, "confirmed", isBoolean)
+    optional(fields, "confirmed", isBoolean) &&
+    optional(fields, "byItself", isBoolean) &&
+    // Of a "signout"; every other action that names an account needs it.
+    optional(fields, "id", isString)
   );
 }
 
@@ -478,7 +497,7 @@ export function readRequest(message: unknown): WorkerRequest | null {
   const fields = message as Fields;
   switch (fields.type) {
     case "popup":
-      return fits(PLAYERS_FIELDS, fields) && answersFit(fields)
+      return fits(PLAYERS_FIELDS, fields) && extrasFit(fields)
         ? (message as PlayersRequest)
         : null;
     case "venue":

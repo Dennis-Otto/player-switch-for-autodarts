@@ -41,11 +41,12 @@ const bob: Profile = {
   credentials: null,
 };
 
-test("the button shows by default, at the bottom right, and the tiles go by name", () => {
+test("the button shows by default, at the bottom right, the tiles go by name, and nothing asks who plays", () => {
   assert.deepEqual(DEFAULT_SETTINGS, {
     showButton: true,
     corner: "bottom-right",
     order: "name",
+    askMinutes: null,
   });
   assert.equal(CORNERS[0], DEFAULT_SETTINGS.corner);
   assert.equal(ORDERS[0], DEFAULT_SETTINGS.order);
@@ -59,8 +60,18 @@ test("parseSettings takes the default from anything that isn't settings", () => 
 
 test("parseSettings keeps each setting it knows", () => {
   assert.deepEqual(
-    parseSettings({ showButton: false, corner: "top-left", order: "recent" }),
-    { showButton: false, corner: "top-left", order: "recent" },
+    parseSettings({
+      showButton: false,
+      corner: "top-left",
+      order: "recent",
+      askMinutes: 10,
+    }),
+    {
+      showButton: false,
+      corner: "top-left",
+      order: "recent",
+      askMinutes: 10,
+    },
   );
   for (const corner of CORNERS) {
     assert.equal(parseSettings({ corner }).corner, corner);
@@ -72,18 +83,26 @@ test("parseSettings keeps each setting it knows", () => {
 
 test("parseSettings replaces each setting it doesn't know with its default", () => {
   assert.deepEqual(
-    parseSettings({ showButton: "no", corner: "middle", order: "random" }),
+    parseSettings({
+      showButton: "no",
+      corner: "middle",
+      order: "random",
+      // Not one of the breaks that the options page offers.
+      askMinutes: 1,
+    }),
     DEFAULT_SETTINGS,
   );
   assert.deepEqual(parseSettings({ showButton: false }), {
     showButton: false,
     corner: "bottom-right",
     order: "name",
+    askMinutes: null,
   });
   assert.deepEqual(parseSettings({ corner: "top-right", extra: 1 }), {
     showButton: true,
     corner: "top-right",
     order: "name",
+    askMinutes: null,
   });
 });
 

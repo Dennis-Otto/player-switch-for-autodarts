@@ -21,6 +21,7 @@ How the code is laid out, how to run the extension from the source, and what the
 - `lobby.ts`: who took a seat in which lobby, for "In the lobby" on the tiles.
 - `signin.ts`: whether a tab shows the sign-in page of Autodarts, and `fillSignIn`, the function that the worker runs in that page to fill in its form with a remembered password.
 - `venue.ts`: the venue mode for a club or pub: the PINs, kept as salted PBKDF2 hashes, the count of wrong PINs, and when a break on the display is over and where it returns to, never during a match.
+- `ask.ts`: whether the page asks who plays, once a break is over ([decision 0434](decisions/0434-ask-who-plays-after-a-break.md)).
 
 **`src/`**, the code that runs in the browser, which is TypeScript as well:
 
@@ -49,7 +50,12 @@ How the code is laid out, how to run the extension from the source, and what the
 
 **`src/pages/`**, the code of the pages, which only draws and sends:
 
-- `players.ts`: shows the players and their accounts for both the popup (`popup.ts`) and the switcher in the page (`switcher.ts`).
+- `players.ts`: shows the players and their accounts for both the popup (`popup.ts`) and the switcher in the page (`switcher.ts`), from the parts below.
+- `requests.ts`: the talk with the service worker, with the questions that it asks first and the status line.
+- `next.ts`: who comes on next, above the tiles, and **Who's next?**.
+- `list.ts`: the list of the tiles, with the field that finds a player, the keys and the focus.
+- `tile.ts`: the tile of an account, with its buttons and its menu.
+- `manage.ts`: **Manage accounts**, with **Forget all accounts** and **Copy diagnostics**.
 - `dialogs.ts`: asks to confirm or for a PIN.
 - `options.ts`: the options page.
 - `welcome.ts`: the welcome page of the install.
@@ -268,7 +274,7 @@ bash scripts/screenshots.sh
 
 It needs Docker and Node. It builds `extension/lib/` from `src/`, then the headless Chromium of the pinned Playwright image opens `test/harness/stage.html`, which shows the real `popup.html` or `switcher.html` in a frame. `test/harness/chrome-stub.js` stands in for Chrome there: it reads the texts of `extension/_locales/` and answers the requests of `pages/players.ts` as the service worker does, with the types of `messages.ts`, which the type check holds it to, with made-up accounts and generated pictures, no real people, and a fixed version, 1.6.0, for the foot of the popup and the switcher, so that a release, which writes its own version into the manifest, changes no picture. `test/harness/capture.py` takes each picture at a fixed size, scale, color scheme and language, with the Inter font and no network, so two runs give the same pixels:
 
-- `docs/images/switch.gif`: a tap that switches players, for the README, with `switch.mp4` and its first frame `switch.webp` beside it, which the home page shows in its place as a video that the reader can pause and that stays still for one who asks for less motion; `manage.png`: **Manage accounts**; `lobby.png`: the popup after a parked player joined the lobby; `switcher.png`: the switcher over a match on a board display. Each also `.dark`, for a dark theme, and in German, `.de` and `.de.dark`.
+- `docs/images/switch.gif`: a tap that switches players, for the README, with `switch.mp4` and its first frame `switch.webp` beside it, which the home page shows in its place as a video that the reader can pause and that stays still for one who asks for less motion; `manage.png`: **Manage accounts**; `lobby.png`: the popup after a parked player joined the lobby; `group.png`: the popup on the next lobby, which offers to seat the same players again; `switcher.png`: the switcher over a match on a board display. Each also `.dark`, for a dark theme, and in German, `.de` and `.de.dark`.
 - `docs/images/popup.dark.png` and `popup.de.dark.png`: that popup on a lobby as it opens from its icon in the toolbar of the browser, below the address of Autodarts, cut off below its third tile, where the rest would no longer read on a card. The [website](https://dennis-otto.github.io/) shows the social preview on the English card of the project, and draws the card in German from `popup.de.dark.png`, so each card shows the popup in its language. Only dark, as the cards are; the toolbar has the colors of the social preview, and a change of one goes into the other.
 - `docs/images/load-unpacked.png`: the top of `chrome://extensions`, the one picture of a page of the browser itself, from the whole Chromium of the image, with Developer mode on and what [the install from a release](index.md#install-from-a-release) asks for marked, also `.dark` and in German;
 - `store/images/`: the screenshots and the promo tiles of the store, in every language of `extension/_locales/` (`.en`, `.de`, `.nl`, `.fr` and `.es`), with the text around the extension from `store/pictures.<code>.json`; [the release guide](releases.md#the-images-of-the-store) says where each goes. A text that doesn't fit its picture stops the script with the address of the picture, so a translation never gets cut off.

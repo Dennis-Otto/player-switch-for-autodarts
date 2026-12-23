@@ -41,10 +41,12 @@ would find the tokens and passwords there only encrypted
 - **Only in the venue mode for a club or pub, once you turn it on:** a salted hash of
   the manager PIN and of each player's PIN, never a PIN itself, the length of the
   break and the house account, which accounts are those of guests, and after how many
-  days without a game they leave. While the browser runs, and only while the return
-  after a break is on, also the time of the last tap, click, scroll or key on the
-  Autodarts page, never where or what it was, and since when the page says that the
-  display returns. The browser forgets both, and the count of wrong PINs, as it closes.
+  days without a game they leave.
+- **Only while something happens after a break,** the return of the venue mode or the
+  question who's playing, and only while the browser runs: the time of the last tap,
+  click, scroll or key on the Autodarts page, never where or what it was, and since
+  when the page asks who plays or says that the display returns. The browser forgets
+  them, and the count of wrong PINs, as it closes.
 - **Whom the boards of each saved account are shared with,** as Autodarts last
   answered for that account: the id of each board that it owns or that is shared
   with it, the id of its owner and the ids of the accounts that the owner shares it
@@ -122,8 +124,8 @@ and with nothing else; GitHub receives it only when you submit the form yourself
 ## What it does not do
 
 - It does not collect analytics, usage statistics or telemetry. The time of the last
-  input on the Autodarts page, in the venue mode, stays on the computer and only
-  decides when the display returns after a break.
+  input on the Autodarts page stays on the computer and only decides when the display
+  returns after a break, or asks who plays.
 - It does not read or store anything from sites other than Autodarts.
 - It can't read the address or title of your other tabs, or your browsing history.
   It asks for no `tabs` permission, so the browser gives it the address of a tab only

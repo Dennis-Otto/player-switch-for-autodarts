@@ -60,6 +60,10 @@
   "addingText": {
     "message": "Melde dich auf Autodarts mit dem neuen Spieler an. Das Konto wird von selbst gespeichert."
   },
+  "addingFor": {
+    "message": "Wartet, bis sich $NAME$ auf Autodarts anmeldet. Die Sitzung wird dann von selbst gespeichert.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
   "savedAccount": {
     "message": "$NAME$ ist gespeichert. Ein fremdes Board zeigt Autodarts erst, wenn sein Besitzer es mit $USERNAME$ teilt.",
     "placeholders": {
@@ -173,6 +177,9 @@
     "message": "Der Lobby beitreten",
     "description": "Die Schaltfläche unter der Kachel eines geparkten Spielers, solange Autodarts eine Lobby zeigt: Sie setzt diesen Spieler in die Lobby, und die Seite bleibt beim Spieler, der dort spielt."
   },
+  "joinToo": {
+    "message": "Auch beitreten"
+  },
   "joinLobbyAs": {
     "message": "Als $NAME$ der Lobby beitreten",
     "placeholders": { "name": { "content": "$1" } }
@@ -259,6 +266,10 @@
   },
   "lineOn": {
     "message": "$NAME$ spielt gerade und stellt sich danach hinten an.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "stillYou": {
+    "message": "Noch $NAME$? Ein Tipp auf deine Kachel macht weiter.",
     "placeholders": { "name": { "content": "$1" } }
   },
   "lineLeft": {
@@ -369,6 +380,12 @@
   },
   "orderRecent": {
     "message": "Zuletzt gespielt zuerst"
+  },
+  "optionAsk": {
+    "message": "Fragen, wer spielt, nach einer Pause von"
+  },
+  "optionAskHint": {
+    "message": "Dann öffnen sich die Spieler auf der Autodarts-Seite von selbst, damit niemand unter dem Konto des Spielers davor weiterspielt. Ein Tipp auf die Kachel dessen, der gerade spielt, macht weiter wie bisher. Ein Match wird nie unterbrochen, und eine Lobby, die auf Spieler wartet, schiebt die Frage auf das Dreifache hinaus."
   },
   "copyDiagnostics": {
     "message": "Diagnose kopieren"

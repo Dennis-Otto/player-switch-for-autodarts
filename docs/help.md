@@ -433,6 +433,11 @@ Autodarts counts a match for each account that sits in its lobby, while the page
 
 **The next match, with the same players:** in the next lobby, the names of those who sat in the last one show above the tiles, and **Seat all again** seats them one after the other. It leaves out who plays on the page and who has to sign in again, a player with a PIN types it on the way, and the first seat that Autodarts refuses ends it with the reason. It shows from two players on, until the browser closes.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/group.dark.png">
+  <img src="images/group.png" alt="The popup on the next lobby: above the tiles, “In the last lobby: Jonas Berg and Lena Vogt” with the button Seat all again; Mia Keller is playing, and the tiles of the other two offer Join the lobby." width="396">
+</picture>
+
 The extension seats the player with the session that it keeps parked for them, at the board of the display, and that session never reaches the page. A tile that says **Sign in again** offers no join until that account signs in again. The tile keeps saying **In the lobby** until the browser closes or the tab shows another lobby, also when someone takes the player out of the lobby on Autodarts: the extension doesn't watch the lobby. Then tap **Join again** below the tile: it seats the player once more, and changes nothing for a player who still sits there.
 
 <picture>
@@ -454,6 +459,8 @@ With three saved accounts or more, the players can line up, in the popup or in t
 </picture>
 
 **The next player isn't there?** **Later** sends them to the end, and the one behind them is next. **Has left** takes them out of the line, as when they went home; for anybody else, tap their tile under **Who's next?**, and **Empty the line** starts over. A tap on the tile of the next player counts as their turn as well; anybody else who taps their own tile, such as for a look at their statistics, keeps their place. The house account of the [venue mode](shared-display.md#venue-mode) stays out of the line.
+
+**Two of you sit in the lobby already?** Once as many players sit there as in the lobby before, the button steps back and says **Join as well**: the next player waits for the match after it, or joins when you want to be one more this time. In the first lobby of an evening, the extension doesn't know how many of you play.
 
 **The winner stays on?** After a match between players of the line, their names stand below the next player, after **Stays on**. Tap the one who won, or both of a pair in a doubles: they play the next match as well, and the others wait at the end. The extension doesn't know who won, so nothing happens without that tap. If the winner played from the page, open the next lobby, and the next player joins it. If someone else won, bring the next player on with **Play now** and open a lobby: the winner is then the next to join it.
 
@@ -486,6 +493,16 @@ Anyone at that display can switch to any account saved on it: it is made for a d
 **What it means:** the players on the Autodarts page were open for almost two minutes, and nobody touched them. They lie over the page, so they close by themselves, and the score of the match shows again. Nothing else changes: whoever plays goes on playing, and the line stays as it is.
 
 **What to do:** tap **Keep open** or anywhere on the list, press any key or move the mouse, and the two minutes start anew. A tap on the round button opens the players again at any time.
+
+### Still Mia? {#asks-who-plays}
+
+> Still Mia? A tap on your tile goes on.
+
+**What it means:** nobody used the Autodarts page for the break that someone set, so the players opened by themselves and ask who plays. At home, that keeps the next game from counting for whoever played last. Nothing has changed yet, and Mia still plays.
+
+**What to do:** tap your tile. If you are the one who plays, the players close and you go on; anyone else comes on as with any other tap. The question comes once for each break, never during a match, and a lobby that waits for players holds it back three times as long. If a match begins on the page, such as from a phone, the players close by themselves.
+
+**Settings** → **The players** → **Ask who's playing after a break of** turns it on, with 5 to 60 minutes, or off. It works beside the [return after a break](#returned-after-break) of a club, which changes the player instead of asking.
 
 ### The display switched to another player by itself {#returned-after-break}
 

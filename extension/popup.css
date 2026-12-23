@@ -747,6 +747,14 @@ input:focus-visible {
   flex: 1 0 auto;
 }
 
+/* "Join as well": the lobby looks full, so the next player most likely waits for the match
+   after it. As large a target as before, and no longer the first thing to tap. */
+.next-actions .primary.quiet {
+  border-color: currentcolor;
+  background: transparent;
+  color: var(--accent);
+}
+
 /* Who of the match before stays on, such as the winner: their names as toggles. */
 #stays {
   display: flex;

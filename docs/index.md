@@ -1,4 +1,6 @@
 ---
+title: Several accounts on one Autodarts display
+description: "Free extension for Chrome, Edge and Firefox: on a shared Autodarts display, everyone plays under their own account, and a tap switches players, no sign-in."
 hide:
   - navigation
   - toc

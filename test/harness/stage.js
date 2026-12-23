@@ -2,7 +2,8 @@
 // test/harness/capture.py, `window.stage` to wait for it and to play a switch:
 //
 //   layout=frame   the popup alone (view=manage opens "Manage accounts", view=lobby
-//                  shows a lobby on the page, which the second player has joined)
+//                  shows a lobby on the page, which the second player has joined, and
+//                  view=group the next lobby, which offers to seat both players again)
 //   layout=board   the switcher over a match on a board display (view=line has the
 //                  players wait for the board)
 //   layout=store   a 1280×800 picture of the store listing, slide=1, 2 or 3
@@ -280,7 +281,8 @@ switch (layout) {
   default: {
     const view = setup.get("view");
     shot.className = "frame";
-    shot.append(popup(3, view === "lobby" ? "&lobby=1" : ""));
+    const page = { lobby: "&lobby=1", group: "&lobby=1&group=1" }[view] ?? "";
+    shot.append(popup(3, page));
     if (view === "manage") {
       openManage();
     } else if (view === "lobby") {

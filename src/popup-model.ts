@@ -487,28 +487,53 @@ export function mayStay(
     : on.map((player) => ({ player, stays: line.stays.includes(player.id) }));
 }
 
-/** What the button beside the next player does, and its text. */
+/** What the button beside the next player does, its text, and whether it steps back. */
 export interface NextStep {
   readonly kind: "switch" | "join" | "signIn";
   readonly text: string;
+  readonly quiet: boolean;
+}
+
+/**
+ * Whether as many players sit in the lobby as in the one before, such as both of a singles:
+ * the next one in the line then most likely waits for the match after it. Autodarts doesn't
+ * say how many are to play, and for the first lobby of an evening nobody knows it.
+ */
+function lobbyLooksFull({
+  profiles,
+  lobby,
+}: Pick<PlayersView, "profiles" | "lobby">): boolean {
+  if (lobby === null || lobby.group.length === 0) {
+    return false;
+  }
+  const there = profiles.filter(
+    ({ id, active }) => active || lobby.seated.includes(id),
+  );
+  return there.length >= lobby.group.length;
 }
 
 /**
  * How the next player comes on: with a switch, or on a page with a lobby with a seat in it,
- * since a switch would leave it. One whose session has ended signs in first, as below their
- * tile, or can't come on now, while the tab in front is the sign-in page already.
+ * since a switch would leave it; that button steps back once the lobby looks full. One whose
+ * session has ended signs in first, as below their tile, or can't come on now, while the tab
+ * in front is the sign-in page already.
  */
 export function nextStep(
   { next }: NextUp,
-  view: Pick<PlayersView, "lobby" | "signIn">,
+  view: Pick<PlayersView, "profiles" | "lobby" | "signIn">,
   t: Translate,
 ): NextStep | null {
   if (next.needsSignIn) {
-    return view.signIn ? null : { kind: "signIn", text: t("signInNow") };
+    return view.signIn
+      ? null
+      : { kind: "signIn", text: t("signInNow"), quiet: false };
   }
-  return view.lobby === null
-    ? { kind: "switch", text: t("playNow") }
-    : { kind: "join", text: t("joinLobby") };
+  if (view.lobby === null) {
+    return { kind: "switch", text: t("playNow"), quiet: false };
+  }
+  return lobbyLooksFull(view)
+    ? { kind: "join", text: t("joinToo"), quiet: true }
+    : { kind: "join", text: t("joinLobby"), quiet: false };
 }
 
 /**
@@ -742,6 +767,29 @@ export function showsEmpty(
     status === "" &&
     problem === ""
   );
+}
+
+/**
+ * What the notice says while the extension waits for a sign-in on the page: whose it is, for
+ * a player who has to sign in again, or that of any new player.
+ */
+export function addingText(
+  { addingFor }: Pick<PlayersView, "addingFor">,
+  t: Translate,
+): string {
+  return addingFor === null ? t("addingText") : t("addingFor", addingFor);
+}
+
+/**
+ * What the players say below their heading when they opened by themselves, to ask who plays:
+ * how the one who plays goes on, or null while none of the saved accounts does.
+ */
+export function stayText(
+  { profiles }: Pick<PlayersView, "profiles">,
+  t: Translate,
+): string | null {
+  const playing = profiles.find(({ active }) => active);
+  return playing === undefined ? null : t("stillYou", playing.name);
 }
 
 /**

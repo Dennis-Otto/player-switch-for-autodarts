@@ -70,3 +70,14 @@ export function translate(root: ParentNode): void {
     element.setAttribute("aria-label", t(element.dataset.i18nLabel ?? ""));
   }
 }
+
+/** Whether the person can reach an element: it is in the page, shown and not inert. */
+export function reachable(
+  element: Element | null | undefined,
+): element is HTMLElement {
+  return (
+    element instanceof HTMLElement &&
+    element.isConnected &&
+    element.closest("[hidden], [inert]") === null
+  );
+}

@@ -433,6 +433,11 @@ Autodarts zählt ein Match für jedes Konto, das in seiner Lobby sitzt, während
 
 **Das nächste Match, mit denselben Spielern:** In der nächsten Lobby stehen die Namen derer, die in der letzten saßen, über den Kacheln, und **Alle wieder in die Lobby** setzt sie nacheinander hinein. Wer auf der Seite spielt oder sich neu anmelden muss, bleibt außen vor, ein Spieler mit PIN tippt sie unterwegs ein, und der erste Platz, den Autodarts ablehnt, beendet es mit dem Grund. Es zeigt sich ab zwei Spielern, bis der Browser schließt.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/group.de.dark.png">
+  <img src="images/group.de.png" alt="Das Popup auf der nächsten Lobby: über den Kacheln „In der letzten Lobby: Jonas Berg und Lena Vogt“ mit dem Knopf Alle wieder in die Lobby; Mia Keller spielt, und die Kacheln der beiden anderen bieten Der Lobby beitreten an." width="396">
+</picture>
+
 Die Erweiterung setzt den Spieler mit der Sitzung, die sie für ihn geparkt hält, an das Board des Displays, und diese Sitzung gelangt nie in die Seite. Eine Kachel, die **Neu anmelden** zeigt, bietet keinen Beitritt an, bis sich dieses Konto neu angemeldet hat. Die Kachel zeigt **In der Lobby**, bis der Browser schließt oder der Tab eine andere Lobby zeigt, auch wenn jemand den Spieler bei Autodarts aus der Lobby nimmt: Die Erweiterung beobachtet die Lobby nicht. Dann tippe auf **Erneut beitreten** unter der Kachel: Es setzt den Spieler noch einmal in die Lobby und ändert nichts für einen Spieler, der noch dort sitzt.
 
 <picture>
@@ -454,6 +459,8 @@ Ab drei gespeicherten Konten können sich die Spieler anstellen, im Popup oder i
 </picture>
 
 **Der nächste Spieler ist gerade nicht da?** **Später** schickt ihn ans Ende, und der hinter ihm ist dran. **Ist weg** nimmt ihn aus der Reihe, etwa wenn er nach Hause gegangen ist; bei allen anderen tippst du unter **Wer ist dran?** auf ihre Kachel, und **Reihe leeren** fängt von vorn an. Auch ein Tipp auf die Kachel des nächsten Spielers zählt als sein Zug; wer sonst auf seine Kachel tippt, etwa für einen Blick auf seine Statistik, behält seinen Platz. Das Hauskonto des [Modus für Verein und Kneipe](shared-display.md#venue-mode) steht nie in der Reihe.
+
+**Ihr sitzt schon zu zweit in der Lobby?** Sobald dort so viele Spieler sitzen wie in der Lobby davor, tritt der Knopf zurück und heißt **Auch beitreten**: Der nächste Spieler wartet auf das Match danach, oder er kommt dazu, wenn ihr diesmal einer mehr seid. Bei der ersten Lobby eines Abends weiß die Erweiterung nicht, wie viele von euch spielen.
 
 **Der Sieger bleibt am Board?** Nach einem Match zwischen Spielern der Reihe stehen ihre Namen unter dem nächsten Spieler, hinter **Bleibt am Board**. Tippe auf den, der gewonnen hat, oder im Doppel auf beide des Paars: Sie spielen auch das nächste Match, und die anderen warten am Ende. Die Erweiterung weiß nicht, wer gewonnen hat, darum passiert ohne diesen Tipp nichts. Spielte der Sieger auf der Seite, öffne die nächste Lobby, und der nächste Spieler tritt ihr bei. Hat jemand anderes gewonnen, hole den nächsten Spieler mit **Jetzt spielen** auf die Seite und öffne eine Lobby: Der Sieger ist dann der Nächste, der ihr beitritt.
 
@@ -486,6 +493,16 @@ Jede Person an diesem Display kann zu jedem dort gespeicherten Konto wechseln: D
 **Was es bedeutet:** Die Spieler auf der Autodarts-Seite waren fast zwei Minuten offen, und niemand hat sie berührt. Sie liegen über der Seite, darum schließen sie sich von selbst, und der Spielstand ist wieder zu sehen. Sonst ändert sich nichts: Wer spielt, spielt weiter, und die Reihe bleibt, wie sie ist.
 
 **Was zu tun ist:** Tippe auf **Offen lassen** oder irgendwo auf die Liste, drücke eine Taste oder bewege die Maus, und die zwei Minuten beginnen von vorn. Ein Tipp auf den runden Knopf öffnet die Spieler jederzeit wieder.
+
+### Noch Mia? {#asks-who-plays}
+
+> Noch Mia? Ein Tipp auf deine Kachel macht weiter.
+
+**Was es bedeutet:** Niemand hat die Autodarts-Seite benutzt, bis die eingestellte Pause um war. Darum haben sich die Spieler von selbst geöffnet und fragen, wer spielt. Zu Hause zählt das nächste Spiel so nicht für den, der zuletzt gespielt hat. Geändert hat sich noch nichts, Mia spielt weiter.
+
+**Was zu tun ist:** Tippe auf deine Kachel. Spielst du schon, schließen sich die Spieler und du machst weiter; jeder andere kommt wie bei jedem Tipp auf die Seite. Die Frage kommt einmal je Pause, nie während eines Matches, und eine Lobby, die auf Spieler wartet, schiebt sie auf das Dreifache hinaus. Beginnt auf der Seite ein Match, etwa vom Handy aus, schließen sich die Spieler von selbst.
+
+**Einstellungen** → **Die Spieler** → **Fragen, wer spielt, nach einer Pause von** schaltet es ein, mit 5 bis 60 Minuten, oder aus. Es verträgt sich mit der [Rückkehr nach einer Pause](#returned-after-break) im Verein, die den Spieler wechselt, statt zu fragen.
 
 ### Das Display hat von selbst zu einem anderen Spieler gewechselt {#returned-after-break}
 

@@ -2,10 +2,12 @@
  * The switcher in the Autodarts page, in a frame that the content script lays over the
  * page: the players and their accounts from `players.ts`, as in the popup, in large
  * tiles for a touch screen. The keys 1 to 9 pick a player; Esc, the close button or a
- * tap beside the panel close it again. A switch reloads the page, which closes it as
- * well. Left open, it closes by itself after two minutes, as it lies over the score of the
- * match, and says so before (decision 0428). Its foot shows which version of Player Switch runs, also on a touch screen,
- * which hides the hint of the keys.
+ * tap beside the panel close it again, and so does a tap on the player who plays. A switch
+ * reloads the page, which closes it as well. Left open, it closes by itself after two
+ * minutes, as it lies over the score of the match, and says so before (decision 0428). After
+ * a break, it may open by itself, to ask who plays, and then stays until someone comes
+ * (decision 0434). Its foot shows which version of Player Switch runs, also on a touch
+ * screen, which hides the hint of the keys.
  */
 import type { WorkerRequest } from "../messages.ts";
 import { find, showVersion } from "./dom.ts";
@@ -23,8 +25,10 @@ function close(): void {
 // sets itself until a key is pressed, as a browser does after a click: on the tile of
 // the player who plays, the ring would be a second frame inside the one that marks
 // them. The focus is there all the same, for a keyboard and a screen reader, and the
-// first key shows where it is. Opened with a key, the ring shows at once.
-if (new URLSearchParams(location.search).get("by") === "pointer") {
+// first key shows where it is. Opened with a key, the ring shows at once. Opened by
+// itself, to ask who plays after a break ("itself"), it shows none either.
+const openedBy = new URLSearchParams(location.search).get("by");
+if (openedBy !== null) {
   document.body.classList.add("by-pointer");
   document.addEventListener(
     "keydown",
@@ -39,6 +43,8 @@ if (new URLSearchParams(location.search).get("by") === "pointer") {
 let focused = false;
 mountPlayers({
   numbered: true,
+  asks: openedBy === "itself",
+  onStay: close,
   onRender() {
     if (focused) {
       return;
@@ -118,4 +124,7 @@ for (const type of [
     { capture: true, passive: true },
   );
 }
-rest();
+// The question after a break stands until someone comes: the first touch starts the time.
+if (openedBy !== "itself") {
+  rest();
+}

@@ -23,6 +23,7 @@ import {
   parseSettings,
   tileForKey,
 } from "../src/page.ts";
+import { IDLE_MINUTES } from "../src/venue.ts";
 import "./properties.ts";
 
 const corner = fc.constantFrom(...CORNERS);
@@ -34,7 +35,12 @@ test("parseSettings always answers settings the button can use", () => {
       assert.equal(typeof settings.showButton, "boolean");
       assert.ok(CORNERS.includes(settings.corner));
       assert.ok(ORDERS.includes(settings.order));
+      assert.ok(
+        settings.askMinutes === null ||
+          IDLE_MINUTES.includes(settings.askMinutes),
+      );
       assert.deepEqual(Object.keys(settings).sort(), [
+        "askMinutes",
         "corner",
         "order",
         "showButton",
@@ -49,12 +55,11 @@ test("parseSettings reads back what the options page stores", () => {
       fc.boolean(),
       corner,
       fc.constantFrom(...ORDERS),
+      fc.constantFrom(null, ...IDLE_MINUTES),
       fc.dictionary(fc.string(), fc.anything()),
-      (showButton, chosen, order, extra) => {
-        assert.deepEqual(
-          parseSettings({ ...extra, showButton, corner: chosen, order }),
-          { showButton, corner: chosen, order },
-        );
+      (showButton, chosen, order, askMinutes, extra) => {
+        const settings = { showButton, corner: chosen, order, askMinutes };
+        assert.deepEqual(parseSettings({ ...extra, ...settings }), settings);
       },
     ),
   );

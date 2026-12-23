@@ -147,6 +147,36 @@ test("the winner stays on for the next match, and whoever has left is out of the
   await expect(players.locator("#next-name")).toHaveText(DAVE.name);
 });
 
+test("on the lobby of the next singles, the seat of whoever comes after both steps back", async ({
+  autodarts,
+  display,
+}) => {
+  const page = await display.openAutodarts();
+  const popup = await display.saveAccounts(page, [ALICE, BOB, CAROL, DAVE]);
+  const origin = new URL(page.url()).origin;
+  const button = popup.page.locator("#play-next");
+  const lobby = async () => {
+    await page.goto(`${origin}/lobby/${autodarts.openLobby(DAVE)}`);
+    await expectPlayer(page, DAVE);
+    await popup.reopen();
+  };
+  await lineUp(popup.page, ALICE, BOB, CAROL);
+
+  // Nobody knows yet how many play: the first lobby offers the seat to each one.
+  await lobby();
+  await button.click();
+  await expectNext(popup.page, display, BOB, CAROL.name);
+  await expect(button).toHaveText(display.t("joinLobby"));
+
+  // Two sat in that one, so the next lobby is full with two as well.
+  await lobby();
+  await expect(button).toHaveText(display.t("joinLobby"));
+  await button.click();
+  await expect(popup.page.locator("#next-name")).toHaveText(CAROL.name);
+  await expect(button).toHaveText(display.t("joinToo"));
+  await expect(button).toHaveClass(/quiet/);
+});
+
 test("the next player whose session has ended signs in from the line, and has had their turn then", async ({
   autodarts,
   display,

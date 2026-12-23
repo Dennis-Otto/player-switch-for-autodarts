@@ -6,6 +6,7 @@ import { readRequest } from "../src/messages.ts";
 test("readRequest takes every request that the pages and the content script send", () => {
   for (const message of [
     { type: "popup", action: "view" },
+    { type: "popup", action: "view", byItself: true },
     { type: "popup", action: "switch", id: "a" },
     { type: "popup", action: "switch", id: "a", pin: "1234", confirmed: true },
     { type: "popup", action: "join", id: "a" },
@@ -14,6 +15,7 @@ test("readRequest takes every request that the pages and the content script send
     { type: "popup", action: "fill", id: "a", pin: "1234" },
     { type: "popup", action: "adopt" },
     { type: "popup", action: "signout", confirmed: false },
+    { type: "popup", action: "signout", id: "a" },
     { type: "popup", action: "openPage" },
     { type: "popup", action: "stopAdding" },
     { type: "popup", action: "line", id: "a", waits: true },

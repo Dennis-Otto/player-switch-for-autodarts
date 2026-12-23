@@ -39,6 +39,7 @@ import { find, t, translate } from "./dom.ts";
 const showButton = find<HTMLInputElement>("#show-button");
 const corners = find<HTMLFieldSetElement>("#corners");
 const orders = find<HTMLFieldSetElement>("#orders");
+const askMinutes = find<HTMLSelectElement>("#ask-minutes");
 const saved = find("#saved");
 const locked = find("#locked");
 const content = find("#settings");
@@ -80,6 +81,7 @@ async function save(): Promise<void> {
     showButton: showButton.checked,
     corner: corners.querySelector<HTMLInputElement>("input:checked")?.value,
     order: orders.querySelector<HTMLInputElement>("input:checked")?.value,
+    askMinutes: askMinutes.value === "" ? null : Number(askMinutes.value),
   });
   try {
     await chrome.storage.local.set({ [SETTINGS_KEY]: settings });
@@ -371,7 +373,13 @@ showButton.checked = settings.showButton;
 corners.disabled = !settings.showButton;
 drawChoices(corners, "corner", cornerChoices(t), settings.corner);
 drawChoices(orders, "order", orderChoices(t), settings.order);
+askMinutes.replaceChildren(
+  ...idleChoices(t).map((choice) =>
+    option(choice, String(settings.askMinutes ?? "")),
+  ),
+);
 showButton.addEventListener("change", save);
+askMinutes.addEventListener("change", save);
 await drawShortcuts();
 
 // The page opens at once only when the worker says that no manager PIN guards it: when

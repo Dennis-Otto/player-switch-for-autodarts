@@ -64,6 +64,7 @@ const explained = [
   "returnQuestion",
   "returnTo",
   "returnSignOut",
+  "stillYou",
   "closesSoon",
 ];
 
@@ -112,6 +113,7 @@ const plain = [
   "updateHintLink",
   "addAccount",
   "addingText",
+  "addingFor",
   "savedAccountHelp",
   "boardNotSharedAs",
   "removed",
@@ -137,6 +139,7 @@ const plain = [
   "joinedLobby",
   "inLobby",
   "joinAgain",
+  "joinToo",
   "joinAgainAs",
   "fillSignIn",
   "fillSignInAs",
@@ -175,6 +178,8 @@ const plain = [
   "optionOrderHint",
   "orderName",
   "orderRecent",
+  "optionAsk",
+  "optionAskHint",
   "optionShortcuts",
   "changeShortcuts",
   "saved",

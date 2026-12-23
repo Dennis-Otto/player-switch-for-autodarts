@@ -4,7 +4,7 @@
  */
 import { among, LINE_KEY, nextOf, parseLine } from "../line.ts";
 import type { PageButtonView, PageRequest } from "../messages.ts";
-import { SETTINGS_KEY, toButtonView } from "../page.ts";
+import { parseSettings, SETTINGS_KEY, toButtonView } from "../page.ts";
 import { ACCOUNTS_KEY, accountsIn } from "../storage.ts";
 import { parseVenue, returnsAfterBreak, VENUE_KEY } from "../venue.ts";
 import type { Context } from "./context.ts";
@@ -21,7 +21,8 @@ export function tellPage(
 /**
  * What the button in the page shows: the settings, the player without a session, and the
  * name of the one who is next at the board. And whether the content script tells the worker
- * of the inputs on the page, which only the return of the venue mode after a break needs.
+ * of the inputs on the page, which only the return of the venue mode after a break and the
+ * question who plays need.
  */
 export async function buttonView({
   api,
@@ -42,7 +43,9 @@ export async function buttonView({
   return {
     ...toButtonView(state, data[SETTINGS_KEY]),
     next: state.profiles.find(({ id }) => id === next)?.name ?? null,
-    reportActivity: returnsAfterBreak(parseVenue(data[VENUE_KEY])),
+    reportActivity:
+      returnsAfterBreak(parseVenue(data[VENUE_KEY])) ||
+      parseSettings(data[SETTINGS_KEY]).askMinutes !== null,
   };
 }
 
