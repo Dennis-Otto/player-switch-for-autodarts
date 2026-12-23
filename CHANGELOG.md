@@ -8,15 +8,18 @@ the next release, or lists the pull requests when there is none.
 
 ## [1.13.0](https://github.com/Dennis-Otto/player-switch-for-autodarts/compare/v1.12.0...v1.13.0) (2026-12-23)
 
-
 ### Features
 
-* the winner stays on, the page names who is next, and the players close by themselves ([#428](https://github.com/Dennis-Otto/player-switch-for-autodarts/issues/428)) ([6cf406b](https://github.com/Dennis-Otto/player-switch-for-autodarts/commit/6cf406b33b4f8c249680a8e936d8ecdff0476677))
-
+- **The winner stays on:** after a match between players of the line, their names stand below the next player. A tap on the one who won, or on both of a pair, has them play the next match as well.
+- **Has left:** beside **Later**, one tap takes the next player out of the line, as when they went home.
+- **Who is next, without a tap:** while players wait for the board, the name of the next one stands beside the round button on the Autodarts page.
+- **The players on the page close by themselves:** left open for two minutes, they no longer hide the score. Twenty seconds before, they say so, and **Keep open** or any other touch keeps them.
 
 ### Bug fixes
 
-* every button keeps to one line, also in a wide font and in longer words ([#430](https://github.com/Dennis-Otto/player-switch-for-autodarts/issues/430)) ([fa23f3f](https://github.com/Dennis-Otto/player-switch-for-autodarts/commit/fa23f3f007ac2e9b9d75471be521c63010dac48d))
+- **The line outlives a restart:** after a crash of the browser or an update of the extension, the evening goes on with the same order.
+- **A turn with a sign-in counts:** the next player who had to sign in again stood first in the line once more after their match. They now wait at the end, and **Sign in now** stands right beside their name.
+- **Room for longer words:** the buttons in the popup and in the players on the Autodarts page keep to one line in every language, also in a wide font such as the one of many a Linux. On a screen standing upright, the tiles with a button below them are larger, two in a row, and on a phone they are rows one below the other, as in the popup.
 
 ## [1.12.0](https://github.com/Dennis-Otto/player-switch-for-autodarts/compare/v1.11.0...v1.12.0) (2026-12-23)
 
