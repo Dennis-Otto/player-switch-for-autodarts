@@ -46,7 +46,7 @@ and never leaves it except to Autodarts itself:
   and **Seat all again** in the next lobby. It holds no token and no name.
 - **Who waits for the board,** once the players line up: the ids of the accounts in the
   line, of those who came on last and of those who stay on, and when it last changed
-  ([decision 0427](decisions/0427-let-a-person-say-who-stays-on.md)). It holds no token
+  ([decision 0428](decisions/0428-let-a-person-say-who-stays-on.md)). It holds no token
   and no name. It counts for nothing after eight hours, and the next look at the players
   deletes it then.
 - **Whom the boards of each account are shared with,** as Autodarts last answered for

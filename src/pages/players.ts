@@ -9,7 +9,7 @@
  * again, one after the other. "Who's next?" lines the players up for the board with a tap on
  * each tile, and the next of them then stands above the tiles with a button that brings them
  * on (decision 0423), and with the players of the match before, of whom one may stay on, such
- * as the winner (decision 0427). The tile of a player who has to sign in again offers "Sign
+ * as the winner (decision 0428). The tile of a player who has to sign in again offers "Sign
  * in now", which signs the page out for that sign-in. On the sign-in page of Autodarts,
  * the tile of each account with a remembered password offers "Fill in sign-in", which has
  * the worker fill in that page (decision 0384). In the venue mode, the worker asks for a

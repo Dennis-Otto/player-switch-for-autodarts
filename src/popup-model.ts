@@ -468,7 +468,7 @@ export interface MayStay {
 }
 
 /**
- * The players of whom one may stay on for the next match, such as the winner (decision 0427):
+ * The players of whom one may stay on for the next match, such as the winner (decision 0428):
  * those who came on last, once at least two of them played together while someone waits.
  * While all of them sit in the lobby that the page shows, their match is still to come.
  */

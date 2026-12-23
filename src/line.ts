@@ -6,7 +6,7 @@
  * The line goes round: whoever comes on leaves it, and those who came on before go to its
  * end, so nobody lines up twice. It says who sits at the display, never how a match ended:
  * where the winner stays on, or a pair of them, a person says who that is, and they play the
- * next match as well (`staysOn`, decision 0427).
+ * next match as well (`staysOn`, decision 0428).
  *
  * The service worker keeps it in `chrome.storage.local`, so that the evening goes on after a
  * crash of the browser or an update of the extension: the ids of the accounts alone. A line

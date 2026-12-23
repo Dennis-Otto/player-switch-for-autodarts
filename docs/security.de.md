@@ -52,7 +52,7 @@ verlässt ihn nie, außer an Autodarts selbst:
 - **Wer auf das Board wartet,** sobald sich die Spieler anstellen: die IDs der Konten in
   der Reihe, derer, die zuletzt drankamen, und derer, die am Board bleiben, und wann sie
   sich zuletzt geändert hat
-  ([Entscheidung 0427](decisions/0427-let-a-person-say-who-stays-on.md)). Das enthält
+  ([Entscheidung 0428](decisions/0428-let-a-person-say-who-stays-on.md)). Das enthält
   keinen Token und keinen Namen. Es gilt nach acht Stunden nicht mehr, und der nächste
   Blick auf die Spieler löscht es dann.
 - **Mit wem die Boards jedes Kontos geteilt sind,** wie Autodarts zuletzt für es

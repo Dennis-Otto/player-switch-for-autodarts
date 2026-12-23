@@ -4,7 +4,7 @@
  * tiles for a touch screen. The keys 1 to 9 pick a player; Esc, the close button or a
  * tap beside the panel close it again. A switch reloads the page, which closes it as
  * well. Left open, it closes by itself after two minutes, as it lies over the score of the
- * match, and says so before (decision 0427). Its foot shows which version of Player Switch runs, also on a touch screen,
+ * match, and says so before (decision 0428). Its foot shows which version of Player Switch runs, also on a touch screen,
  * which hides the hint of the keys.
  */
 import type { WorkerRequest } from "../messages.ts";
