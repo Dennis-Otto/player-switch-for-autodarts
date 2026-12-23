@@ -11,14 +11,16 @@ hide:
 
 **Ein gemeinsames Autodarts-Display, jeder im eigenen Konto, ein Tipp zum Wechseln.**
 
-Das Display im Flur, im Verein oder in der Kneipe teilen sich alle, aber jede Person spielt unter ihrem eigenen Autodarts-Konto. Die Erweiterung behält die Anmeldung jedes gespeicherten Kontos auf diesem Computer und wechselt mit einem einzigen Tipp: kein Passwort, keine Anmeldeseite, und das Konto, das Platz macht, ist sofort wieder da, sobald es jemand antippt.
-
-[:material-google-chrome: Zu Chrome hinzufügen](https://chromewebstore.google.com/detail/player-switch-for-autodar/gbijblgchbbbkjeibpjaodflfgbgefam?hl=de){ .md-button .md-button--primary } [:material-download: Ohne den Store installieren](#install-from-a-release){ .md-button } [:material-monitor-dashboard: Display einrichten](shared-display.md){ .md-button } [:material-lifebuoy: Hilfe](help.md){ .md-button } [:material-shield-check: Sicherheitsdesign](security.md){ .md-button } [:material-file-document-outline: Datenschutz](privacy.md){ .md-button }
+[:material-google-chrome: Zu Chrome hinzufügen](https://chromewebstore.google.com/detail/player-switch-for-autodar/gbijblgchbbbkjeibpjaodflfgbgefam?hl=de){ .md-button .md-button--primary } [:material-monitor-dashboard: Display einrichten](shared-display.md){ .md-button }
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/switch.de.dark.gif">
   <img src="images/switch.de.gif" alt="Das Popup von Player Switch: Mia Keller spielt; ein Tipp auf Jonas Berg zeigt „Wechsle zu Jonas Berg …“, dann spielt Jonas Berg." width="396">
 </picture>
+
+Das Display im Flur, im Verein oder in der Kneipe teilen sich alle, aber jede Person spielt unter ihrem eigenen Autodarts-Konto. Die Erweiterung behält die Anmeldung jedes gespeicherten Kontos auf diesem Computer und wechselt mit einem einzigen Tipp: kein Passwort, keine Anmeldeseite, und das Konto, das Platz macht, ist sofort wieder da, sobald es jemand antippt.
+
+[Edge, Firefox und andere Browser](#browsers) · [Ohne den Store installieren](#install-from-a-release) · [Hilfe](help.md) · [Sicherheitsdesign](security.md) · [Datenschutz](privacy.md)
 
 ## Das kann die Erweiterung
 
