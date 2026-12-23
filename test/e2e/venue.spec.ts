@@ -1,5 +1,7 @@
 // The venue mode for a club or pub, against the fake Autodarts of fixtures.ts: the
 // PINs that the service worker checks, whichever view asks it.
+import type { Page } from "@playwright/test";
+
 import { SESSION_KEY } from "../../src/autodarts.ts";
 import {
   ALICE,
@@ -298,8 +300,55 @@ test("after a break, the display returns to a house account that someone signed 
 
   // The last input was long ago, and the look of this minute comes now.
   await display.worker.evaluate(async () => {
-    await chrome.storage.session.set({ venueActivity: 1 });
+    await chrome.storage.session.set({ venueActivity: 1, venueNotice: 2 });
     await chrome.alarms.create("venue-idle", { when: Date.now() });
   });
   await expectPlayer(page, BOB);
+});
+
+/** Whether the page shows this text, also in the closed shadow root of the extension. */
+async function says(page: Page, text: string): Promise<boolean> {
+  const session = await page.context().newCDPSession(page);
+  try {
+    const { nodes } = await session.send("Accessibility.getFullAXTree");
+    return nodes.some(({ name }) => name?.value === text);
+  } finally {
+    await session.detach();
+  }
+}
+
+test("a minute before the return, the page asks whether someone is there, and a key keeps the player on", async ({
+  display,
+}) => {
+  const page = await display.openAutodarts();
+  const popup = await display.saveAccounts(page, [ALICE, BOB]);
+  await venue(popup, { action: "idle", minutes: 5, house: ALICE.id });
+  await popup.page.close();
+  const look = (stored: Record<string, number>) =>
+    display.worker.evaluate(async (values) => {
+      await chrome.storage.session.set(values);
+      await chrome.alarms.create("venue-idle", { when: Date.now() });
+    }, stored);
+  const question = display.t("returnTo", ALICE.name);
+
+  await look({ venueActivity: Date.now() - 4.5 * 60_000 });
+  await expect.poll(() => says(page, question)).toBe(true);
+  expect(await says(page, display.t("stillHere"))).toBe(true);
+  await page.keyboard.press("Shift");
+  await expect.poll(() => says(page, question)).toBe(false);
+  await expect
+    .poll(() =>
+      display.worker.evaluate(
+        async () =>
+          (await chrome.storage.session.get("venueNotice")).venueNotice,
+      ),
+    )
+    .toBeNull();
+  await expectPlayer(page, BOB);
+
+  // Nobody answers the next one.
+  await look({ venueActivity: 1 });
+  await expect.poll(() => says(page, question)).toBe(true);
+  await look({ venueNotice: 2 });
+  await expectPlayer(page, ALICE);
 });

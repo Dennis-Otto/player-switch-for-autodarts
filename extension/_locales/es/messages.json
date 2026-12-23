@@ -257,6 +257,50 @@
     "message": "$NAMES$ ya están en el lobby, y la partida cuenta para sus propias cuentas.",
     "placeholders": { "names": { "content": "$1" } }
   },
+  "upNext": {
+    "message": "A continuación"
+  },
+  "nextBehind": {
+    "message": "Después, $NAMES$",
+    "placeholders": { "names": { "content": "$1" } }
+  },
+  "playNow": {
+    "message": "Jugar ahora"
+  },
+  "later": {
+    "message": "Más tarde"
+  },
+  "lineTitle": {
+    "message": "¿A quién le toca?"
+  },
+  "lineHint": {
+    "message": "Toca, uno tras otro, a quienes esperan la diana. Un segundo toque saca a alguien de la cola."
+  },
+  "lineDone": {
+    "message": "Listo"
+  },
+  "lineEmpty": {
+    "message": "Vaciar la cola"
+  },
+  "linePlace": {
+    "message": "Espera: $PLACE$",
+    "placeholders": { "place": { "content": "$1" } }
+  },
+  "lineWaits": {
+    "message": "$NAME$ espera en el puesto $PLACE$.",
+    "placeholders": {
+      "name": { "content": "$1" },
+      "place": { "content": "$2" }
+    }
+  },
+  "lineOn": {
+    "message": "$NAME$ juega ahora y después pasa al final de la cola.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "lineLeft": {
+    "message": "$NAME$ ya no está en la cola.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
   "fillSignIn": {
     "message": "Rellenar inicio de sesión"
   },
@@ -691,7 +735,20 @@
     "message": "Nadie: cerrar sesión"
   },
   "idleHint": {
-    "message": "Una pausa es el tiempo sin un toque, un clic ni una tecla en la página de Autodarts. Una partida nunca se interrumpe: la pausa empieza cuando ha terminado. Un lobby que espera jugadores mantiene la pantalla el triple de tiempo. El jugador anterior mantiene su sesión aparcada, así que un toque lo trae de vuelta."
+    "message": "Una pausa es el tiempo sin un toque, un clic ni una tecla en la página de Autodarts. Una partida nunca se interrumpe: la pausa empieza cuando ha terminado. Un lobby que espera jugadores mantiene la pantalla el triple de tiempo. Un minuto antes de que termine, la página pregunta si sigue alguien ahí. El jugador anterior mantiene su sesión aparcada, así que un toque lo trae de vuelta."
+  },
+  "returnQuestion": {
+    "message": "¿Sigue alguien ahí?"
+  },
+  "returnTo": {
+    "message": "Dentro de un minuto, esta pantalla vuelve a $NAME$.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "returnSignOut": {
+    "message": "Dentro de un minuto, esta pantalla cierra la sesión."
+  },
+  "stillHere": {
+    "message": "Sigo aquí"
   },
   "guestsHeading": {
     "message": "Cuentas de invitados"

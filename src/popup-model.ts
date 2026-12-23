@@ -4,13 +4,14 @@
  * question an answer asks of the person, what a tile shows, such as "Join the lobby" or
  * "Join again" on a page with a lobby, "Fill in sign-in" on the sign-in page of Autodarts,
  * "Sign in now" for a player who has to sign in again, or what a player at a venue display
- * does with their own account, whom a new lobby offers to seat again, and when "Manage
- * accounts" opens. `pages/players.ts` draws it and sends the taps; the end-to-end tests check the
- * two together in the real extension.
+ * does with their own account, whom a new lobby offers to seat again, who is next in the
+ * line at the board, and when "Manage accounts" opens. `pages/players.ts` draws it and sends
+ * the taps; the end-to-end tests check the two together in the real extension.
  *
  * Every text comes from `t`, the texts of the extension, which a test passes in.
  */
 import { failingSince, renewedAgo } from "./health.ts";
+import { type Line, NO_LINE, nextOf } from "./line.ts";
 import type {
   Answers,
   PlayersAction,
@@ -399,13 +400,14 @@ export const GROUP_FROM = 2;
 /**
  * The players whom a new lobby offers to seat again: those of the lobby before who can
  * take a seat now. None plays on the page, has to sign in again or sits there already, and
- * a single one is no group.
+ * a single one is no group. While players wait for the board, the next of them takes the
+ * seat instead (`nextUp`).
  */
 export function groupToSeat(
-  view: Pick<PlayersView, "profiles" | "lobby">,
+  view: Pick<PlayersView, "profiles" | "lobby" | "line">,
 ): PlayerView[] {
   const { profiles, lobby } = view;
-  if (lobby === null) {
+  if (lobby === null || nextUp(view) !== null) {
     return [];
   }
   const free = profiles.filter(
@@ -416,6 +418,64 @@ export function groupToSeat(
       !lobby.seated.includes(id),
   );
   return free.length < GROUP_FROM ? [] : free;
+}
+
+/**
+ * From how many saved accounts the players can line up for the board: with two, the next
+ * one is the other one.
+ */
+export const LINE_FROM = 3;
+
+/** Whether "Who's next?" shows: with enough accounts, or while a line of fewer is left. */
+export function offersLine(
+  view: Pick<PlayersView, "profiles" | "line">,
+): boolean {
+  return view.profiles.length >= LINE_FROM || view.line.waiting.length > 0;
+}
+
+/** The next player in the line at the board, and those who wait behind them, in order. */
+export interface NextUp {
+  readonly next: PlayerView;
+  readonly behind: readonly PlayerView[];
+}
+
+/**
+ * Who is next at the board, or null while nobody waits for it. Whoever plays on the page or
+ * sits in its lobby is there already.
+ */
+export function nextUp(
+  view: Pick<PlayersView, "profiles" | "lobby" | "line">,
+): NextUp | null {
+  const { profiles, lobby, line } = view;
+  const there = [
+    ...profiles.filter(({ active }) => active).map(({ id }) => id),
+    ...(lobby?.seated ?? []),
+  ];
+  const first = nextOf(line, there);
+  const waiting = line.waiting
+    .filter((id) => !there.includes(id))
+    .flatMap((id) => profiles.filter((profile) => profile.id === id));
+  const next = waiting.find(({ id }) => id === first);
+  return next === undefined
+    ? null
+    : { next, behind: waiting.filter((player) => player !== next) };
+}
+
+/**
+ * What the status line says after a tap on a tile while the players line up: the place of
+ * the account, or that it left the line. The one who plays has no place yet: they go to the
+ * end once the next one comes on.
+ */
+export function linedUpText(
+  { id, name }: { id: string; name: string },
+  line: Line,
+  t: Translate,
+): string {
+  const place = line.waiting.indexOf(id) + 1;
+  if (place > 0) {
+    return t("lineWaits", [name, String(place)]);
+  }
+  return line.on.includes(id) ? t("lineOn", name) : t("lineLeft", name);
 }
 
 /** The names of players as a list in the language of the texts, such as "Bob and Cy". */
@@ -443,10 +503,13 @@ export interface Tile {
   /** The key that picks it, "1" to "9", or null. */
   key: string | null;
   /**
-   * The chip of the player who plays, of an account that has to sign in again, or of
-   * one that the extension seated in the lobby that the page shows.
+   * The chip of the player who plays, of an account that has to sign in again, of one
+   * that the extension seated in the lobby that the page shows, or of one that waits for
+   * the board, with its place in the line.
    */
-  chip: { text: string; kind: "playing" | "warn" | "lobby" } | null;
+  chip: { text: string; kind: "playing" | "warn" | "lobby" | "line" } | null;
+  /** While the players line up: whether the account is in the line; null otherwise. */
+  inLine: boolean | null;
   /**
    * The button below the tile that seats the account in the lobby, on a page with a
    * lobby, for a parked account, or null: "Join the lobby" for one that takes no seat
@@ -519,7 +582,9 @@ function ownOf(
 /**
  * What the tile of an account shows, the `index`-th of the list. `lobby` is the lobby
  * that the page shows, from the view, or null on any other page, `venue` the venue
- * mode of the view, and `signIn` whether the tab in front is the sign-in page.
+ * mode of the view, `signIn` whether the tab in front is the sign-in page, and `line` the
+ * line at the board. While the players line up (`liningUp`), the chip of a tile is its place
+ * alone.
  */
 export function tileOf(
   profile: PlayerView,
@@ -532,9 +597,12 @@ export function tileOf(
     lobby?: PlayersView["lobby"];
     venue?: PlayersView["venue"];
     signIn?: boolean;
+    line?: Line;
+    liningUp?: boolean;
   },
 ): Tile {
-  const { t, language, lobby = null } = options;
+  const { t, language, lobby = null, line = NO_LINE } = options;
+  const { liningUp = false } = options;
   let chip: Tile["chip"] = null;
   let join: Tile["join"] = null;
   if (profile.active) {
@@ -559,9 +627,15 @@ export function tileOf(
       again: false,
     };
   }
+  const place = line.waiting.indexOf(profile.id) + 1;
+  if (!profile.active && (liningUp || chip === null)) {
+    chip =
+      place > 0 ? { text: t("linePlace", String(place)), kind: "line" } : null;
+  }
   return {
     key: options.numbered && index < 9 ? String(index + 1) : null,
     chip,
+    inLine: liningUp ? place > 0 || line.on.includes(profile.id) : null,
     join,
     fill:
       options.signIn === true && profile.remembersPassword

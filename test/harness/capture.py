@@ -148,6 +148,11 @@ def shots() -> list[Shot]:
         )
     for lang, path, dark in variants("switcher", "png"):
         found.append(Shot(path, f"layout=board&lang={lang}", 960, 600, 1.5, dark))
+    # The players who wait for the board, on a tablet: 1280x800, as many of them have.
+    for lang, path, dark in variants("line", "png"):
+        found.append(
+            Shot(path, f"layout=board&view=line&lang={lang}", 1280, 800, 1.125, dark)
+        )
     # The popup as it opens from its icon in the toolbar, for the card of the website
     # in each language after the first, which dennis-otto.github.io draws from it: dark,
     # as the cards are, and no wider than the popup and the address above it, so that

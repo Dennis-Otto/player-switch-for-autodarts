@@ -8,6 +8,7 @@ import {
   type Diagnostics,
 } from "../src/diagnostics.ts";
 import { REFRESH_PERIOD_MINUTES, RETRY_MS } from "../src/health.ts";
+import { LINE_KEY } from "../src/line.ts";
 import { SEATS_KEY } from "../src/lobby.ts";
 import type { PlayersView, VenueAccount } from "../src/messages.ts";
 import { SETTINGS_KEY } from "../src/page.ts";
@@ -34,6 +35,7 @@ import {
   hashPin,
   LOCKOUT_KEY,
   MAX_FAILURES,
+  NOTICE_KEY,
   type PinHash,
   VENUE_KEY,
 } from "../src/venue.ts";
@@ -101,6 +103,19 @@ async function twoPlayers(
     fake.clock,
   );
   await fake.seed(extra(parked));
+}
+
+/** Nobody used the display for ten minutes, which it has said for a minute already. */
+function nobodyThere(fake: FakeBrowser): void {
+  fake.sessionArea.data.set(ACTIVITY_KEY, fake.clock - 10 * MINUTE);
+  fake.sessionArea.data.set(NOTICE_KEY, fake.clock - MINUTE);
+}
+
+/** What the Autodarts tabs were told of a return, the names of the house account or null. */
+function notices(fake: FakeBrowser): [number, unknown][] {
+  return fake.told.flatMap(({ tabId, message }) =>
+    message.action === "returning" ? [[tabId, message.notice]] : [],
+  );
 }
 
 /** Starts the worker and waits for the check of its start. */
@@ -1665,11 +1680,75 @@ test("after a break the display returns to the house account, never during a mat
   ]);
 });
 
+test("a minute before the display returns, every Autodarts tab says so, and an input takes it back", async () => {
+  const fake = browser();
+  await twoPlayers(fake);
+  fake.local.data.set(VENUE_KEY, { idleMinutes: 5, house: "bob" });
+  fake.sessionArea.data.set(ACTIVITY_KEY, fake.clock);
+  const one = fake.addTab();
+  const two = fake.addTab();
+  // A tab that the browser gives no id has no content script to tell.
+  fake.tabs_.push({
+    windowId: 1,
+    active: false,
+    url: PLAY,
+    answers: true,
+  } as never);
+  await started(fake);
+
+  fake.clock += 4 * MINUTE;
+  fake.alarms.onAlarm.fire({ name: IDLE_ALARM });
+  await until(() => notices(fake).length === 2, "the notice");
+  assert.deepEqual(notices(fake), [
+    [one.id, { house: "bob" }],
+    [two.id, { house: "bob" }],
+  ]);
+  assert.equal(fake.sessionArea.data.get(NOTICE_KEY), fake.clock);
+
+  // Someone in the popup counts as well, and every tab hears of it.
+  fake.clock += MINUTE / 2;
+  await popup(fake, { action: "view" });
+  await until(() => notices(fake).length === 4, "the end of the notice");
+  assert.deepEqual(notices(fake).slice(2), [
+    [one.id, null],
+    [two.id, null],
+  ]);
+  fake.clock += MINUTE / 2;
+  fake.alarms.onAlarm.fire({ name: IDLE_ALARM });
+  await settle();
+  assert.equal((await accounts(fake)).activeId, "ada");
+
+  // An input without a notice before it tells no tab anything.
+  await fake.send(
+    { type: "activity" },
+    { id: EXTENSION_ID, url: PLAY, tab: one },
+  );
+  await settle();
+  assert.equal(notices(fake).length, 4);
+});
+
+test("a display that signs out after a break says so without a name", async () => {
+  const fake = browser();
+  await twoPlayers(fake);
+  fake.local.data.set(VENUE_KEY, { idleMinutes: 5 });
+  fake.sessionArea.data.set(ACTIVITY_KEY, fake.clock - 10 * MINUTE);
+  const tab = fake.addTab();
+  await started(fake);
+  // The computer slept through the minute before: the notice comes first all the same.
+  fake.alarms.onAlarm.fire({ name: IDLE_ALARM });
+  await until(() => notices(fake).length === 1, "the notice");
+  assert.deepEqual(notices(fake), [[tab.id, { house: null }]]);
+  assert.equal((await accounts(fake)).activeId, "ada");
+  fake.clock += MINUTE;
+  fake.alarms.onAlarm.fire({ name: IDLE_ALARM });
+  await until(() => fake.pageToken === null, "the sign-out");
+});
+
 test("a house account that Autodarts turns away leaves its trace in the ring, and one that it can't reach only its request", async () => {
   const fake = browser();
   await twoPlayers(fake);
   fake.local.data.set(VENUE_KEY, { idleMinutes: 5, house: "bob" });
-  fake.sessionArea.data.set(ACTIVITY_KEY, fake.clock - 10 * MINUTE);
+  nobodyThere(fake);
   fake.addTab();
   await started(fake);
   const events = () =>
@@ -1710,7 +1789,7 @@ test("a lobby that waits for players holds the display past the break, and the l
     await twoPlayers(fake);
     fake.local.data.set(VENUE_KEY, { idleMinutes: 5, house: "bob" });
     // Ten minutes without a tap: twice the set break.
-    fake.sessionArea.data.set(ACTIVITY_KEY, fake.clock - 10 * MINUTE);
+    nobodyThere(fake);
     fake.addTab({ url });
     await started(fake);
 
@@ -1732,7 +1811,7 @@ test("after a break, a sign-out waits while Autodarts can't be reached and works
   const fake = browser();
   await twoPlayers(fake);
   fake.local.data.set(VENUE_KEY, { idleMinutes: 5 });
-  fake.sessionArea.data.set(ACTIVITY_KEY, fake.clock - 10 * MINUTE);
+  nobodyThere(fake);
   fake.addTab();
   await started(fake);
   const inPage = fake.pageToken;
@@ -1754,7 +1833,7 @@ test("after a break without a house account the display signs out, and with nobo
   const fake = browser();
   await twoPlayers(fake);
   fake.local.data.set(VENUE_KEY, { idleMinutes: 5 });
-  fake.sessionArea.data.set(ACTIVITY_KEY, fake.clock - 10 * MINUTE);
+  nobodyThere(fake);
   fake.addTab();
   await started(fake);
   fake.alarms.onAlarm.fire({ name: IDLE_ALARM });
@@ -1782,7 +1861,7 @@ test("the return after a break does nothing while it is off or with no Autodarts
   assert.equal(fake.sessionArea.data.has(ACTIVITY_KEY), false);
 
   fake.local.data.set(VENUE_KEY, { idleMinutes: 5 });
-  fake.sessionArea.data.set(ACTIVITY_KEY, fake.clock - 10 * MINUTE);
+  nobodyThere(fake);
   fake.alarms.onAlarm.fire({ name: IDLE_ALARM });
   await settle();
   assert.equal((await accounts(fake)).activeId, "ada");
@@ -1804,7 +1883,7 @@ test("after a break a display whose house account signed out on the page returns
   );
   fake.autodarts.passwords.set("ada", { id: "ada", password: "pw" });
   fake.local.data.set(VENUE_KEY, { idleMinutes: 5, house: "ada" });
-  fake.sessionArea.data.set(ACTIVITY_KEY, fake.clock - 10 * MINUTE);
+  nobodyThere(fake);
   fake.addTab();
   await started(fake);
   // Someone signed out on the Autodarts page and left, and nobody opened the popup since.
@@ -1821,7 +1900,7 @@ test("the look for the end of a break says when a player signed out on the page,
   const fake = browser();
   await twoPlayers(fake);
   fake.local.data.set(VENUE_KEY, { idleMinutes: 5 });
-  fake.sessionArea.data.set(ACTIVITY_KEY, fake.clock - 10 * MINUTE);
+  nobodyThere(fake);
   fake.addTab();
   await started(fake);
   fake.pageToken = null;
@@ -1836,7 +1915,7 @@ test("a player who touches the display while the look waits for a renewal isn't 
   const fake = browser();
   await twoPlayers(fake);
   fake.local.data.set(VENUE_KEY, { idleMinutes: 5, house: "bob" });
-  fake.sessionArea.data.set(ACTIVITY_KEY, fake.clock - 10 * MINUTE);
+  nobodyThere(fake);
   const tab = fake.addTab();
   const platform = fake.platform();
   let answer: () => void = () => {};
@@ -2384,6 +2463,152 @@ test("the view of a lobby offers the join, and names the players seated there", 
   fake.addTab({ url: MATCH });
   const elsewhere = await popup(fake, { action: "view" });
   assert.equal(elsewhere.view.lobby, null);
+});
+
+/** Ada plays on the page; Bob, Cy and Dee are parked. */
+async function fourPlayers(fake: FakeBrowser): Promise<void> {
+  await twoPlayers(fake, (state) =>
+    ["cy", "dee"].reduce(
+      (all, id) =>
+        park(
+          all,
+          { id, username: id, name: id, picture: null },
+          fake.autodarts.issue(id),
+          fake.clock,
+        ),
+      state,
+    ),
+  );
+}
+
+/** Lines players up one after the other, and answers the last view. */
+async function lineUp(
+  fake: FakeBrowser,
+  ...ids: string[]
+): Promise<PlayersView["line"]> {
+  let line: PlayersView["line"] = { waiting: [], on: [] };
+  for (const id of ids) {
+    const reply = await popup(fake, { action: "line", id, waits: true });
+    assert.equal(reply.ok, true);
+    line = reply.view.line;
+  }
+  return line;
+}
+
+test("the players line up for the board, and the line goes round with each turn", async () => {
+  const fake = browser();
+  await fourPlayers(fake);
+  fake.addTab();
+  await started(fake);
+  const first = await popup(fake, { action: "view" });
+  assert.deepEqual(first.view.line, { waiting: [], on: [] });
+
+  // Ada plays, so the line that starts is hers as well.
+  assert.deepEqual(await lineUp(fake, "bob", "cy", "dee"), {
+    waiting: ["bob", "cy", "dee"],
+    on: ["ada"],
+  });
+  // Bob is at the bar: "Later" sends him to the end, and Cy is next.
+  assert.deepEqual((await lineUp(fake, "bob")).waiting, ["cy", "dee", "bob"]);
+
+  const turn = await popup(fake, { action: "switch", id: "cy" });
+  assert.deepEqual(turn.view.line, {
+    waiting: ["dee", "bob", "ada"],
+    on: ["cy"],
+  });
+  // Ada looks at her statistics out of turn, and nobody loses a place.
+  const peek = await popup(fake, { action: "switch", id: "ada" });
+  assert.deepEqual(peek.view.line, turn.view.line);
+
+  // The ids alone, in the storage that the browser empties as it closes.
+  assert.deepEqual(fake.sessionArea.data.get(LINE_KEY), {
+    ...turn.view.line,
+    changedAt: fake.clock,
+  });
+  const left = await popup(fake, { action: "line", id: "bob", waits: false });
+  assert.deepEqual(left.view.line.waiting, ["dee", "ada"]);
+  const empty = await popup(fake, { action: "emptyLine" });
+  assert.deepEqual(empty.view.line, { waiting: [], on: [] });
+  await popup(fake, { action: "switch", id: "bob" });
+  assert.deepEqual(
+    (await popup(fake, { action: "view" })).view.line,
+    empty.view.line,
+  );
+});
+
+test("the next player joins the lobby on the page, and the ones of the lobby before line up again", async () => {
+  const fake = browser();
+  await fourPlayers(fake);
+  fake.addTab({ url: lobbyPage(fake.autodarts.openLobby("ada")) });
+  await started(fake);
+  await lineUp(fake, "bob", "cy");
+
+  const joined = await popup(fake, { action: "join", id: "bob" });
+  assert.deepEqual(joined.view.line, { waiting: ["cy"], on: ["ada", "bob"] });
+  // Dee joins without having lined up: the line stays as it is.
+  const guest = await popup(fake, { action: "join", id: "dee" });
+  assert.deepEqual(guest.view.line, joined.view.line);
+
+  // Ada stays on and opens the next lobby, which Cy joins: Bob waits behind.
+  fake.addTab({ url: lobbyPage(fake.autodarts.openLobby("ada")) });
+  const next = await popup(fake, { action: "join", id: "cy" });
+  assert.deepEqual(next.view.line, { waiting: ["bob"], on: ["ada", "cy"] });
+});
+
+test("a join while no saved account plays on the page moves the line as well", async () => {
+  const fake = browser();
+  await fourPlayers(fake);
+  fake.pageToken = null;
+  fake.addTab({ url: lobbyPage(fake.autodarts.openLobby("stranger")) });
+  await started(fake);
+  await popup(fake, { action: "view" });
+  await lineUp(fake, "bob", "cy");
+  const joined = await popup(fake, { action: "join", id: "bob" });
+  assert.equal(joined.joined, "bob");
+  assert.deepEqual(joined.view.line, { waiting: ["cy"], on: ["bob"] });
+});
+
+test("the house account keeps the display between two players and no place in the line", async () => {
+  const fake = browser();
+  await fourPlayers(fake);
+  fake.local.data.set(VENUE_KEY, { house: "ada" });
+  fake.addTab();
+  await started(fake);
+  assert.deepEqual(await lineUp(fake, "bob", "cy"), {
+    waiting: ["bob", "cy"],
+    on: [],
+  });
+});
+
+test("a removed account leaves the line, and the one after it is next", async () => {
+  const fake = browser();
+  await fourPlayers(fake);
+  fake.addTab();
+  await started(fake);
+  await lineUp(fake, "bob", "cy", "dee");
+  const removed = await popup(fake, { action: "removeAccount", id: "bob" });
+  assert.deepEqual(removed.view.line.waiting, ["cy", "dee"]);
+  const turn = await popup(fake, { action: "switch", id: "cy" });
+  assert.deepEqual(turn.view.line, { waiting: ["dee", "ada"], on: ["cy"] });
+});
+
+test("a line that can't be read or written holds up no switch", async () => {
+  const fake = browser();
+  await fourPlayers(fake);
+  fake.addTab();
+  await started(fake);
+  await lineUp(fake, "bob");
+  fake.sessionArea.failing.get = true;
+  const turn = await popup(fake, { action: "switch", id: "bob" });
+  assert.equal(turn.ok, true);
+  assert.deepEqual(turn.view.line, { waiting: [], on: [] });
+  assert.equal((await accounts(fake)).activeId, "bob");
+  assert.ok(
+    fake.logs.includes("Player Switch: moving the line at the board failed."),
+  );
+  assert.ok(
+    fake.logs.includes("Player Switch: reading the line at the board failed."),
+  );
 });
 
 test("another lobby starts with nobody seated, and a join that took no seat notes none", async () => {

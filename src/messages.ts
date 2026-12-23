@@ -11,6 +11,7 @@
  * compiler leaves out of the script it writes.
  */
 import type { Diagnostics } from "./diagnostics.ts";
+import type { Line } from "./line.ts";
 import type { ButtonView } from "./page.ts";
 import type { ProfileView, View } from "./state.ts";
 
@@ -62,6 +63,13 @@ export type PlayersAction =
   | { readonly action: "openPage" }
   /** Stops waiting for a new account. */
   | { readonly action: "stopAdding" }
+  /**
+   * Lines an account up for the board, at the end of the line, or takes it out of the line
+   * (`waits`); one that waits already moves to the end.
+   */
+  | { readonly action: "line"; readonly id: string; readonly waits: boolean }
+  /** Takes everybody out of the line at the board. */
+  | { readonly action: "emptyLine" }
   /** Remembers the password of an account. */
   | {
       readonly action: "remember";
@@ -157,7 +165,21 @@ export type PageRequest =
       readonly type: "page";
       readonly action: "button";
       readonly view: PageButtonView;
+    }
+  /**
+   * The display returns after a break in a minute: the page says so and offers "I'm still
+   * here", or, with null, takes that back, once someone used the display.
+   */
+  | {
+      readonly type: "page";
+      readonly action: "returning";
+      readonly notice: ReturnNotice | null;
     };
+
+/** Where the display returns to: the name of the house account, or null for a sign-out. */
+export interface ReturnNotice {
+  readonly house: string | null;
+}
 
 /** What the content script answers to "read" and "take": the session of the page, or null. */
 export interface TokenReply {
@@ -222,6 +244,8 @@ export interface PlayersView extends View {
    * remembered password then offer to fill it in (decision 0384).
    */
   signIn: boolean;
+  /** The line at the board: who waits, the next one first, and who came on last. */
+  line: Line;
 }
 
 /** Which PIN the worker waits for: the one of the account, or the manager PIN. */
@@ -372,7 +396,10 @@ function answersFit(fields: Fields): boolean {
 
 /** The fields that each action of the popup needs, and the check of each. */
 const PLAYERS_FIELDS: Readonly<
-  Record<PlayersAction["action"], Readonly<Record<string, typeof isString>>>
+  Record<
+    PlayersAction["action"],
+    Readonly<Record<string, (value: unknown) => boolean>>
+  >
 > = {
   view: {},
   switch: { id: isString },
@@ -382,6 +409,8 @@ const PLAYERS_FIELDS: Readonly<
   signout: {},
   openPage: {},
   stopAdding: {},
+  line: { id: isString, waits: (value) => typeof value === "boolean" },
+  emptyLine: {},
   remember: { id: isString, username: isString, password: isString },
   forgetPassword: { id: isString },
   removeAccount: { id: isString },

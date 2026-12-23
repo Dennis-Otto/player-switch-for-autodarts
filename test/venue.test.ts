@@ -25,6 +25,7 @@ import {
   MAX_ITERATIONS,
   NO_LOCKOUT,
   NO_VENUE,
+  NOTICE_MS,
   ownRemovalPin,
   PBKDF2_ITERATIONS,
   type PinCheck,
@@ -527,6 +528,7 @@ function input(overrides: Partial<IdleInput>): IdleInput {
     profiles: [ada, playing(bob)],
     unsaved: false,
     lastActivity: 0,
+    noticedAt: 9 * MINUTE,
     now: 10 * MINUTE,
     matchRunning: false,
     lobbyOpen: false,
@@ -592,7 +594,7 @@ test("a clock that goes back starts the break again instead of holding the displ
 
 /**
  * Runs the worker's look at the display once a minute on a fake clock, as its alarm
- * does, and records each step: `matchUntil` is when a match that runs from the start
+ * does, and records each notice and each return: `matchUntil` is when a match that runs from the start
  * ends, `lobbyUntil` when a lobby that is open from the start closes, `touches` the
  * minutes with an input on the page.
  */
@@ -610,6 +612,7 @@ function simulate({
   const venue: Venue = { ...NO_VENUE, idleMinutes: 10, house: "a" };
   let profiles: IdleAccount[] = [ada, playing(bob)];
   let lastActivity: number | null = null;
+  let noticedAt: number | null = null;
   const log: { minute: number; step: IdleStep }[] = [];
   for (let minute = 0; minute <= minutes; minute += 1) {
     const now = minute * MINUTE;
@@ -621,11 +624,16 @@ function simulate({
       profiles,
       unsaved: false,
       lastActivity,
+      noticedAt,
       now,
       matchRunning: minute < matchUntil,
       lobbyOpen: minute < lobbyUntil,
     });
     lastActivity = tick.lastActivity;
+    if (tick.step.kind === "notice") {
+      log.push({ minute, step: tick.step });
+      noticedAt = now;
+    }
     if (tick.step.kind === "switch") {
       log.push({ minute, step: tick.step });
       profiles = [playing(ada), bob];
@@ -646,6 +654,7 @@ test("the break starts only once the match has ended", () => {
   // The match ends after 45 minutes; the display returns ten minutes after the last
   // look that saw it, once.
   assert.deepEqual(simulate({ minutes: 90, matchUntil: 45 }), [
+    { minute: 53, step: { kind: "notice", house: "a" } },
     { minute: 54, step: { kind: "switch", id: "a" } },
   ]);
 });
@@ -657,31 +666,96 @@ test("a lobby that waits for players holds the display beyond the break", () => 
   assert.deepEqual(step({ lobbyOpen: true, now: 29 * MINUTE }), {
     kind: "wait",
   });
+  assert.deepEqual(step({ lobbyOpen: true, now: 29 * MINUTE - 1 }), {
+    kind: "wait",
+  });
   assert.deepEqual(step({ lobbyOpen: true, now: 30 * MINUTE }), {
     kind: "switch",
     id: "a",
   });
 });
 
-test("a lobby left alone returns the display in the end, and a closed one at once", () => {
+test("a lobby left alone returns the display in the end, and a closed one after its notice", () => {
   // The lobby stays open for two hours that nobody touches the display.
   assert.deepEqual(simulate({ minutes: 120, lobbyUntil: 121 }), [
+    { minute: 29, step: { kind: "notice", house: "a" } },
     { minute: 30, step: { kind: "switch", id: "a" } },
   ]);
-  // The lobby closes after twelve minutes without a tap: the set break is over.
+  // The lobby closes after twelve minutes without a tap: the set break is over, and the
+  // display still says so a minute before it returns.
   assert.deepEqual(simulate({ minutes: 60, lobbyUntil: 12 }), [
-    { minute: 12, step: { kind: "switch", id: "a" } },
+    { minute: 12, step: { kind: "notice", house: "a" } },
+    { minute: 13, step: { kind: "switch", id: "a" } },
   ]);
   // A lobby that becomes a match: the break starts once the match has ended.
   assert.deepEqual(simulate({ minutes: 90, lobbyUntil: 8, matchUntil: 40 }), [
+    { minute: 48, step: { kind: "notice", house: "a" } },
     { minute: 49, step: { kind: "switch", id: "a" } },
   ]);
 });
 
 test("each input on the page starts the break again", () => {
   assert.deepEqual(simulate({ minutes: 60, touches: [3, 11, 19] }), [
+    { minute: 28, step: { kind: "notice", house: "a" } },
     { minute: 29, step: { kind: "switch", id: "a" } },
   ]);
+});
+
+test("an input takes the notice back, and the next break has one of its own", () => {
+  assert.deepEqual(simulate({ minutes: 60, touches: [0, 9] }), [
+    { minute: 18, step: { kind: "notice", house: "a" } },
+    { minute: 19, step: { kind: "switch", id: "a" } },
+  ]);
+  // The tap comes after the look that said so.
+  assert.deepEqual(
+    step({ noticedAt: 9 * MINUTE, lastActivity: 9.5 * MINUTE }),
+    {
+      kind: "wait",
+    },
+  );
+});
+
+test("no return comes without a notice that stood long enough", () => {
+  const notice: IdleStep = { kind: "notice", house: "a" };
+  // A minute before the break is over, and not a moment earlier.
+  assert.deepEqual(step({ noticedAt: null, now: 9 * MINUTE - 1 }), {
+    kind: "wait",
+  });
+  assert.deepEqual(step({ noticedAt: null, now: 9 * MINUTE }), notice);
+  // The computer slept through that look, or the clock went back since the last notice.
+  assert.deepEqual(step({ noticedAt: null, now: 500 * MINUTE }), notice);
+  assert.deepEqual(step({ noticedAt: 11 * MINUTE }), notice);
+  // The notice of the break before says nothing about this one.
+  assert.deepEqual(
+    step({ noticedAt: MINUTE, lastActivity: 2 * MINUTE, now: 12 * MINUTE }),
+    notice,
+  );
+  const late = 20 * MINUTE;
+  assert.deepEqual(step({ noticedAt: late, now: late + NOTICE_MS - 1 }), {
+    kind: "wait",
+  });
+  assert.deepEqual(step({ noticedAt: late, now: late + NOTICE_MS }), {
+    kind: "switch",
+    id: "a",
+  });
+});
+
+test("the notice says where the display returns to, and comes only when it returns", () => {
+  const first = { noticedAt: null, now: 9 * MINUTE };
+  const venue = { ...NO_VENUE, idleMinutes: 10 };
+  assert.deepEqual(step({ ...first, venue }), { kind: "notice", house: null });
+  const stale = { ...ada, needsSignIn: true };
+  assert.deepEqual(step({ ...first, profiles: [stale, playing(bob)] }), {
+    kind: "notice",
+    house: null,
+  });
+  // The house account plays, or nobody does.
+  assert.deepEqual(step({ ...first, profiles: [playing(ada), bob] }), {
+    kind: "wait",
+  });
+  assert.deepEqual(step({ ...first, venue, profiles: [ada, bob] }), {
+    kind: "wait",
+  });
 });
 
 test("a PIN never sits in the stored settings", async () => {

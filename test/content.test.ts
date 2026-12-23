@@ -5,7 +5,7 @@ import { afterEach, test } from "node:test";
 import { type Context, createContext, runInContext } from "node:vm";
 
 import { SESSION_KEY } from "../src/autodarts.ts";
-import type { PageButtonView } from "../src/messages.ts";
+import type { PageButtonView, ReturnNotice } from "../src/messages.ts";
 import { isMatchPage, LOBBY_ROUTE, MATCH_ROUTE } from "../src/page.ts";
 
 // The content script, run as Chrome runs it: a classic script, in a world of its own
@@ -129,6 +129,7 @@ function page({
   const startedAt = clock.now;
   const reloads: string[] = [];
   const questions: string[] = [];
+  let timers: { at: number; run: () => void }[] = [];
   const pageWindow = {
     localStorage: window.localStorage,
     location: {
@@ -152,6 +153,9 @@ function page({
     chrome,
     Date: { now: () => clock.now },
     performance: { now: () => clock.now - startedAt },
+    setTimeout: (run: () => void, ms: number) => {
+      timers.push({ at: clock.now + ms, run });
+    },
   });
   return {
     window,
@@ -190,6 +194,19 @@ function page({
     },
     host(): Element | null {
       return document.querySelector("player-switch-ui");
+    },
+    /** The notices before a return, those on their way out as well. */
+    notices(): HTMLElement[] {
+      return [...(roots.at(-1)?.querySelectorAll(".notice") ?? [])] as never;
+    },
+    /** Lets time pass, with the timers that end in it. */
+    pass(ms: number) {
+      clock.now += ms;
+      const due = timers.filter(({ at }) => at <= clock.now);
+      timers = timers.filter(({ at }) => at > clock.now);
+      for (const { run } of due) {
+        run();
+      }
     },
   };
 }
@@ -789,4 +806,108 @@ test("while the venue mode asks for it, the page tells the worker of an input, a
   tab.chrome.runtime.id = undefined;
   input("pointerdown");
   assert.equal(activity(), 4);
+});
+
+/** A page whose inputs the worker hears of, as while the venue mode returns the display. */
+async function venuePage(view: Partial<PageButtonView> = {}) {
+  const tab = page();
+  tab.chrome.button = { ...VIEW, reportActivity: true, ...view };
+  tab.run();
+  await settle();
+  const returning = (notice: ReturnNotice | null) =>
+    tab.tell({ type: "page", action: "returning", notice }).answers;
+  const input = (type: string, target?: EventTarget) => {
+    const event = new tab.window.Event(type, { bubbles: true });
+    (target ?? tab.window).dispatchEvent(event);
+  };
+  const activity = () =>
+    tab.chrome.sent.filter(
+      (message) => (message as { type: string }).type === "activity",
+    ).length;
+  return { ...tab, returning, input, activity };
+}
+
+test("before the display returns, the page asks whether someone is still there, and says where it returns to", async () => {
+  const tab = await venuePage();
+  assert.deepEqual(tab.returning({ house: "Club" }), [{ ok: true }]);
+  const [notice] = tab.notices();
+  assert.ok(notice);
+  assert.equal(notice.getAttribute("role"), "alert");
+  assert.deepEqual(
+    [...notice.querySelectorAll("p, button")].map((part) => part.textContent),
+    ["returnQuestion", "returnTo: Club", "stillHere"],
+  );
+  // On the edge that the button leaves free.
+  assert.ok(notice.classList.contains("bottom"));
+
+  // Another notice takes the place of the first one.
+  tab.returning({ house: null });
+  assert.equal(tab.notices().length, 1);
+  assert.match(tab.notices()[0]?.textContent ?? "", /returnSignOut/);
+
+  const below = await venuePage({
+    settings: { showButton: true, corner: "bottom-left" },
+  });
+  below.returning({ house: null });
+  assert.ok(below.notices()[0]?.classList.contains("top"));
+});
+
+test("I'm still here tells the worker and takes the notice away, which still catches the finger", async () => {
+  const tab = await venuePage();
+  tab.returning({ house: "Club" });
+  const [notice] = tab.notices();
+  const button = notice?.querySelector("button") as HTMLButtonElement;
+
+  // The finger lands on the button: the worker hears of it, and the button waits for it.
+  tab.input("pointerdown", tab.host() as Element);
+  assert.equal(tab.activity(), 1);
+  assert.equal(notice?.classList.contains("gone"), false);
+  button.click();
+  assert.ok(notice?.classList.contains("gone"));
+  assert.equal(notice?.getAttribute("aria-hidden"), "true");
+  assert.equal(button.disabled, true);
+  assert.equal(tab.activity(), 1);
+  tab.pass(499);
+  assert.equal(tab.notices().length, 1);
+  tab.pass(1);
+  assert.equal(tab.notices().length, 0);
+
+  // The click of a screen reader comes without a finger or a key.
+  tab.pass(60_000);
+  tab.returning({ house: "Club" });
+  tab.notices()[0]?.querySelector("button")?.click();
+  assert.equal(tab.activity(), 2);
+});
+
+test("an input anywhere on the page or at the worker takes the notice away, and so does time", async () => {
+  const tab = await venuePage();
+  tab.returning({ house: "Club" });
+  tab.input("keydown");
+  assert.equal(tab.activity(), 1);
+  tab.pass(500);
+  assert.equal(tab.notices().length, 0);
+
+  // Someone used the popup.
+  tab.returning({ house: "Club" });
+  assert.deepEqual(tab.returning(null), [{ ok: true }]);
+  tab.pass(500);
+  assert.equal(tab.notices().length, 0);
+
+  // The display couldn't return, such as while Autodarts is out of reach.
+  tab.returning({ house: "Club" });
+  tab.pass(89_999);
+  assert.equal(tab.notices()[0]?.classList.contains("gone"), false);
+  tab.pass(1);
+  assert.ok(tab.notices()[0]?.classList.contains("gone"));
+  tab.pass(500);
+  assert.equal(tab.notices().length, 0);
+
+  // Without a notice, there is nothing to take away; nor before the script has its button.
+  assert.deepEqual(tab.returning(null), [{ ok: true }]);
+  const early = page({ body: false });
+  early.run();
+  assert.deepEqual(
+    early.tell({ type: "page", action: "returning", notice: null }).answers,
+    [{ ok: true }],
+  );
 });

@@ -440,13 +440,42 @@ Die Erweiterung setzt den Spieler mit der Sitzung, die sie für ihn geparkt häl
   <img src="images/diagrams/join-a-lobby.de.svg" alt="Mit einem geparkten Spieler der Lobby beitreten: Ada spielt auf der Seite und öffnet bei Autodarts eine Lobby am Board des Displays. Auf dieser Seite bietet die Kachel jedes geparkten Spielers im Popup und im Wechsler Der Lobby beitreten an. Ein Tipp bei Bob, oder später auf Erneut beitreten unter seiner Kachel, erneuert seine geparkte Sitzung und speichert zuerst den neuen Token. Ist seine Sitzung abgelaufen oder Autodarts nicht erreichbar, sagt seine Kachel, warum, und sonst ändert sich nichts. Andernfalls liest die Erweiterung die Lobby mit seinem eigenen Zugangstoken, der nie in die Seite gelangt. Sitzt Bob schon dort, sagt das Popup das, und Autodarts bekommt keinen zweiten Platz. Andernfalls setzt die Erweiterung Bob an das Board des Displays. Lehnt Autodarts den Platz ab, weil die Lobby voll, geschlossen oder gestartet ist, sagt das Popup das. Andernfalls zeigt seine Kachel In der Lobby, darunter Erneut beitreten für den Fall, dass der Gastgeber ihn herausnimmt, die Seite bleibt ohne Wechsel und ohne Neuladen bei Ada, und das Match zählt für beide Konten.">
 </picture>
 
+### Wer ist als Nächstes am Board? {#who-is-next}
+
+Ab drei gespeicherten Konten können sich die Spieler anstellen, im Popup oder in den Spielern auf der Autodarts-Seite:
+
+1. Tippe unter den Kacheln auf **Wer ist dran?**, dann der Reihe nach auf alle, die auf das Board warten. Die Kachel zeigt **Wartet: 1**, **Wartet: 2** und so weiter; ein zweiter Tipp nimmt jemanden wieder heraus.
+2. Tippe auf **Fertig**. Der nächste Spieler steht dann über den Kacheln, mit **Jetzt spielen**: Ein Tipp holt ihn auf die Seite, nach seiner PIN, wenn er eine hat. Auf einer Seite mit einer Lobby heißt der Knopf **Der Lobby beitreten** und setzt ihn dort hinein.
+3. Die Reihe läuft von selbst im Kreis. Wer drankommt, verlässt sie, und wer davor dran war, wartet an ihrem Ende, darum stellt sich niemand zweimal an.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/line.de.dark.png">
+  <img src="images/line.de.png" alt="Die Spieler warten auf das Board, im Wechsler auf der Autodarts-Seite: Mia Keller spielt, und über den Kacheln steht Als Nächstes, Jonas Berg, danach Lena Vogt und Sam Ortiz, mit den Knöpfen Jetzt spielen und Später. Die Kacheln der Wartenden zeigen Wartet: 1 bis Wartet: 3.">
+</picture>
+
+**Der nächste Spieler ist gerade nicht da?** **Später** schickt ihn ans Ende, und der hinter ihm ist dran. Auch ein Tipp auf die Kachel des nächsten Spielers zählt als sein Zug; wer sonst auf seine Kachel tippt, etwa für einen Blick auf seine Statistik, behält seinen Platz. Wer nach Hause geht, verlässt die Reihe mit einem Tipp auf seine Kachel unter **Wer ist dran?**, und **Reihe leeren** fängt von vorn an. Das Hauskonto des [Modus für Verein und Kneipe](shared-display.md#venue-mode) steht nie in der Reihe.
+
+Die Erweiterung weiß nur, wer drankam, nicht, wer gewonnen hat: Mit anderen Regeln, etwa wenn der Sieger stehen bleibt, tippe die Kacheln selbst an. Die Reihe endet, wenn der Browser schließt, und nach acht Stunden ohne Änderung.
+
 ### Wer kann unter meinem Konto spielen?
 
 Jede Person an diesem Display kann zu jedem dort gespeicherten Konto wechseln: Die Erweiterung ist für ein Display gemacht, das sich die Menschen eines Haushalts, eines Vereins oder eines Lokals teilen und dem sie vertrauen. In einem Verein oder einer Kneipe gibt der [Modus für Verein und Kneipe](shared-display.md#venue-mode) deinem Konto eine PIN, nach der das Display fragt, bevor jemand damit spielt. Du verlässt einen Verein oder spielst ab jetzt woanders? Entferne dein Konto vom Display, unter **Konten verwalten**. Das [Sicherheitsdesign](security.md) zählt auf, was gespeichert wird und welche Risiken bleiben.
 
+### Ist noch jemand da? {#still-here}
+
+> Ist noch jemand da?
+>
+> In einer Minute kehrt dieses Display zu Verein zurück.
+>
+> In einer Minute meldet sich dieses Display ab.
+
+**Was es bedeutet:** Niemand hat die Autodarts-Seite benutzt, und die Pause, die jemand unter **Zurück nach einer Pause** eingestellt hat, ist fast vorbei. In einer Minute [kehrt das Display zum Hauskonto zurück](#returned-after-break), oder es meldet sich ab, wenn es keins gibt.
+
+**Was zu tun ist:** Tippe auf **Ich bin noch da** oder irgendwo auf die Seite, oder drücke eine Taste. Du spielst weiter, und die Pause beginnt von vorn. Ist die Minute vorbei, bleibt deine Sitzung geparkt, und ein Tipp auf deine Kachel holt dich zurück.
+
 ### Das Display hat von selbst zu einem anderen Spieler gewechselt {#returned-after-break}
 
-Der [Modus für Verein und Kneipe](shared-display.md#venue-mode) kann das Display nach einer Pause ohne Tippen, Klicken oder Taste auf der Autodarts-Seite zu einem Hauskonto zurückbringen oder abmelden, damit die nächsten Spiele nicht für den Spieler zählen, der gegangen ist. Ein Match unterbricht er nie: Die Pause beginnt erst, wenn es zu Ende ist. Eine Lobby, die auf Spieler wartet, hält das Display dreimal so lang wie die Pause. Der Spieler davor behält seine Sitzung geparkt, ein Tipp holt ihn zurück. **Einstellungen** → **Für Verein und Kneipe** → **Zurück nach einer Pause** legt fest, wie lang die Pause ist, oder schaltet es aus.
+Der [Modus für Verein und Kneipe](shared-display.md#venue-mode) kann das Display nach einer Pause ohne Tippen, Klicken oder Taste auf der Autodarts-Seite zu einem Hauskonto zurückbringen oder abmelden, damit die nächsten Spiele nicht für den Spieler zählen, der gegangen ist. Ein Match unterbricht er nie: Die Pause beginnt erst, wenn es zu Ende ist. Eine Lobby, die auf Spieler wartet, hält das Display dreimal so lang wie die Pause. Eine Minute vorher [fragt die Seite, ob noch jemand da ist](#still-here). Der Spieler davor behält seine Sitzung geparkt, ein Tipp holt ihn zurück. **Einstellungen** → **Für Verein und Kneipe** → **Zurück nach einer Pause** legt fest, wie lang die Pause ist, oder schaltet es aus.
 
 ### Das Konto eines Gastes ist weg {#guest-left}
 

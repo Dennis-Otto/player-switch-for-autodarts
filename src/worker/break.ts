@@ -1,18 +1,23 @@
 /**
  * The return of the venue mode after a break: the time of the last input at the display,
  * and the look, once a minute, whether the break is over. `venue.ts` decides that and
- * where the display returns to; this file asks the browser and makes the change.
+ * where the display returns to; this file asks the browser, has the Autodarts tabs say a
+ * minute before that the display returns, and makes the change.
  */
+
+import type { ReturnNotice } from "../messages.ts";
 import { lobbyOf, mustConfirm } from "../page.ts";
 import { leaveDisplay, readView, switchTo, syncFromPage } from "../switch.ts";
 import { NoPageError } from "../tabs.ts";
 import {
   ACTIVITY_KEY,
   idleTick,
+  NOTICE_KEY,
   parseActivity,
   returnsAfterBreak,
   type Venue,
 } from "../venue.ts";
+import { tellPage } from "./button.ts";
 import type { Context } from "./context.ts";
 
 /** The look, once a minute while the venue mode returns the display, whether a break is over. */
@@ -20,7 +25,10 @@ export const IDLE_ALARM = "venue-idle";
 
 /** The return of the display after a break. */
 export interface BreakReturn {
-  /** Notes an input at the display, from which the break of the venue mode counts. */
+  /**
+   * Notes an input at the display, from which the break of the venue mode counts, and
+   * takes back the notice that the display returns.
+   */
   noteActivity(): Promise<void>;
   /**
    * Turns the look on while the venue mode returns the display, as an alarm, which also
@@ -49,6 +57,15 @@ export function createBreakReturn(context: Context): BreakReturn {
     };
   }
 
+  /** Has every Autodarts tab say that the display returns in a minute, or take it back. */
+  async function tellNotice(notice: ReturnNotice | null): Promise<void> {
+    for (const { id } of await playTabs()) {
+      if (typeof id === "number") {
+        tellPage(context, id, { type: "page", action: "returning", notice });
+      }
+    }
+  }
+
   // The look that is on its way, so that two alarms close together share one.
   let returning: Promise<void> | null = null;
 
@@ -58,7 +75,8 @@ export function createBreakReturn(context: Context): BreakReturn {
    * accounts, and a match that runs in any Autodarts tab counts as input, so the return
    * never ends one; a lobby in any Autodarts tab stretches the break. A switch or a
    * sign-out parks the session of the player before. With no Autodarts tab open there
-   * is nothing to return; a house account that Autodarts can't reach now is tried again
+   * is nothing to return. A minute before, the Autodarts tabs say so, and an input at the
+   * display takes that back (`noteActivity`). A house account that Autodarts can't reach now is tried again
    * at the next look, as is a sign-out while Autodarts can't say whose the session in
    * the page is, and one that has to sign in again signs the page out then.
    *
@@ -79,18 +97,28 @@ export function createBreakReturn(context: Context): BreakReturn {
         const use = await displayInUse();
         // The last input comes last: the accounts wait for their turn, behind a renewal for
         // up to 20 seconds, and a player who taps meanwhile must not be sent away.
-        const stored = await api.storage.session.get([ACTIVITY_KEY]);
+        const stored = await api.storage.session.get([
+          ACTIVITY_KEY,
+          NOTICE_KEY,
+        ]);
         const before = parseActivity(stored[ACTIVITY_KEY]);
         const { step, lastActivity } = idleTick({
           venue,
           profiles: view.profiles,
           unsaved: view.unsaved,
           lastActivity: before,
+          noticedAt: parseActivity(stored[NOTICE_KEY]),
           now: platform.now(),
           ...use,
         });
         if (lastActivity !== before) {
           await api.storage.session.set({ [ACTIVITY_KEY]: lastActivity });
+        }
+        if (step.kind === "notice") {
+          const house = view.profiles.find(({ id }) => id === step.house);
+          await api.storage.session.set({ [NOTICE_KEY]: platform.now() });
+          await tellNotice({ house: house?.name ?? null });
+          return;
         }
         if (step.kind !== "switch" && step.kind !== "signout") {
           return;
@@ -120,8 +148,16 @@ export function createBreakReturn(context: Context): BreakReturn {
   }
 
   return {
-    noteActivity: () =>
-      api.storage.session.set({ [ACTIVITY_KEY]: platform.now() }),
+    async noteActivity() {
+      const stored = await api.storage.session.get([NOTICE_KEY]);
+      await api.storage.session.set({
+        [ACTIVITY_KEY]: platform.now(),
+        [NOTICE_KEY]: null,
+      });
+      if (parseActivity(stored[NOTICE_KEY]) !== null) {
+        await tellNotice(null);
+      }
+    },
     async syncAlarm(venue) {
       if (!returnsAfterBreak(venue)) {
         await api.alarms.clear(IDLE_ALARM);

@@ -94,7 +94,7 @@ The [guide for a shared display](shared-display.md) sets it all up: kiosk mode, 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/switcher.dark.png">
-  <img src="images/switcher.png" alt="The switcher over a match on a board display: the players in large tiles with the keys 1 to 4, Mia Keller playing, with Manage accounts, Add account and a button that closes it.">
+  <img src="images/switcher.png" alt="The switcher over a match on a board display: the players in large tiles with the keys 1 to 4, Mia Keller playing, with Manage accounts, Who's next?, Add account and a button that closes it.">
 </picture>
 
 <picture>
@@ -110,6 +110,7 @@ Autodarts counts a match for each account that sits in its lobby, while the page
 - **Only on a lobby:** the tiles offer it only while the Autodarts tab shows a lobby, so a running match is never touched.
 - **Join again:** the extension doesn't watch the lobby, so a tile goes on saying **In the lobby** after the host took that player out. **Join again** below it seats them once more, and changes nothing for a player who still sits there ([help](help.md#join-lobby)).
 - **The same players again:** the next lobby names those of the last one above the tiles, and **Seat all again** seats them all with one tap ([help](help.md#two-players)).
+- **More players than seats:** they [line up](help.md#who-is-next) with a tap on **Who's next?**, and one tap brings the next one on or seats them in the lobby. The line goes round by itself.
 - **Private:** the extension seats the player with the session that it keeps parked for them, which never reaches the page ([decision 0016](decisions/0016-join-a-lobby-with-a-parked-session.md)).
 
 <picture>

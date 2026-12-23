@@ -10,10 +10,14 @@ import {
   filterTiles,
   groupToSeat,
   keptManagerPin,
+  LINE_FROM,
+  linedUpText,
   lockedText,
   matchQuestion,
   mustUnlock,
   namesOf,
+  nextUp,
+  offersLine,
   pinQuestion,
   problemOf,
   questionOf,
@@ -67,6 +71,7 @@ const VIEW: PlayersView = {
   updateHint: false,
   lobby: null,
   signIn: false,
+  line: { waiting: [], on: [] },
 };
 
 test("the status line names each problem, and says nothing once a request went through", () => {
@@ -433,6 +438,7 @@ test("a tile shows the key of the first nine, the chip of the player and the hea
   assert.deepEqual(tileOf(ada, 0, options), {
     key: "1",
     chip: null,
+    inLine: null,
     join: null,
     fill: null,
     signInNow: null,
@@ -735,7 +741,7 @@ test("a new lobby offers to seat the players of the one before again, those who 
   const profiles = [player("a", { active: true }), player("b"), player("c")];
   const lobby = { seated: [], group: ["c", "a", "b", "gone"] };
   const ids = (view: Partial<PlayersView>) =>
-    groupToSeat({ profiles, lobby, ...view }).map(({ id }) => id);
+    groupToSeat({ ...VIEW, profiles, lobby, ...view }).map(({ id }) => id);
 
   // In the order of the tiles, without the player on the page and an account that is gone.
   assert.deepEqual(ids({}), ["b", "c"]);
@@ -747,6 +753,9 @@ test("a new lobby offers to seat the players of the one before again, those who 
   );
   assert.deepEqual(ids({ lobby: { seated: [], group: [] } }), []);
   assert.deepEqual(ids({ lobby: null }), []);
+  // Someone waits for the board: the next of them takes the seat, not the same group.
+  assert.deepEqual(ids({ line: { waiting: ["c"], on: ["a"] } }), []);
+  assert.deepEqual(ids({ line: { waiting: [], on: ["a"] } }), ["b", "c"]);
 
   assert.equal(namesOf([{ name: "Bob" }, { name: "Cy" }], "en"), "Bob and Cy");
   assert.equal(namesOf([{ name: "Bob" }, { name: "Cy" }], "de"), "Bob und Cy");
@@ -785,4 +794,91 @@ test("Manage accounts says when an account last played, except for the one that 
   assert.equal(tileOf(played, 0, options).played, "lastPlayed: 3 days ago");
   assert.equal(tileOf({ ...played, active: true }, 0, options).played, null);
   assert.equal(tileOf(ada, 0, options).played, null);
+});
+
+test("the next player of the line is the first who isn't at the board, with those behind them in their order", () => {
+  const player = (id: string, change: Partial<PlayerView> = {}) => ({
+    ...ada,
+    id,
+    name: id.toUpperCase(),
+    ...change,
+  });
+  const profiles = [
+    player("a", { active: true }),
+    player("b"),
+    player("c", { needsSignIn: true }),
+    player("d"),
+  ];
+  const up = (view: Partial<PlayersView>) => {
+    const found = nextUp({ ...VIEW, profiles, ...view });
+    return found && [found.next.id, found.behind.map(({ id }) => id)];
+  };
+  const waiting = (...ids: string[]) => ({ waiting: ids, on: ["a"] });
+
+  assert.equal(up({}), null);
+  assert.deepEqual(up({ line: waiting("d") }), ["d", []]);
+  // In the order of the line, not of the tiles; one who has to sign in again keeps the place.
+  assert.deepEqual(up({ line: waiting("d", "c", "b") }), ["d", ["c", "b"]]);
+  assert.deepEqual(up({ line: waiting("c", "b") }), ["c", ["b"]]);
+  // Ada looks at her statistics: she is there already.
+  assert.deepEqual(up({ line: waiting("a", "b", "d") }), ["b", ["d"]]);
+  assert.equal(up({ line: waiting("a") }), null);
+  // Who sits in the lobby of the page is there as well.
+  const lobby = { seated: ["b"], group: [] };
+  assert.deepEqual(up({ lobby, line: waiting("b", "d") }), ["d", []]);
+});
+
+test("the players can line up from three accounts on, and as long as anyone waits", () => {
+  const offers = (accounts: number, waiting: string[] = []) =>
+    offersLine({
+      profiles: Array.from({ length: accounts }, () => ada),
+      line: { waiting, on: [] },
+    });
+  assert.equal(offers(LINE_FROM - 1), false);
+  assert.equal(offers(LINE_FROM), true);
+  assert.equal(offers(LINE_FROM - 1, ["a"]), true);
+  assert.equal(offers(0), false);
+});
+
+test("while the players line up, a tile shows the place alone and whether it is in the line", () => {
+  const options = {
+    numbered: false,
+    now: NOW,
+    language: "en",
+    t,
+    line: { waiting: ["x", "a"], on: ["b"] },
+  };
+  const place = { text: "linePlace: 2", kind: "line" };
+  const chipOf = (profile: PlayerView, liningUp?: boolean) => {
+    const { chip, inLine } = tileOf(profile, 0, {
+      ...options,
+      ...(liningUp === undefined ? {} : { liningUp }),
+    });
+    return [chip, inLine];
+  };
+  assert.deepEqual(chipOf(ada), [place, null]);
+  assert.deepEqual(chipOf(ada, true), [place, true]);
+  // What a player has to do comes first, until everyone lines up.
+  const signedOut = { ...ada, needsSignIn: true };
+  assert.deepEqual(chipOf(signedOut), [
+    { text: "needsSignIn", kind: "warn" },
+    null,
+  ]);
+  assert.deepEqual(chipOf(signedOut, true), [place, true]);
+  const absent = { ...ada, id: "c", needsSignIn: true };
+  assert.deepEqual(chipOf(absent, true), [null, false]);
+  // The one who plays is in the line without a place.
+  const playing = { text: "playing", kind: "playing" };
+  assert.deepEqual(chipOf({ ...ada, id: "b", active: true }, true), [
+    playing,
+    true,
+  ]);
+  assert.deepEqual(chipOf({ ...ada, active: true }), [playing, null]);
+});
+
+test("a tap while the players line up is answered with the place of the player", () => {
+  const line = { waiting: ["b", "a"], on: ["c"] };
+  assert.equal(linedUpText(ada, line, t), "lineWaits: Ada, 2");
+  assert.equal(linedUpText({ id: "c", name: "Cy" }, line, t), "lineOn: Cy");
+  assert.equal(linedUpText({ id: "d", name: "Dee" }, line, t), "lineLeft: Dee");
 });

@@ -47,8 +47,9 @@ es aber könnte und die Tokens und Passwörter dort nur verschlüsselt fände
   Pause und das Hauskonto, welche Konten die von Gästen sind, und nach wie vielen Tagen
   ohne Spiel sie gehen. Solange der Browser läuft, und nur solange die Rückkehr
   nach einer Pause an ist, auch die Zeit des letzten Tippens, Klickens, Scrollens oder Tastendrucks
-  auf der Autodarts-Seite: nie wo oder was es war. Der Browser vergisst diese Zeit,
-  und die Zahl der falschen PINs, wenn er schließt.
+  auf der Autodarts-Seite, nie wo oder was es war, und seit wann die Seite sagt, dass das
+  Display zurückkehrt. Der Browser vergisst beides, und die Zahl der falschen PINs, wenn
+  er schließt.
 - **Mit wem die Boards jedes gespeicherten Kontos geteilt sind,** wie Autodarts
   zuletzt für dieses Konto geantwortet hat: die ID jedes Boards, das ihm gehört oder
   mit ihm geteilt ist, die ID seines Besitzers und die IDs der Konten, mit denen der
@@ -60,6 +61,10 @@ es aber könnte und die Tokens und Passwörter dort nur verschlüsselt fände
   jede gesetzt hat, und dessen, das dabei auf der Seite spielte, damit ihre Kacheln „In
   der Lobby“ zeigen und die nächste Lobby anbietet, sie wieder hineinzusetzen. Kein Token und kein
   Name; der Browser vergisst es, wenn er schließt.
+- **Wer auf das Board wartet,** sobald sich die Spieler anstellen und solange der Browser
+  läuft: die IDs der gespeicherten Konten in der Reihe, in ihrer Reihenfolge, und derer,
+  die zuletzt drankamen. Kein Token und kein Name; es endet nach acht Stunden ohne
+  Änderung, und der Browser vergisst es, wenn er schließt.
 - **Die Zeit der letzten Erneuerung**, und ob Autodarts dabei alle Konten abgewiesen
   hat, damit die Erweiterung nachholen kann, was sie verpasst hat, während der
   Computer aus war, und dir sagen kann, wann sie vielleicht ein Update braucht.

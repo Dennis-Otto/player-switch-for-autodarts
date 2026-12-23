@@ -1,5 +1,10 @@
 /* The switcher in the Autodarts page: the look of the popup, in large tiles for a
-   touch screen, on a panel over the dimmed page. */
+   touch screen, on a panel over the dimmed page.
+
+   A display at a board is read from two metres away and hit with a hurried finger, so
+   everything here grows with the shorter side of the screen (vmin), from the size of a
+   phone up to that of a television. `--fit` takes that growth back while many players are
+   saved, so that more of them fit without scrolling. */
 @import url("popup.css");
 
 html {
@@ -8,6 +13,11 @@ html {
 }
 
 body {
+  --fit: 1;
+  --text: clamp(15px, 2.1vmin, 28px);
+  --small: clamp(13px, 1.7vmin, 22px);
+  --gap: clamp(14px, 2vmin, 28px);
+  --target: clamp(52px, 7.4vmin, 96px);
   display: grid;
   place-items: center;
   width: auto;
@@ -18,11 +28,20 @@ body {
   font-size: 16px;
 }
 
+body:has(#profiles > :nth-child(7)),
+body:has(#next:not([hidden])):has(#profiles > :nth-child(5)) {
+  --fit: 0.78;
+}
+
+body:has(#next:not([hidden])):has(#profiles > :nth-child(7)) {
+  --fit: 0.66;
+}
+
 .panel {
-  width: min(880px, 100%);
+  width: min(max(880px, 88vw), 1720px, 100%);
   max-height: calc(100dvh - 48px);
   overflow: auto;
-  padding: 24px;
+  padding: clamp(20px, 3vmin, 44px);
   border-radius: 22px;
   background: var(--bg);
   box-shadow: 0 24px 64px rgb(0 0 0 / 0.35);
@@ -30,11 +49,11 @@ body {
 
 header {
   align-items: center;
-  margin-bottom: 18px;
+  margin-bottom: var(--gap);
 }
 
 h1 {
-  font-size: 24px;
+  font-size: clamp(24px, 3.8vmin, 48px);
 }
 
 .header-actions {
@@ -44,20 +63,26 @@ h1 {
 }
 
 .link {
-  font-size: 15px;
+  font-size: var(--text);
   padding: 8px;
 }
 
 .close {
   display: grid;
+  flex: none;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: var(--target);
+  height: var(--target);
   border: 1px solid var(--line);
   border-radius: 50%;
   background: var(--card);
   color: var(--fg);
   cursor: pointer;
+}
+
+.close svg {
+  width: 45%;
+  height: 45%;
 }
 
 .close:hover {
@@ -67,14 +92,33 @@ h1 {
 
 #status,
 #problem {
-  font-size: 15px;
+  font-size: var(--text);
 }
 
 /* As many tiles in a row as fit; a row of fewer accounts than fit shares its width
    among them, so the texts of a tile have the free width of the panel, too. */
 #profiles {
-  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(clamp(144px, 25vmin * var(--fit), 340px), 100%), 1fr)
+    );
+  gap: var(--gap);
+}
+
+/* Up to eight players make two even rows on a screen across, rather than a full one and a
+   rest; from nine on, as many fit in a row as their names allow. */
+@media (min-width: 900px) and (orientation: landscape) {
+  #profiles:has(> :nth-child(5)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #profiles:has(> :nth-child(7)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  #profiles:has(> :nth-child(9)) {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  }
 }
 
 .profile {
@@ -89,18 +133,19 @@ h1 {
   justify-content: flex-start;
   gap: 10px;
   min-height: 190px;
-  padding: 22px 14px 18px;
+  padding: clamp(18px, 2.6vmin * var(--fit), 36px) 14px
+    clamp(16px, 2.2vmin * var(--fit), 30px);
   text-align: center;
   touch-action: manipulation;
 }
 
 .avatar {
-  width: 84px;
-  height: 84px;
+  width: clamp(72px, 13vmin * var(--fit), 180px);
+  height: clamp(72px, 13vmin * var(--fit), 180px);
 }
 
 .avatar.initial {
-  font-size: 34px;
+  font-size: clamp(30px, 5.4vmin * var(--fit), 76px);
 }
 
 .names {
@@ -111,16 +156,18 @@ h1 {
 
 .name {
   max-width: 100%;
-  font-size: 18px;
+  font-size: clamp(18px, 3.3vmin * var(--fit), 44px);
+  line-height: 1.25;
 }
 
 .username {
   max-width: 100%;
-  font-size: 13px;
+  font-size: var(--small);
 }
 
-.chip {
-  font-size: 12px;
+.chip,
+.pin-mark {
+  font-size: var(--small);
 }
 
 .key {
@@ -135,7 +182,7 @@ h1 {
   background: var(--bg);
   color: var(--muted);
   font:
-    600 13px / 1.4 ui-monospace,
+    600 var(--small) / 1.4 ui-monospace,
     "Cascadia Mono",
     "Segoe UI Mono",
     monospace;
@@ -145,8 +192,8 @@ h1 {
 .join,
 .sign-in,
 .own {
-  min-height: 52px;
-  font-size: 15px;
+  min-height: var(--target);
+  font-size: var(--text);
   touch-action: manipulation;
 }
 
@@ -164,27 +211,77 @@ input {
 }
 
 .primary {
-  padding: 12px 18px;
-  font-size: 16px;
+  min-height: var(--target);
+  padding: 12px 22px;
+  border-radius: 14px;
+  font-size: var(--text);
+}
+
+.form-actions .primary {
+  min-height: 52px;
+}
+
+.ghosts,
+.line-actions {
+  margin-top: var(--gap);
+  gap: var(--gap);
 }
 
 .ghost {
-  margin-top: 16px;
-  padding: 16px;
-  font-size: 16px;
+  flex-basis: 40%;
+  min-height: var(--target);
+  padding: 12px;
+  font-size: var(--text);
 }
 
 #unsaved {
   margin-top: 16px;
 }
 
-.waiting {
-  font-size: 15px;
+.waiting,
+.notice {
+  font-size: var(--text);
 }
 
 #group p,
 #unsaved p {
-  font-size: 15px;
+  font-size: var(--text);
+}
+
+/* Who is next at the board, readable from there: the name beside its button, and those
+   behind it on a line below. */
+#next {
+  margin-bottom: var(--gap);
+  padding: clamp(14px, 2vmin, 28px) clamp(18px, 2.6vmin, 36px);
+  border-radius: 18px;
+}
+
+#next #next-who {
+  flex: 1 1 10em;
+}
+
+#next-label,
+#next-behind {
+  font-size: var(--text);
+}
+
+#next-name {
+  font-size: clamp(22px, 4.2vmin, 56px);
+  line-height: 1.2;
+}
+
+.next-actions {
+  flex: 0 1 auto;
+  margin-top: 0;
+}
+
+.next-actions .primary {
+  min-width: 9em;
+}
+
+/* Below the name and its button, side by side or not. */
+#next-behind {
+  order: 1;
 }
 
 /* The foot of the panel: the hint of the keys and, quiet beside it, the version of
@@ -199,6 +296,10 @@ input {
   text-align: center;
 }
 
+.foot .hint {
+  font-size: clamp(12px, 1.5vmin, 18px);
+}
+
 /* Opened with a tap or a click, the focus that the switcher gives the first tile shows
    no ring until a key is pressed (pages/switcher.ts): on the tile of the player who
    plays, it would be a second frame inside theirs. */
@@ -206,7 +307,7 @@ body.by-pointer .tile:focus-visible {
   outline: none;
 }
 
-/* A low screen, such as a tablet across: smaller tiles, so more of them fit. */
+/* A low screen, such as a phone across: smaller tiles, so more of them fit. */
 @media (max-height: 600px) {
   body {
     padding-top: 12px;
@@ -216,10 +317,6 @@ body.by-pointer .tile:focus-visible {
   .panel {
     max-height: calc(100dvh - 24px);
     padding: 18px;
-  }
-
-  #profiles {
-    grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
   }
 
   .tile {
@@ -242,17 +339,18 @@ body.by-pointer .tile:focus-visible {
 }
 
 dialog.confirm {
-  max-width: 440px;
-  padding: 24px;
+  max-width: min(100% - 32px, clamp(440px, 60vmin, 720px));
+  padding: clamp(24px, 3vmin, 40px);
+  font-size: var(--text);
 }
 
 dialog.confirm h2 {
-  font-size: 20px;
+  font-size: clamp(20px, 2.8vmin, 36px);
 }
 
 /* The number pad of a PIN, for fingers at a board. */
 .pad-key,
 .pad-ok {
-  min-height: 64px;
-  font-size: 24px;
+  min-height: clamp(64px, 8.5vmin, 104px);
+  font-size: clamp(24px, 3.4vmin, 42px);
 }

@@ -257,6 +257,50 @@
     "message": "$NAMES$ zitten nu in de lobby, en de wedstrijd telt voor hun eigen accounts.",
     "placeholders": { "names": { "content": "$1" } }
   },
+  "upNext": {
+    "message": "Hierna"
+  },
+  "nextBehind": {
+    "message": "Daarna $NAMES$",
+    "placeholders": { "names": { "content": "$1" } }
+  },
+  "playNow": {
+    "message": "Nu spelen"
+  },
+  "later": {
+    "message": "Later"
+  },
+  "lineTitle": {
+    "message": "Wie is er aan de beurt?"
+  },
+  "lineHint": {
+    "message": "Tik één voor één aan wie op het bord wacht. Een tweede tik haalt iemand er weer uit."
+  },
+  "lineDone": {
+    "message": "Klaar"
+  },
+  "lineEmpty": {
+    "message": "Rij leegmaken"
+  },
+  "linePlace": {
+    "message": "Wacht: $PLACE$",
+    "placeholders": { "place": { "content": "$1" } }
+  },
+  "lineWaits": {
+    "message": "$NAME$ wacht op plaats $PLACE$.",
+    "placeholders": {
+      "name": { "content": "$1" },
+      "place": { "content": "$2" }
+    }
+  },
+  "lineOn": {
+    "message": "$NAME$ speelt nu en sluit daarna achteraan aan.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "lineLeft": {
+    "message": "$NAME$ staat niet meer in de rij.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
   "fillSignIn": {
     "message": "Inloggegevens invullen"
   },
@@ -691,7 +735,20 @@
     "message": "Niemand: afmelden"
   },
   "idleHint": {
-    "message": "Een pauze is de tijd zonder tik, klik of toets op de Autodarts-pagina. Een wedstrijd wordt nooit onderbroken: de pauze begint pas als hij voorbij is. Een lobby die op spelers wacht, houdt het scherm drie keer zo lang vast. De vorige speler houdt zijn sessie geparkeerd, dus één tik brengt hem terug."
+    "message": "Een pauze is de tijd zonder tik, klik of toets op de Autodarts-pagina. Een wedstrijd wordt nooit onderbroken: de pauze begint pas als hij voorbij is. Een lobby die op spelers wacht, houdt het scherm drie keer zo lang vast. Een minuut voordat ze voorbij is, vraagt de pagina of er nog iemand is. De vorige speler houdt zijn sessie geparkeerd, dus één tik brengt hem terug."
+  },
+  "returnQuestion": {
+    "message": "Is er nog iemand?"
+  },
+  "returnTo": {
+    "message": "Over een minuut gaat dit scherm terug naar $NAME$.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "returnSignOut": {
+    "message": "Over een minuut meldt dit scherm zich af."
+  },
+  "stillHere": {
+    "message": "Ik ben er nog"
   },
   "guestsHeading": {
     "message": "Accounts van gasten"

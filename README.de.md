@@ -45,7 +45,7 @@ Ihr könntet euch auch für jeden Spieler ab- und wieder anmelden, jedem ein Chr
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/switcher.de.dark.png">
-  <img src="docs/images/switcher.de.png" alt="Der Wechsler über einem Match am Board-Display: die Spieler in großen Kacheln mit den Tasten 1 bis 4, Mia Keller spielt, dazu Konten verwalten, Konto hinzufügen und ein Knopf zum Schließen.">
+  <img src="docs/images/switcher.de.png" alt="Der Wechsler über einem Match am Board-Display: die Spieler in großen Kacheln mit den Tasten 1 bis 4, Mia Keller spielt, dazu Konten verwalten, Wer ist dran?, Konto hinzufügen und ein Knopf zum Schließen.">
 </picture>
 
 ## Schnellstart
@@ -127,7 +127,8 @@ Das Symbol sagt dir, was offen ist: ein `+` für jemanden, der angemeldet, aber 
 Im Vollbild oder im Kiosk-Modus tippst du auf den runden Knopf in der Ecke der Autodarts-Seite. Er zeigt die Spieler über der Seite, mit allem, was das Popup kann.
 
 - **Mit der Tastatur:** <kbd>Alt</kbd>+<kbd>Umschalt</kbd>+<kbd>O</kbd> öffnet und schließt die Spieler, <kbd>1</kbd> bis <kbd>9</kbd> wählen einen, und <kbd>Esc</kbd> schließt. <kbd>Alt</kbd>+<kbd>Umschalt</kbd>+<kbd>P</kbd> öffnet das Popup.
-- **Mit vielen Spielern:** Ab neun Konten tippst du einfach einen Namen, um einen Spieler zu finden.
+- **Ein Abend mit vielen Spielern:** **Wer ist dran?** stellt sie mit einem Tipp auf jede Kachel an, und **Jetzt spielen** holt den nächsten auf die Seite. [Die Reihe läuft von selbst im Kreis.](https://dennis-otto.github.io/player-switch-for-autodarts/de/help.html#who-is-next)
+- **Mit vielen Konten:** Ab neun tippst du einfach einen Namen, um einen Spieler zu finden.
 - **So, wie du es magst:** **Einstellungen** im Popup setzt den Knopf in eine andere Ecke oder blendet ihn aus, ordnet die Kacheln und ändert die Tastenkürzel.
 
 Die [Anleitung für ein gemeinsames Display](https://dennis-otto.github.io/player-switch-for-autodarts/de/shared-display.html) richtet alles darum herum ein: den Kiosk-Modus, den Start mit dem Computer unter Windows und auf einem Raspberry Pi, eine Bildschirmtastatur und die Energieeinstellungen.
@@ -161,7 +162,7 @@ Zu Hause darf jeder auf jede Kachel tippen. Wo nicht jeder jeden kennt, schaltes
 
 - **Eine Manager-PIN** schützt **Konten verwalten** und die Einstellungen.
 - **Eine PIN für jeden Spieler, der eine möchte:** Niemand sonst spielt unter seinem Konto.
-- **Zurück nach einer Pause:** Das Display kehrt zu einem Hauskonto zurück oder meldet sich ab, nie während eines Matches.
+- **Zurück nach einer Pause:** Das Display kehrt zu einem Hauskonto zurück oder meldet sich ab, nie während eines Matches. Eine Minute vorher fragt es, ob noch jemand da ist.
 - **Gäste, die von selbst gehen:** Das Konto eines Gastes verschwindet nach einigen Tagen ohne Spiel, und seine Sitzung bei Autodarts endet.
 
 Eine PIN hält die Leute am Display auf, nicht jemanden, der den Computer benutzen kann.

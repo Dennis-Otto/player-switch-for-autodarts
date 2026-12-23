@@ -61,11 +61,27 @@ const explained = [
   "changePinText",
   "diagnosticsCopied",
   "diagnosticsNotCopied",
+  "returnQuestion",
+  "returnTo",
+  "returnSignOut",
 ];
 
 // Names, labels, buttons, titles and the texts of the welcome page, which the help
 // quotes where it helps but needs not explain.
 const plain = [
+  "upNext",
+  "nextBehind",
+  "playNow",
+  "later",
+  "lineTitle",
+  "lineHint",
+  "lineDone",
+  "lineEmpty",
+  "linePlace",
+  "lineWaits",
+  "lineOn",
+  "lineLeft",
+  "stillHere",
   "signInNow",
   "signInNowAs",
   "signInWaiting",

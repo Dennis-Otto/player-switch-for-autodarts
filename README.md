@@ -45,7 +45,7 @@ You could also sign out and in for every player, give each one a Chrome profile,
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/switcher.dark.png">
-  <img src="docs/images/switcher.png" alt="The switcher over a match on a board display: the players in large tiles with the keys 1 to 4, Mia Keller playing, with Manage accounts, Add account and a button that closes it.">
+  <img src="docs/images/switcher.png" alt="The switcher over a match on a board display: the players in large tiles with the keys 1 to 4, Mia Keller playing, with Manage accounts, Who's next?, Add account and a button that closes it.">
 </picture>
 
 ## Quick start
@@ -127,7 +127,8 @@ The icon tells you what is open: a `+` for someone who is signed in but not save
 In fullscreen or in kiosk mode, tap the round button in the corner of the Autodarts page. It shows the players over the page, with everything that the popup has.
 
 - **With a keyboard:** <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> opens and closes the players, <kbd>1</kbd> to <kbd>9</kbd> pick one, and <kbd>Esc</kbd> closes. <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> opens the popup.
-- **With many players:** from nine accounts, just type a name to find a player.
+- **An evening with many players:** **Who's next?** lines them up with a tap on each tile, and **Play now** brings the next one on. [The line goes round by itself.](https://dennis-otto.github.io/player-switch-for-autodarts/help.html#who-is-next)
+- **With many accounts:** from nine on, just type a name to find a player.
 - **Your way:** **Settings** in the popup moves the button to another corner or hides it, orders the tiles and changes the shortcuts.
 
 The [guide for a shared display](https://dennis-otto.github.io/player-switch-for-autodarts/shared-display.html) sets up everything around it: kiosk mode, the start with the computer on Windows and on a Raspberry Pi, an on-screen keyboard and the power settings.
@@ -161,7 +162,7 @@ At home, everyone may tap every tile. Where not everyone knows everyone, turn on
 
 - **A manager PIN** guards **Manage accounts** and the settings.
 - **A PIN for each player who wants one:** nobody else plays under their account.
-- **A return after a break:** the display goes back to a house account, or signs out, never during a match.
+- **A return after a break:** the display goes back to a house account, or signs out, never during a match. A minute before, it asks whether anyone is still there.
 - **Guests who leave by themselves:** the account of a guest goes after some days without a game, and its session at Autodarts ends.
 
 A PIN stops the people at the display, not someone who can use the computer.

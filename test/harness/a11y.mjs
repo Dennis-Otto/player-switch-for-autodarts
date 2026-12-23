@@ -2,7 +2,7 @@
 // with chrome-stub.js in place of Chrome and its made-up accounts, as the pictures of
 // scripts/screenshots.sh show it (capture.py). axe-core checks the list, "Manage
 // accounts", the form of a remembered password, the question before a removal, an
-// error, the join of a lobby, the fill of the sign-in page of Autodarts, the question
+// error, the join of a lobby, the line at the board, the fill of the sign-in page of Autodarts, the question
 // for a PIN, the own action of the player who plays at a venue display and the options
 // page, in every language and both color schemes, the switcher in the Autodarts page
 // and the welcome page of the install in every language; the page itself checks that
@@ -114,6 +114,7 @@ async function open({
   manager = false,
   lobby = false,
   group = false,
+  line = 0,
   guests = false,
   signin = false,
   long = false,
@@ -139,7 +140,7 @@ async function open({
   const errors = [];
   tab.on("pageerror", (error) => errors.push(error));
   await tab.goto(
-    `${ORIGIN}/extension/${page}.html?lang=${lang}&accounts=${accounts}${pins ? "&pins=1" : ""}${manager ? "&manager=1" : ""}${lobby ? "&lobby=1" : ""}${group ? "&group=1" : ""}${guests ? "&guests=1" : ""}${signin ? "&signin=1" : ""}${long ? "&long=1" : ""}${trouble ? "&trouble=1" : ""}${pointer ? "&by=pointer" : ""}`,
+    `${ORIGIN}/extension/${page}.html?lang=${lang}&accounts=${accounts}${pins ? "&pins=1" : ""}${manager ? "&manager=1" : ""}${lobby ? "&lobby=1" : ""}${group ? "&group=1" : ""}${line ? `&line=${line}` : ""}${guests ? "&guests=1" : ""}${signin ? "&signin=1" : ""}${long ? "&long=1" : ""}${trouble ? "&trouble=1" : ""}${pointer ? "&by=pointer" : ""}`,
   );
   // The options page draws its accounts also while a manager PIN keeps them hidden,
   // and the welcome page has its texts once its script has run, before the load.
@@ -666,6 +667,160 @@ suite("a new lobby after the one before", { skip: browser === null }, () => {
     await press(page, "Escape");
     assert.equal(await page.locator(".chip.lobby").count(), 0);
     assert.equal(await page.isVisible("#join-group"), true);
+    await page.context().close();
+  });
+});
+
+suite("the line at the board", { skip: browser === null }, () => {
+  test("the next player and the tiles that line up, in every language and both color schemes", async () => {
+    for (const [lang, scheme] of LOOKS) {
+      for (const page of ["popup", "switcher"]) {
+        const view = `${page}, ${lang}, ${scheme}`;
+        const tab = await open({ page, lang, scheme, accounts: 4, line: 2 });
+        assert.equal(await tab.isVisible("#next"), true);
+        await check(tab, `who is next, ${view}`);
+        await tab.click("#line");
+        await settle(tab);
+        assert.equal(await tab.isVisible("#next"), false);
+        await check(tab, `the players line up, ${view}`);
+        await tab.click(tile("samortiz"));
+        await settle(tab);
+        assert.equal(
+          await tab.getAttribute(tile("samortiz"), "aria-pressed"),
+          "true",
+        );
+        await check(tab, `one more in the line, ${view}`);
+        assert.deepEqual(tab.errors, []);
+        await tab.context().close();
+      }
+    }
+  });
+
+  test("a long name that is next is whole, on a small and on a large screen", async () => {
+    for (const lang of LANGUAGES) {
+      const page = await open({
+        page: "switcher",
+        lang,
+        accounts: 4,
+        line: 3,
+        long: true,
+      });
+      await page.click("#later");
+      await settle(page);
+      await page.click("#later");
+      await settle(page);
+      assert.match(await page.textContent("#next-name"), /^Maximiliane/);
+      for (const [width, height] of [
+        [320, 640],
+        [800, 480],
+        [1280, 800],
+        [1080, 1920],
+        [3840, 2160],
+      ]) {
+        await page.setViewportSize({ width, height });
+        await settle(page);
+        await whole(page, `who is next, ${lang}, ${width}x${height}`);
+      }
+      await page.context().close();
+    }
+  });
+
+  test("with the keyboard alone, the players line up and the next one comes on", async () => {
+    const page = await open({ accounts: 4 });
+    // Nobody waits yet, so nothing stands above the tiles.
+    assert.equal(await page.isVisible("#next"), false);
+    await tabTo(page, "#line");
+    await press(page, "Enter");
+    assert.equal(await page.textContent("h1"), "Who's next?");
+    assert.equal(await focused(page), "demo-miakeller .tile");
+    assert.equal(await page.isVisible("#empty-line"), false);
+
+    await tabTo(page, tile("lenavogt"));
+    await press(page, "Enter");
+    assert.equal(await focused(page), "demo-lenavogt .tile");
+    assert.equal(
+      await page.textContent("#status"),
+      "Lena Vogt waits, at place 1.",
+    );
+    // A key of the number of a tile works here as well.
+    await press(page, "2");
+    assert.equal(
+      await page.textContent("#status"),
+      "Jonas Berg waits, at place 2.",
+    );
+    await press(page, "Enter");
+    assert.equal(
+      await page.textContent("#status"),
+      "Jonas Berg is no longer in the line.",
+    );
+    await press(page, "Enter");
+
+    await tabTo(page, "#line-done");
+    await press(page, "Enter");
+    assert.equal(await page.textContent("h1"), "Who's playing?");
+    assert.equal(await page.textContent("#status"), "");
+    assert.equal(await focused(page), "#play-next");
+    assert.equal(await page.textContent("#next-name"), "Lena Vogt");
+    assert.equal(await page.textContent("#next-behind"), "Then Jonas Berg");
+
+    // Lena isn't there: Jonas plays, and the line goes on.
+    await tabTo(page, "#later");
+    await press(page, "Enter");
+    assert.equal(await page.textContent("#next-name"), "Jonas Berg");
+    await tabTo(page, "#play-next", true);
+    await press(page, "Enter");
+    assert.equal(
+      await page.getAttribute(tile("jonasberg"), "aria-current"),
+      "true",
+    );
+    assert.equal(await page.textContent("#next-name"), "Lena Vogt");
+    // Nobody waits behind her, so she can't step back.
+    assert.equal(await page.isVisible("#later"), false);
+    await page.context().close();
+  });
+
+  test("Empty the line and too few players leave no trace of it", async () => {
+    const page = await open({ accounts: 3, line: 2 });
+    await page.click("#line");
+    await page.click("#empty-line");
+    await settle(page);
+    assert.equal(await page.locator(".in-line").count(), 0);
+    assert.equal(await page.isVisible("#empty-line"), false);
+    await page.click("#line-done");
+    assert.equal(await page.isVisible("#next"), false);
+    assert.equal(await focused(page), "#line");
+    await page.context().close();
+
+    const two = await open({ accounts: 2 });
+    assert.equal(await two.isVisible("#line"), false);
+    await two.context().close();
+  });
+
+  test("on a lobby, the next player joins it", async () => {
+    const page = await open({ accounts: 4, line: 2, lobby: true, group: true });
+    // The next in line takes the seat, not the group of the lobby before.
+    assert.equal(await page.isVisible("#group"), false);
+    assert.equal(await page.textContent("#play-next"), "Join the lobby");
+    await page.click("#play-next");
+    await settle(page);
+    assert.equal(
+      await page.isVisible(control("jonasberg", ".chip.lobby")),
+      true,
+    );
+    assert.equal(await page.textContent("#next-name"), "Lena Vogt");
+    await page.context().close();
+  });
+
+  test("the tile of the player who comes on stands out until the worker answers", async () => {
+    const page = await open({ page: "switcher", accounts: 4, line: 1 });
+    await page.evaluate(() => window.harness.hold());
+    await page.click("#play-next");
+    const coming = '[data-id="demo-jonasberg"].pending';
+    await page.waitForSelector(coming);
+    assert.equal(await page.locator(".pending").count(), 1);
+    await page.evaluate(() => window.harness.release());
+    await settle(page);
+    assert.equal(await page.locator(".pending").count(), 0);
     await page.context().close();
   });
 });
