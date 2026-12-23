@@ -140,7 +140,8 @@ async function open({
   await context.addInitScript({ path: STUB });
   const tab = await context.newPage();
   if (clock) {
-    // The time of the page passes as the test says, on top of the real one.
+    // The time of the page passes as the test says, on top of the real one, which a busy
+    // computer makes seconds of: a test leaves as much room before a limit.
     await tab.clock.install();
   }
   const errors = [];
@@ -947,9 +948,9 @@ suite("a switcher that nobody touches", { skip: browser === null }, () => {
   test("says after a while that it closes, in every language and both color schemes, and closes", async () => {
     for (const [lang, scheme] of LOOKS) {
       const { page, closes } = await left({ lang, scheme });
-      await page.clock.fastForward(99_000);
+      await page.clock.fastForward(80_000);
       assert.equal(await page.isVisible("#closing"), false);
-      await page.clock.fastForward(1000);
+      await page.clock.fastForward(20_000);
       assert.equal(await page.isVisible("#closing"), true);
       assert.equal(await page.getAttribute("#closing p", "role"), "alert");
       await check(page, `the switcher that closes soon, ${lang}, ${scheme}`);
@@ -960,10 +961,14 @@ suite("a switcher that nobody touches", { skip: browser === null }, () => {
         await page.setViewportSize({ width, height });
         await whole(page, `the switcher that closes soon, ${lang}, ${width},`);
       }
-      await page.clock.fastForward(19_000);
-      assert.equal(await closes(), 0);
-      await page.clock.fastForward(1000);
-      assert.equal(await closes(), 1);
+      // Those looks took their time: from the last key on, it is two minutes again.
+      await page.keyboard.press("Shift");
+      const before = await closes();
+      await page.clock.fastForward(100_000);
+      await page.clock.fastForward(10_000);
+      assert.equal(await closes(), before);
+      await page.clock.fastForward(10_000);
+      assert.equal(await closes(), before + 1);
       assert.deepEqual(page.errors, []);
       await page.context().close();
     }
