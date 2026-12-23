@@ -745,6 +745,18 @@ export function showsEmpty(
 }
 
 /**
+ * What the players say below their heading when they opened by themselves, to ask who plays:
+ * how the one who plays goes on, or null while none of the saved accounts does.
+ */
+export function stayText(
+  { profiles }: Pick<PlayersView, "profiles">,
+  t: Translate,
+): string | null {
+  const playing = profiles.find(({ active }) => active);
+  return playing === undefined ? null : t("stillYou", playing.name);
+}
+
+/**
  * Whether the popup says, on the sign-in page of Autodarts, that it fills in that page
  * only with a remembered password: while accounts are saved and none remembers one, so
  * no tile offers "Fill in sign-in".

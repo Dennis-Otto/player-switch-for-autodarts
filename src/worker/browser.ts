@@ -87,7 +87,11 @@ export interface ChromeApi {
     create(properties: { url: string; active?: boolean }): Promise<BrowserTab>;
     update(tabId: number, properties: { active: boolean }): Promise<unknown>;
     readonly onUpdated: BrowserEvent<
-      (tabId: number, change: { status?: string }, tab: BrowserTab) => void
+      (
+        tabId: number,
+        change: { status?: string; url?: string },
+        tab: BrowserTab,
+      ) => void
     >;
     readonly onRemoved: BrowserEvent<() => void>;
   };

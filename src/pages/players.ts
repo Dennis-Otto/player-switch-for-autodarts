@@ -19,7 +19,7 @@
  * PIN, or to remove it with that PIN, without the manager (decision 0018).
  */
 import type { PlayersView } from "../messages.ts";
-import { showsEmpty, showsFillHint } from "../popup-model.ts";
+import { showsEmpty, showsFillHint, stayText } from "../popup-model.ts";
 import { find, t, translate } from "./dom.ts";
 import { language } from "./language.ts";
 import { mountList, type PlayersList } from "./list.ts";
@@ -36,17 +36,22 @@ import { createTile } from "./tile.ts";
  * shows its key, and the keys 1 to 9 pick a player. From nine saved accounts, a field
  * above the tiles finds a player by name: the keys then count among the tiles that
  * show, and with `numbered`, a letter typed anywhere goes into the field. `onRender`
- * runs each time the players are shown anew, and `onFilled` once the sign-in page of
- * Autodarts got the sign-in of an account.
+ * runs each time the players are shown anew, `onFilled` once the sign-in page of
+ * Autodarts got the sign-in of an account, and `onStay` at a tap on the tile of the player
+ * who plays. With `asks`, the players opened by themselves, to ask who plays (`ask.ts`).
  */
 export function mountPlayers({
   numbered = false,
   onRender = () => {},
   onFilled = () => {},
+  onStay = () => {},
+  asks = false,
 }: {
   numbered?: boolean;
   onRender?: () => void;
   onFilled?: () => void;
+  onStay?: () => void;
+  asks?: boolean;
 } = {}): void {
   const unsaved = find("#unsaved");
   const updateHint = find("#update-hint");
@@ -67,6 +72,7 @@ export function mountPlayers({
       next,
       numbered,
       onFilled,
+      onStay,
       reopen: (id, username) => list.reopenRemember(id, username),
     }),
     numbered,
@@ -127,5 +133,15 @@ export function mountPlayers({
 
   document.documentElement.lang = language;
   translate(document);
-  void requests.send({ action: "view" });
+  if (asks) {
+    void requests.send({ action: "view", byItself: true }).then(() => {
+      const { problem, status } = requests.says();
+      const stay = stayText(requests.view, t);
+      if (problem === "" && status === "" && stay !== null) {
+        requests.showStatus(stay);
+      }
+    });
+  } else {
+    void requests.send({ action: "view" });
+  }
 }

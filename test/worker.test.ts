@@ -1615,9 +1615,10 @@ test("a change of the settings, the accounts or the venue mode redraws the butto
 
   fake.local.failing.get = true;
   await fake.local.remove([SETTINGS_KEY]);
-  await until(() => fake.logs.length === 1, "the trace");
-  assert.deepEqual(fake.logs, [
+  await until(() => fake.logs.length === 2, "the traces");
+  assert.deepEqual(fake.logs.toSorted(), [
     "Player Switch: redrawing the button in the page failed.",
+    "Player Switch: the alarm of the break failed.",
   ]);
 });
 
@@ -1640,7 +1641,7 @@ test("the return after a break keeps its alarm while it is on, and clears it as 
   await fake.local.set({ [VENUE_KEY]: { idleMinutes: 5 } });
   await until(() => fake.logs.length === 1, "the trace");
   assert.deepEqual(fake.logs, [
-    "Player Switch: the alarm of the venue mode failed.",
+    "Player Switch: the alarm of the break failed.",
   ]);
 });
 
@@ -1650,7 +1651,7 @@ test("a start that can't read the venue mode leaves a trace", async () => {
   fake.broken.add(`alarms.get:${IDLE_ALARM}`);
   await started(fake);
   assert.ok(
-    fake.logs.includes("Player Switch: the alarm of the venue mode failed."),
+    fake.logs.includes("Player Switch: the alarm of the break failed."),
   );
 });
 
@@ -1731,6 +1732,97 @@ test("a minute before the display returns, every Autodarts tab says so, and an i
   );
   await settle();
   assert.equal(notices(fake).length, 4);
+});
+
+/** What each tab heard of the question who plays, in order: whether it opens or closes. */
+function questions(fake: FakeBrowser): [number, boolean][] {
+  return fake.told.flatMap(({ tabId, message }) =>
+    message.action === "ask" ? [[tabId, message.open]] : [],
+  );
+}
+
+/** Whether the content script tells the worker of the inputs on the page. */
+async function reports(fake: FakeBrowser): Promise<unknown> {
+  const { reply } = await fake.send(
+    { type: "button" },
+    { id: EXTENSION_ID, url: PLAY },
+  );
+  return (reply as { reportActivity?: unknown }).reportActivity;
+}
+
+test("after a break, the page asks once who plays, until the next input, and changes no account", async () => {
+  const fake = browser();
+  await twoPlayers(fake);
+  await started(fake);
+  const tab = fake.addTab();
+  const hidden = fake.addTab({ active: false });
+  // The break counts from the choice on the options page, whatever came before it.
+  fake.sessionArea.data.set(ACTIVITY_KEY, fake.clock - 60 * MINUTE);
+  await fake.local.set({ [SETTINGS_KEY]: { askMinutes: 10 } });
+  await until(() => fake.alarmsSet.has(IDLE_ALARM), "the alarm");
+  const look = async (minutes: number) => {
+    fake.clock += minutes * MINUTE;
+    fake.alarms.onAlarm.fire({ name: IDLE_ALARM });
+    await settle();
+  };
+  await look(9);
+  assert.deepEqual(questions(fake), []);
+
+  // Only the tab that its window shows asks, and nobody plays anything else for it.
+  await look(1);
+  await until(() => questions(fake).length === 1, "the question");
+  await look(30);
+  assert.deepEqual(questions(fake), [[tab.id, true]]);
+  assert.equal(hidden.active, false);
+  assert.equal((await accounts(fake)).activeId, "ada");
+  assert.deepEqual(fake.local.data.get(DIAGNOSTICS_KEY), undefined);
+
+  // The players that opened by themselves are no input at the display, a tap in them is.
+  await popup(fake, { action: "view", byItself: true });
+  await look(30);
+  assert.equal(questions(fake).length, 1);
+  await popup(fake, { action: "view" });
+  await look(9);
+  assert.equal(questions(fake).length, 1);
+  await look(1);
+  await until(() => questions(fake).length === 2, "the next question");
+
+  // The content script reports the inputs for it, until the question is turned off.
+  assert.equal(await reports(fake), true);
+  await fake.local.set({ [SETTINGS_KEY]: { askMinutes: null } });
+  await until(() => !fake.alarmsSet.has(IDLE_ALARM), "the end of the alarm");
+  await look(60);
+  assert.equal(questions(fake).length, 2);
+  assert.equal(await reports(fake), false);
+});
+
+test("the page asks who plays once its tab is shown, and a match that begins there ends the question", async () => {
+  const fake = browser();
+  await twoPlayers(fake);
+  fake.local.data.set(SETTINGS_KEY, { askMinutes: 5 });
+  const tab = fake.addTab({ active: false });
+  await started(fake);
+  const look = async (minutes: number) => {
+    fake.clock += minutes * MINUTE;
+    fake.alarms.onAlarm.fire({ name: IDLE_ALARM });
+    await settle();
+  };
+  await look(0);
+  await look(6);
+  assert.deepEqual(questions(fake), []);
+  tab.active = true;
+  await look(1);
+  await until(() => questions(fake).length === 1, "the question");
+
+  tab.url = MATCH;
+  fake.tabs.onUpdated.fire(tab.id, { url: MATCH }, tab);
+  assert.deepEqual(questions(fake), [
+    [tab.id, true],
+    [tab.id, false],
+  ]);
+  // Another address of the page leaves the players open.
+  fake.tabs.onUpdated.fire(tab.id, { url: PLAY }, tab);
+  assert.equal(questions(fake).length, 2);
 });
 
 test("a display that signs out after a break says so without a name", async () => {
@@ -3195,7 +3287,12 @@ test("Copy diagnostics answers how the accounts stand and the last events, behin
       guests: 0,
       guestDays: null,
     },
-    settings: { showButton: true, corner: "bottom-right", order: "recent" },
+    settings: {
+      showButton: true,
+      corner: "bottom-right",
+      order: "recent",
+      askMinutes: null,
+    },
     events: [{ at: 5, action: "join", outcome: "refused", status: null }],
   });
   // Neither the question for the PIN nor the copy itself is an event.

@@ -1,10 +1,11 @@
 /**
- * The return of the venue mode after a break: the time of the last input at the display,
- * and the look, once a minute, whether the break is over. `venue.ts` decides that and
- * where the display returns to; this file asks the browser, has the Autodarts tabs say a
- * minute before that the display returns, and makes the change.
+ * What happens after a break: the time of the last input at the display, and the look, once
+ * a minute, whether a break is over. For the return of the venue mode, `venue.ts` decides
+ * that and where the display returns to; this file asks the browser, has the Autodarts tabs
+ * say a minute before that the display returns, and makes the change. For the question who
+ * plays, `ask.ts` decides, and this file has the page open the players.
  */
-
+import { ASKED_KEY, asksNow } from "../ask.ts";
 import type { ReturnNotice } from "../messages.ts";
 import { lobbyOf, mustConfirm } from "../page.ts";
 import { leaveDisplay, readView, switchTo, syncFromPage } from "../switch.ts";
@@ -15,32 +16,42 @@ import {
   NOTICE_KEY,
   parseActivity,
   returnsAfterBreak,
-  type Venue,
 } from "../venue.ts";
 import { tellPage } from "./button.ts";
 import type { Context } from "./context.ts";
 
-/** The look, once a minute while the venue mode returns the display, whether a break is over. */
+/** The look, once a minute while anything happens after a break, whether one is over. */
 export const IDLE_ALARM = "venue-idle";
 
-/** The return of the display after a break. */
+/** The return of the display after a break, and the question who plays. */
 export interface BreakReturn {
   /**
-   * Notes an input at the display, from which the break of the venue mode counts, and
-   * takes back the notice that the display returns.
+   * Notes an input at the display, from which a break counts, and takes back the notice that
+   * the display returns.
    */
   noteActivity(): Promise<void>;
   /**
-   * Turns the look on while the venue mode returns the display, as an alarm, which also
-   * wakes a sleeping worker, and off when the return is turned off.
+   * Turns the look on while the venue mode returns the display, or the page asks who plays,
+   * as an alarm, which also wakes a sleeping worker, and off when neither is on.
    */
-  syncAlarm(venue: Venue): Promise<void>;
-  /** Looks whether the break is over, and returns the display. */
+  syncAlarm(): Promise<void>;
+  /** Looks whether a break is over, and returns the display, or asks who plays. */
   look(): Promise<void>;
 }
 
 export function createBreakReturn(context: Context): BreakReturn {
-  const { api, platform, journal, playTabs, loadVenue } = context;
+  const { api, platform, journal, playTabs, loadVenue, loadSettings } = context;
+
+  /** What is set for after a break; null when nothing happens then. */
+  async function afterBreak() {
+    const [venue, { askMinutes }] = await Promise.all([
+      loadVenue(),
+      loadSettings(),
+    ]);
+    return returnsAfterBreak(venue) || askMinutes !== null
+      ? { venue, askMinutes }
+      : null;
+  }
 
   /**
    * How the Autodarts tabs keep the display in use for the return after a break: a match
@@ -66,6 +77,19 @@ export function createBreakReturn(context: Context): BreakReturn {
     }
   }
 
+  /**
+   * Has the players open in each Autodarts tab that its window shows, where they ask who
+   * plays. With none, as while another page is in front, the next look tries again.
+   */
+  async function askWhoPlays(): Promise<void> {
+    for (const { id, active } of await playTabs()) {
+      if (active && typeof id === "number") {
+        await api.storage.session.set({ [ASKED_KEY]: platform.now() });
+        tellPage(context, id, { type: "page", action: "ask", open: true });
+      }
+    }
+  }
+
   // The look that is on its way, so that two alarms close together share one.
   let returning: Promise<void> | null = null;
 
@@ -83,14 +107,17 @@ export function createBreakReturn(context: Context): BreakReturn {
    * An account that someone signed out on the page plays no more, also the house account,
    * so each look first learns that from the page, as the popup does when it opens: the
    * display would count as returned for good otherwise.
+   *
+   * At any other look, the page may ask who plays, which changes no account (`ask.ts`).
    */
   function returnAfterBreak(): Promise<void> {
     returning ??= (async () => {
       try {
-        const venue = await loadVenue();
-        if (!returnsAfterBreak(venue)) {
+        const settings = await afterBreak();
+        if (settings === null) {
           return;
         }
+        const { venue, askMinutes } = settings;
         const deps = context.anyPage();
         await syncFromPage(deps);
         const view = await readView(deps);
@@ -100,6 +127,7 @@ export function createBreakReturn(context: Context): BreakReturn {
         const stored = await api.storage.session.get([
           ACTIVITY_KEY,
           NOTICE_KEY,
+          ASKED_KEY,
         ]);
         const before = parseActivity(stored[ACTIVITY_KEY]);
         const { step, lastActivity } = idleTick({
@@ -121,6 +149,18 @@ export function createBreakReturn(context: Context): BreakReturn {
           return;
         }
         if (step.kind !== "switch" && step.kind !== "signout") {
+          if (
+            asksNow({
+              minutes: askMinutes,
+              others: view.profiles.some(({ active }) => !active),
+              lastActivity,
+              askedAt: parseActivity(stored[ASKED_KEY]),
+              now: platform.now(),
+              ...use,
+            })
+          ) {
+            await askWhoPlays();
+          }
           return;
         }
         const { ok, reason } =
@@ -158,8 +198,8 @@ export function createBreakReturn(context: Context): BreakReturn {
         await tellNotice(null);
       }
     },
-    async syncAlarm(venue) {
-      if (!returnsAfterBreak(venue)) {
+    async syncAlarm() {
+      if ((await afterBreak()) === null) {
         await api.alarms.clear(IDLE_ALARM);
       } else if ((await api.alarms.get(IDLE_ALARM)) === undefined) {
         await api.alarms.create(IDLE_ALARM, { periodInMinutes: 1 });

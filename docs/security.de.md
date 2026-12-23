@@ -283,7 +283,7 @@ kann.
 - **Die Rückkehr nach einer Pause** muss wissen, wann jemand die Autodarts-Seite
   zuletzt benutzt hat. Das Content-Skript sagt dem Service Worker nur, dass es eine
   Eingabe gab, nie wo oder welche, höchstens alle 15 Sekunden und nur, solange die
-  Rückkehr an ist. Ein Match, das in einem Autodarts-Tab läuft, zählt als Eingabe, so
+  Rückkehr oder die Frage, wer spielt, an ist. Ein Match, das in einem Autodarts-Tab läuft, zählt als Eingabe, so
   beendet die Rückkehr nie eins, und der Spieler davor behält seine Sitzung geparkt.
   Eine Minute vorher sagt die Seite es im geschlossenen Shadow Root des Knopfs, mit dem
   Namen des Hauskontos. Ein Skript der Seite, das diesen Namen liest oder den Hinweis

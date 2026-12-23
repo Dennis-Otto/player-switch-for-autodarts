@@ -206,6 +206,7 @@ test("the corner of the button, and whether it shows, follow in the open Autodar
     showButton: false,
     corner: "top-left",
     order: "name",
+    askMinutes: null,
   });
 
   await show.check();

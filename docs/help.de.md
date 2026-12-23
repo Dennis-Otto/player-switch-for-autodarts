@@ -487,6 +487,16 @@ Jede Person an diesem Display kann zu jedem dort gespeicherten Konto wechseln: D
 
 **Was zu tun ist:** Tippe auf **Offen lassen** oder irgendwo auf die Liste, drücke eine Taste oder bewege die Maus, und die zwei Minuten beginnen von vorn. Ein Tipp auf den runden Knopf öffnet die Spieler jederzeit wieder.
 
+### Noch Mia? {#asks-who-plays}
+
+> Noch Mia? Ein Tipp auf deine Kachel macht weiter.
+
+**Was es bedeutet:** Niemand hat die Autodarts-Seite benutzt, bis die eingestellte Pause um war. Darum haben sich die Spieler von selbst geöffnet und fragen, wer spielt. Zu Hause zählt das nächste Spiel so nicht für den, der zuletzt gespielt hat. Geändert hat sich noch nichts, Mia spielt weiter.
+
+**Was zu tun ist:** Tippe auf deine Kachel. Spielst du schon, schließen sich die Spieler und du machst weiter; jeder andere kommt wie bei jedem Tipp auf die Seite. Die Frage kommt einmal je Pause, nie während eines Matches, und eine Lobby, die auf Spieler wartet, schiebt sie auf das Dreifache hinaus. Beginnt auf der Seite ein Match, etwa vom Handy aus, schließen sich die Spieler von selbst.
+
+**Einstellungen** → **Die Spieler** → **Fragen, wer spielt, nach einer Pause von** schaltet es ein, mit 5 bis 60 Minuten, oder aus. Es verträgt sich mit der [Rückkehr nach einer Pause](#returned-after-break) im Verein, die den Spieler wechselt, statt zu fragen.
+
 ### Das Display hat von selbst zu einem anderen Spieler gewechselt {#returned-after-break}
 
 Der [Modus für Verein und Kneipe](shared-display.md#venue-mode) kann das Display nach einer Pause ohne Tippen, Klicken oder Taste auf der Autodarts-Seite zu einem Hauskonto zurückbringen oder abmelden, damit die nächsten Spiele nicht für den Spieler zählen, der gegangen ist. Ein Match unterbricht er nie: Die Pause beginnt erst, wenn es zu Ende ist. Eine Lobby, die auf Spieler wartet, hält das Display dreimal so lang wie die Pause. Eine Minute vorher [fragt die Seite, ob noch jemand da ist](#still-here). Der Spieler davor behält seine Sitzung geparkt, ein Tipp holt ihn zurück. **Einstellungen** → **Für Verein und Kneipe** → **Zurück nach einer Pause** legt fest, wie lang die Pause ist, oder schaltet es aus.

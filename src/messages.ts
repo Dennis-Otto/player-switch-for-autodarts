@@ -38,8 +38,11 @@ export interface VenueAnswers {
 
 /** What the popup and the switcher ask the service worker to do with the accounts. */
 export type PlayersAction =
-  /** The players as they are; also saves a new account that signed in meanwhile. */
-  | { readonly action: "view" }
+  /**
+   * The players as they are; also saves a new account that signed in meanwhile. `byItself`
+   * says that they opened without a tap, as after a break: that is no input at the display.
+   */
+  | { readonly action: "view"; readonly byItself?: boolean }
   /** Brings an account onto the page. */
   | { readonly action: "switch"; readonly id: string }
   /**
@@ -166,6 +169,11 @@ export type PageRequest =
   | { readonly type: "page"; readonly action: "clear" }
   | { readonly type: "page"; readonly action: "toggleSwitcher" }
   | { readonly type: "page"; readonly action: "closeSwitcher" }
+  /**
+   * After a break: opens the switcher, which asks who plays (`ask.ts`), or, with `open`
+   * false, closes it again if that is what opened it, as once a match begins on the page.
+   */
+  | { readonly type: "page"; readonly action: "ask"; readonly open: boolean }
   | {
       readonly type: "page";
       readonly action: "button";
@@ -398,12 +406,13 @@ function optional(
   return fields[name] === undefined || check(fields[name]);
 }
 
-/** Whether the answers that a request carries have the right types. */
-function answersFit(fields: Fields): boolean {
+/** Whether what a request may carry besides its fields has the right types. */
+function extrasFit(fields: Fields): boolean {
   return (
     optional(fields, "managerPin", isString) &&
     optional(fields, "pin", isString) &&
-    optional(fields, "confirmed", isBoolean)
+    optional(fields, "confirmed", isBoolean) &&
+    optional(fields, "byItself", isBoolean)
   );
 }
 
@@ -478,7 +487,7 @@ export function readRequest(message: unknown): WorkerRequest | null {
   const fields = message as Fields;
   switch (fields.type) {
     case "popup":
-      return fits(PLAYERS_FIELDS, fields) && answersFit(fields)
+      return fits(PLAYERS_FIELDS, fields) && extrasFit(fields)
         ? (message as PlayersRequest)
         : null;
     case "venue":

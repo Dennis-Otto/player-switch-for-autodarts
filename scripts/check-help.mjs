@@ -64,6 +64,7 @@ const explained = [
   "returnQuestion",
   "returnTo",
   "returnSignOut",
+  "stillYou",
   "closesSoon",
 ];
 
@@ -175,6 +176,8 @@ const plain = [
   "optionOrderHint",
   "orderName",
   "orderRecent",
+  "optionAsk",
+  "optionAskHint",
   "optionShortcuts",
   "changeShortcuts",
   "saved",

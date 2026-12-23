@@ -54,7 +54,7 @@
 import { LINE_KEY } from "./line.ts";
 import { readRequest } from "./messages.ts";
 import { welcomes } from "./onboarding.ts";
-import { isPlayPage, SETTINGS_KEY } from "./page.ts";
+import { isMatchPage, isPlayPage, SETTINGS_KEY } from "./page.ts";
 import { ACCOUNTS_KEY } from "./storage.ts";
 import { injectAll, reach } from "./tabs.ts";
 import {
@@ -62,7 +62,7 @@ import {
   fromExtensionPage,
   keepFromContentScripts,
 } from "./trust.ts";
-import { parseVenue, VENUE_KEY } from "./venue.ts";
+import { VENUE_KEY } from "./venue.ts";
 import { BADGE_TEXT_COLOR, createBadge } from "./worker/badge.ts";
 import { createBreakReturn, IDLE_ALARM } from "./worker/break.ts";
 import type { ChromeApi, Platform } from "./worker/browser.ts";
@@ -135,8 +135,11 @@ export function startWorker(api: ChromeApi, platform: Platform): StartedWorker {
         if (!fromPage) {
           return false;
         }
-        // A tap in the popup or the switcher is an input at the display, too.
-        void noteActivity();
+        // A tap in the popup or the switcher is an input at the display, too; players that
+        // opened by themselves are none.
+        if (request.action !== "view" || request.byItself !== true) {
+          void noteActivity();
+        }
         void answerPlayers(request, tabOf(context, sender)).then(sendResponse);
         return true; // the answer comes later
       case "venue":
@@ -187,11 +190,13 @@ export function startWorker(api: ChromeApi, platform: Platform): StartedWorker {
     if (ACCOUNTS_KEY in changes) {
       void showBadge();
     }
-    const venue = changes[VENUE_KEY];
-    if (venue !== undefined) {
-      breaks
-        .syncAlarm(parseVenue(venue.newValue))
-        .catch(logFailure("the alarm of the venue mode"));
+    if (SETTINGS_KEY in changes) {
+      // The break before the question who plays counts from now, not from an input before
+      // it was turned on.
+      void noteActivity();
+    }
+    if (SETTINGS_KEY in changes || VENUE_KEY in changes) {
+      breaks.syncAlarm().catch(logFailure("the alarm of the break"));
     }
   });
 
@@ -210,8 +215,13 @@ export function startWorker(api: ChromeApi, platform: Platform): StartedWorker {
     }
   });
 
-  // An Autodarts page that finished loading may hold the session of a new sign-in.
+  // An Autodarts page that finished loading may hold the session of a new sign-in. And a
+  // match that begins on the page, such as from a phone, shows its score, whatever the
+  // players that opened by themselves still ask.
   api.tabs.onUpdated.addListener((tabId, change, tab) => {
+    if (isMatchPage(change.url)) {
+      tellPage(context, tabId, { type: "page", action: "ask", open: false });
+    }
     if (change.status === "complete" && isPlayPage(tab.url)) {
       pickUp(context, badge, line, tabId).catch(
         logFailure("saving a new sign-in"),
@@ -238,16 +248,13 @@ export function startWorker(api: ChromeApi, platform: Platform): StartedWorker {
   /**
    * What each start of the service worker checks: that the renewal keeps running, which
    * renews straight away what a computer that was off missed, and what a restart of the
-   * browser clears, the badge and the alarm of the venue mode. Neither the badge nor that
+   * browser clears, the badge and the alarm of the break. Neither the badge nor that
    * alarm holds up the renewal, nor does a failure of one stop it.
    */
   function start(): Promise<void> {
     started ??= (async () => {
       void showBadge();
-      context
-        .loadVenue()
-        .then(breaks.syncAlarm)
-        .catch(logFailure("the alarm of the venue mode"));
+      breaks.syncAlarm().catch(logFailure("the alarm of the break"));
       await renewal.check();
     })().catch(logFailure("the check of the renewal at the start"));
     return started;

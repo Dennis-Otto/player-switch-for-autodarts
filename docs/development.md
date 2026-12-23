@@ -21,6 +21,7 @@ How the code is laid out, how to run the extension from the source, and what the
 - `lobby.ts`: who took a seat in which lobby, for "In the lobby" on the tiles.
 - `signin.ts`: whether a tab shows the sign-in page of Autodarts, and `fillSignIn`, the function that the worker runs in that page to fill in its form with a remembered password.
 - `venue.ts`: the venue mode for a club or pub: the PINs, kept as salted PBKDF2 hashes, the count of wrong PINs, and when a break on the display is over and where it returns to, never during a match.
+- `ask.ts`: whether the page asks who plays, once a break is over ([decision 0434](decisions/0434-ask-who-plays-after-a-break.md)).
 
 **`src/`**, the code that runs in the browser, which is TypeScript as well:
 

@@ -124,7 +124,7 @@ async function open({
   signin = false,
   long = false,
   trouble = false,
-  pointer = false,
+  by = "",
   zoom = 1,
   clock = false,
   wider = false,
@@ -152,7 +152,7 @@ async function open({
   const errors = [];
   tab.on("pageerror", (error) => errors.push(error));
   await tab.goto(
-    `${ORIGIN}/extension/${page}.html?lang=${lang}&accounts=${accounts}${pins ? "&pins=1" : ""}${manager ? "&manager=1" : ""}${lobby ? "&lobby=1" : ""}${group ? "&group=1" : ""}${line ? `&line=${line}&on=${on}` : ""}${guests ? "&guests=1" : ""}${signin ? "&signin=1" : ""}${long ? "&long=1" : ""}${trouble ? "&trouble=1" : ""}${pointer ? "&by=pointer" : ""}`,
+    `${ORIGIN}/extension/${page}.html?lang=${lang}&accounts=${accounts}${pins ? "&pins=1" : ""}${manager ? "&manager=1" : ""}${lobby ? "&lobby=1" : ""}${group ? "&group=1" : ""}${line ? `&line=${line}&on=${on}` : ""}${guests ? "&guests=1" : ""}${signin ? "&signin=1" : ""}${long ? "&long=1" : ""}${trouble ? "&trouble=1" : ""}${by ? `&by=${by}` : ""}`,
   );
   // The options page draws its accounts also while a manager PIN keeps them hidden,
   // and the welcome page has its texts once its script has run, before the load.
@@ -982,6 +982,29 @@ suite("a switcher that nobody touches", { skip: browser === null }, () => {
     }
   });
 
+  test("opened by itself after a break, it asks who plays until someone comes, in every language and both color schemes", async () => {
+    for (const [lang, scheme] of LOOKS) {
+      const { page, closes } = await left({ lang, scheme, by: "itself" });
+      const text = await page.textContent("#status");
+      assert.match(text ?? "", /Mia/, lang);
+      await check(page, `the switcher that asks who plays, ${lang}, ${scheme}`);
+      await whole(page, `the switcher that asks who plays, ${lang},`);
+      await page.clock.fastForward(3_600_000);
+      assert.equal(await page.isVisible("#closing"), false);
+      assert.equal(await closes(), 0);
+
+      // Whoever goes on taps their own tile, which closes the players and switches nobody.
+      await page.click(tile("miakeller"));
+      assert.equal(await closes(), 1);
+      assert.equal(await page.textContent("#status"), text);
+      // From the first touch on, it closes by itself as any other.
+      await page.clock.fastForward(100_000);
+      assert.equal(await page.isVisible("#closing"), true);
+      assert.deepEqual(page.errors, []);
+      await page.context().close();
+    }
+  });
+
   test("stays open for whoever is still there, and Keep open presses nothing behind it", async () => {
     const { page, closes } = await left();
     // A key or a finger starts the time anew.
@@ -1207,7 +1230,7 @@ suite("the player who plays has one frame", { skip: browser === null }, () => {
         scheme,
         accounts: 2,
         lobby: true,
-        pointer: true,
+        by: "pointer",
       });
       // A monitor upright, as at the board of the photo, and a screen across.
       for (const size of [
@@ -1830,6 +1853,22 @@ suite("the options page with the venue mode", {
       await page.textContent(".pin-problem"),
       "The two PINs differ. Choose the PIN again.",
     );
+    await page.context().close();
+  });
+
+  test("the question who plays has its break in the settings of the players", async () => {
+    const page = await open({ page: "options" });
+    assert.equal(await page.inputValue("#ask-minutes"), "");
+    await page.evaluate(() => {
+      chrome.storage.local.set = async (items) => {
+        window.kept = items.pageSettings.askMinutes;
+      };
+    });
+    await page.selectOption("#ask-minutes", "10");
+    await page.waitForFunction(() => window.kept === 10);
+    await page.selectOption("#ask-minutes", "");
+    await page.waitForFunction(() => window.kept === null);
+    assert.equal(await page.textContent("#saved"), "Saved.");
     await page.context().close();
   });
 

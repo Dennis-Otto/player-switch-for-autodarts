@@ -296,6 +296,11 @@
     "description": "After a tap that lines up the player who plays on the page now.",
     "placeholders": { "name": { "content": "$1" } }
   },
+  "stillYou": {
+    "message": "Still $NAME$? A tap on your tile goes on.",
+    "description": "Below the heading 'Who's playing?' when the players opened by themselves after a break: how the one who plays, $NAME$, goes on without a change.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
   "lineLeft": {
     "message": "$NAME$ is no longer in the line.",
     "placeholders": { "name": { "content": "$1" } }
@@ -407,6 +412,13 @@
   },
   "orderRecent": {
     "message": "Last played first"
+  },
+  "optionAsk": {
+    "message": "Ask who's playing after a break of",
+    "description": "Label of a list of breaks in the settings, from 'Never' to '60 minutes': after such a break, the players open by themselves on the Autodarts page and ask who plays."
+  },
+  "optionAskHint": {
+    "message": "The players then open by themselves on the Autodarts page, so that nobody plays on under the account of the one before. A tap on the tile of the player who plays goes on as before. A match is never interrupted, and a lobby that waits for players holds the question back three times as long."
   },
   "copyDiagnostics": {
     "message": "Copy diagnostics"

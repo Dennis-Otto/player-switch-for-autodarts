@@ -311,6 +311,10 @@
     "message": "$NAME$ juega ahora y después pasa al final de la cola.",
     "placeholders": { "name": { "content": "$1" } }
   },
+  "stillYou": {
+    "message": "¿Sigues siendo $NAME$? Un toque en tu tarjeta continúa.",
+    "placeholders": { "name": { "content": "$1" } }
+  },
   "lineLeft": {
     "message": "$NAME$ ya no está en la cola.",
     "placeholders": { "name": { "content": "$1" } }
@@ -434,6 +438,12 @@
   },
   "orderRecent": {
     "message": "Último en jugar primero"
+  },
+  "optionAsk": {
+    "message": "Preguntar quién juega tras una pausa de"
+  },
+  "optionAskHint": {
+    "message": "Los jugadores se abren entonces solos en la página de Autodarts, para que nadie siga jugando con la cuenta del anterior. Un toque en la tarjeta de quien juega sigue como antes. Una partida nunca se interrumpe, y un lobby que espera jugadores retrasa la pregunta el triple de tiempo."
   },
   "copyDiagnostics": {
     "message": "Copiar el diagnóstico"

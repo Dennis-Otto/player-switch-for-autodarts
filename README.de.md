@@ -39,6 +39,7 @@ Ihr könntet euch auch für jeden Spieler ab- und wieder anmelden, jedem ein Chr
 - **Niemand wird abgemeldet.** Das Konto, das Platz macht, behält seine Sitzung, und ein Tipp holt es sofort zurück, auch nächste Woche: Die Erweiterung erneuert sie im Hintergrund.
 - **Gemacht für das Board-Display.** Ein runder Knopf auf der Autodarts-Seite öffnet die Spieler direkt darüber, auch im Vollbild und im Kiosk-Modus, wo die Symbolleiste des Browsers nicht erreichbar ist.
 - **Ein Match endet nie aus Versehen.** Während eines Matches fragt ein Wechsel vorher.
+- **Niemand spielt unter dem falschen Namen weiter.** Nach einer Pause deiner Wahl [fragt die Seite, wer spielt](https://dennis-otto.github.io/player-switch-for-autodarts/de/shared-display.html#how-players-switch), sobald du es einschaltest.
 - **Bereit für Verein und Kneipe.** PINs für die Spieler und den Manager und die Rückkehr zu einem Hauskonto nach einer Pause, [alles freiwillig](#im-verein-oder-in-der-kneipe).
 - **Für alle bedienbar.** Mit dem Finger, der Tastatur oder einem Screenreader, auf Deutsch, Englisch, Niederländisch, Französisch und Spanisch.
 - **Privat.** Alles bleibt im Browser auf diesem Computer und geht nur an Autodarts. [Was sie sehen darf](#was-sie-sehen-darf) nennt die Einzelheiten.

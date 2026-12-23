@@ -105,6 +105,8 @@ interface Parts {
   next: Next;
   numbered: boolean;
   onFilled: () => void;
+  /** What a tap on the tile of the player who plays does: they go on. */
+  onStay: () => void;
   /**
    * Opens the form of "Remember password" of an account again, in the tile that stands
    * there then.
@@ -147,8 +149,8 @@ function drawButton(
 function drawFace(entry: Entry): void {
   const { node, profile, view, parts } = entry;
   const button = find<HTMLButtonElement>(".tile", node);
-  // The tile of the player who plays is the current one: a tap on it changes nothing.
-  // While the accounts are managed, a tap on a tile changes nothing either, so the
+  // The tile of the player who plays is the current one: a tap on it changes no account.
+  // While the accounts are managed, a tap on a tile changes nothing at all, so the
   // tiles step aside, and the actions below each one carry its name.
   if (profile.active) {
     button.setAttribute("aria-current", "true");
@@ -188,7 +190,11 @@ function tapTile({ profile, view, parts }: Entry): void {
     void next.lineUp(profile, !view.inLine);
     return;
   }
-  if (!taps(parts) || profile.active) {
+  if (!taps(parts)) {
+    return;
+  }
+  if (profile.active) {
+    parts.onStay();
     return;
   }
   requests.showStatus(t("switching", profile.name));

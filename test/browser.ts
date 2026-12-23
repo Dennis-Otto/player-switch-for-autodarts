@@ -250,7 +250,11 @@ export class FakeBrowser implements ChromeApi {
       return Promise.resolve(undefined);
     },
     onUpdated: new FakeEvent<
-      (tabId: number, change: { status?: string }, tab: BrowserTab) => void
+      (
+        tabId: number,
+        change: { status?: string; url?: string },
+        tab: BrowserTab,
+      ) => void
     >(),
     onRemoved: new FakeEvent<() => void>(),
   };

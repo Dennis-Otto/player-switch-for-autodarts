@@ -317,6 +317,50 @@ async function says(page: Page, text: string): Promise<boolean> {
   }
 }
 
+test("after a break, the players open by themselves and ask who plays, until a tap on whoever goes on", async ({
+  display,
+}) => {
+  const page = await display.openAutodarts();
+  const popup = await display.saveAccounts(page, [ALICE, BOB]);
+  await popup.page.close();
+  const settings = await display.options();
+  await settings.page.selectOption("#ask-minutes", "5");
+  await expect(settings.page.locator("#saved")).toHaveText(display.t("saved"));
+  await settings.page.close();
+  await expect
+    .poll(() => display.worker.evaluate(() => chrome.alarms.get("venue-idle")))
+    .toMatchObject({ periodInMinutes: 1 });
+  // Only the tab that its window shows asks.
+  await page.bringToFront();
+  const asks = async () => {
+    await display.worker.evaluate(async () => {
+      await chrome.storage.session.set({ venueActivity: 1 });
+      await chrome.storage.session.remove("askedAt");
+      await chrome.alarms.create("venue-idle", { when: Date.now() });
+    });
+    return display.openedSwitcher(page);
+  };
+
+  // Whoever is still there goes on with a tap on their own tile, which changes nothing.
+  let switcher = await asks();
+  await expect(switcher.locator("#status")).toHaveText(
+    display.t("stillYou", BOB.name),
+  );
+  await switcher.locator(".profile.active .tile").click();
+  await expect.poll(() => page.frames().length).toBe(1);
+  await expectPlayer(page, BOB);
+
+  // The next one comes on with a tap on theirs.
+  switcher = await asks();
+  await switcher.locator(".profile:not(.active) .tile").click();
+  await expectPlayer(page, ALICE);
+
+  // A match that begins on the page, such as from a phone, shows its score.
+  await asks();
+  await page.evaluate(() => history.pushState(null, "", "/matches/1"));
+  await expect.poll(() => page.frames().length).toBe(1);
+});
+
 test("a minute before the return, the page asks whether someone is there, and a key keeps the player on", async ({
   display,
 }) => {

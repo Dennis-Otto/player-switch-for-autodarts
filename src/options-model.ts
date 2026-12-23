@@ -133,7 +133,7 @@ export function playerRowView(
   };
 }
 
-/** The choices of the break after which the display returns, "" for never. */
+/** The choices of a break after which the display returns, or asks who plays, "" for never. */
 export function idleChoices(t: Translate): Choice[] {
   return [
     { value: "", text: t("idleNever") },

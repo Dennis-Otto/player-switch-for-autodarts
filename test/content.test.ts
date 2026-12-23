@@ -607,6 +607,46 @@ test("a tap or a click opens the switcher to show its focus only after a key, a 
   );
 });
 
+test("after a break, the players open by themselves, and only a match takes these away again", async () => {
+  const tab = page();
+  tab.chrome.button = VIEW;
+  tab.run();
+  await settle();
+  const ask = (open: boolean) =>
+    tab.tell({ type: "page", action: "ask", open });
+
+  ask(true);
+  const frame = tab.frame();
+  assert.equal(
+    frame?.src,
+    `chrome-extension://${EXTENSION_ID}/switcher.html?by=itself`,
+  );
+  // A second question changes nothing in the players that stand open.
+  ask(true);
+  assert.equal(tab.frame(), frame);
+  ask(false);
+  assert.equal(tab.frame(), null);
+  ask(false);
+  assert.equal(tab.frame(), null);
+
+  // The players that someone opened are theirs: no question, and no match closes them.
+  tab.tell({ type: "page", action: "toggleSwitcher" });
+  ask(true);
+  assert.equal(
+    tab.frame()?.src,
+    `chrome-extension://${EXTENSION_ID}/switcher.html`,
+  );
+  ask(false);
+  assert.ok(tab.frame());
+});
+
+test("no question stands before the button was ever drawn", () => {
+  const tab = page();
+  tab.run();
+  tab.tell({ type: "page", action: "ask", open: false });
+  assert.equal(tab.frame(), null);
+});
+
 test("the focus goes back to where it was in the page, or else to the button", async () => {
   const tab = page();
   tab.chrome.button = VIEW;

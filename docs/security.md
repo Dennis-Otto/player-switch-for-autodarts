@@ -262,7 +262,8 @@ someone who can use the computer.
   switcher forget it as **Manage accounts** closes, the options page as it closes.
 - **The return after a break** needs to know when someone last used the Autodarts
   page. The content script tells the service worker only that an input happened,
-  never where or what, at most every 15 seconds, and only while the return is on.
+  never where or what, at most every 15 seconds, and only while the return or the
+  question who's playing is on.
   A match that runs in any Autodarts tab counts as input, so the return never ends
   one, and the player before keeps their session parked. A minute before, the page says
   so in the closed shadow root of the button, with the name of the house account. A

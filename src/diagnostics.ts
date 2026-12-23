@@ -424,7 +424,7 @@ export function diagnosticsText(
     `Last renewal answered: ${when(renewal.lastRefreshAt)}, last attempt: ${when(renewal.lastAttemptAt)}`,
     `Sign-in changed: ${yesNo(renewal.suspectedChange)}, request refused: ${yesNo(renewal.requestRefused)}`,
     `Venue mode: ${venueLine(diagnostics.venue)}`,
-    `Button: ${settings.showButton ? settings.corner : "hidden"}, tiles: ${settings.order === "recent" ? "last played first" : "by name"}`,
+    `Button: ${settings.showButton ? settings.corner : "hidden"}, tiles: ${settings.order === "recent" ? "last played first" : "by name"}${settings.askMinutes === null ? "" : `, asks who plays after ${settings.askMinutes} minutes`}`,
     `Events (${diagnostics.events.length}, oldest first):`,
     ...diagnostics.events.map((event) => `  ${eventLine(event)}`),
   ];

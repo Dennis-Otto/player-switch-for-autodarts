@@ -7,6 +7,7 @@
  * nothing here reaches the network, the storage or the page.
  */
 import type { State } from "./state.ts";
+import { IDLE_MINUTES, offered } from "./venue.ts";
 
 /**
  * The origins of Autodarts Play, where the extension runs; the manifest lists the same.
@@ -45,13 +46,16 @@ export interface PageSettings {
   corner: Corner;
   /** The order of the tiles in the popup and the switcher. */
   order: TileOrder;
+  /** After how many minutes without input the page asks who plays; null when it never does. */
+  askMinutes: number | null;
 }
 
-/** The button shows, at the bottom right, until a person chooses otherwise. */
+/** The button shows, at the bottom right, and nothing asks who plays, until a person chooses otherwise. */
 export const DEFAULT_SETTINGS: PageSettings = {
   showButton: true,
   corner: CORNERS[0],
   order: ORDERS[0],
+  askMinutes: null,
 };
 
 /** What the button in the page shows of the player: their picture or initial, and their name. */
@@ -85,7 +89,10 @@ export function parseSettings(stored: unknown): PageSettings {
   if (stored === null || typeof stored !== "object") {
     return { ...DEFAULT_SETTINGS };
   }
-  const { showButton, corner, order } = stored as Record<string, unknown>;
+  const { showButton, corner, order, askMinutes } = stored as Record<
+    string,
+    unknown
+  >;
   return {
     showButton:
       typeof showButton === "boolean"
@@ -93,6 +100,7 @@ export function parseSettings(stored: unknown): PageSettings {
         : DEFAULT_SETTINGS.showButton,
     corner: isCorner(corner) ? corner : DEFAULT_SETTINGS.corner,
     order: isOrder(order) ? order : DEFAULT_SETTINGS.order,
+    askMinutes: offered(askMinutes, IDLE_MINUTES),
   };
 }
 

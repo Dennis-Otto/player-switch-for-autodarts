@@ -27,6 +27,8 @@ Then share the board with every saved account. Autodarts shows a board only to t
 - **The button on the Autodarts page**, a round button in a corner with the picture of the player. A tap on it shows the players over the page, in large tiles for a touch screen. In fullscreen and kiosk mode, it is the way to switch. **Settings** in the popup moves it to the corner where it covers nothing that you need on Autodarts, or turns it off.
 - **The keyboard:** <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> opens and closes the players on the page, the keys <kbd>1</kbd> to <kbd>9</kbd> pick a player, and <kbd>Esc</kbd> closes them. **Change shortcuts** in the **Settings** of the popup changes the shortcut.
 
+People forget to switch, and then the next game counts for whoever played last. **Settings** → **The players** → **Ask who's playing after a break of** has the players open by themselves once nobody has used the page for 5 to 60 minutes: a tap on a tile brings that player on, and whoever plays already taps their own and goes on. It never asks during a match; the help says [when the page asks](help.md#asks-who-plays).
+
 ## 3. Fullscreen or kiosk mode {#fullscreen-or-kiosk}
 
 **Fullscreen** hides the toolbar and the tabs: <kbd>F11</kbd> on Windows and Linux, <kbd>Control</kbd>+<kbd>Command</kbd>+<kbd>F</kbd> on a Mac, and the same keys leave it again.

@@ -378,6 +378,7 @@
               showButton: true,
               corner: "bottom-right",
               order: "name",
+              askMinutes: null,
             },
             events: [],
           },

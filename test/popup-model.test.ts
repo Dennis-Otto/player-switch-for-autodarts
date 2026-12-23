@@ -31,6 +31,7 @@ import {
   showsFilter,
   showsForgetAll,
   statusAfter,
+  stayText,
   type Translate,
   tileOf,
   toggled,
@@ -550,6 +551,12 @@ test("on the sign-in page, the popup says how to fill it in while no account rem
   assert.equal(showsFillHint(signIn), false);
   // On any other page, the popup says nothing of the sign-in page.
   assert.equal(showsFillHint({ ...VIEW, profiles: [ada] }), false);
+});
+
+test("the players that opened by themselves say how the one who plays goes on", () => {
+  const playing = { ...ada, active: true };
+  assert.equal(stayText({ profiles: [playing] }, t), "stillYou: Ada");
+  assert.equal(stayText({ profiles: [{ ...ada, active: false }] }, t), null);
 });
 
 test("the popup says that there is no account only with nothing else to show or say", () => {

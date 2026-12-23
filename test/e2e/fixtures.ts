@@ -490,7 +490,13 @@ export class Display {
     await expect.poll(() => buttonCorner(page)).toBe("bottom-right");
     const corner = cornerPoint(page, "bottom-right");
     await page.mouse.click(corner.x, corner.y);
-    // A tap opens it as switcher.html?by=pointer, a key as switcher.html.
+    return this.openedSwitcher(page);
+  }
+
+  /** The frame of the switcher over an Autodarts page, once it shows the players. */
+  async openedSwitcher(page: Page): Promise<Frame> {
+    // A tap opens it as switcher.html?by=pointer, a key as switcher.html, and the page
+    // itself, to ask who plays, as switcher.html?by=itself.
     const isSwitcher = (frame: Frame) =>
       URL.canParse(frame.url()) &&
       new URL(frame.url()).pathname.endsWith("/switcher.html");

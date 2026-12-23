@@ -327,7 +327,12 @@ const DIAGNOSTICS: Diagnostics = {
     guests: 2,
     guestDays: 14,
   },
-  settings: { showButton: true, corner: "top-left", order: "recent" },
+  settings: {
+    showButton: true,
+    corner: "top-left",
+    order: "recent",
+    askMinutes: 10,
+  },
   events: [
     { at: AT, action: "switch", outcome: "ok", status: null },
     {
@@ -369,7 +374,7 @@ test("the copy for the report says how everything stands, in a block of text", (
       "Last renewal answered: 2026-11-13T09:30:15Z, last attempt: never",
       "Sign-in changed: no, request refused: yes",
       "Venue mode: manager PIN, 2 player PINs, return after 30 minutes to the house account, 2 guests, guests leave after 14 days",
-      "Button: top-left, tiles: last played first",
+      "Button: top-left, tiles: last played first, asks who plays after 10 minutes",
       "Events (3, oldest first):",
       "  2026-11-13T09:30:15Z switch ok",
       "  2026-11-13T09:30:15Z request signIn http 400",
@@ -393,7 +398,12 @@ test("the copy says when the venue mode is off, the button hidden and the format
         guests: 0,
         guestDays: null,
       },
-      settings: { showButton: false, corner: "top-left", order: "name" },
+      settings: {
+        showButton: false,
+        corner: "top-left",
+        order: "name",
+        askMinutes: null,
+      },
       events: [],
     },
     SURROUNDINGS,

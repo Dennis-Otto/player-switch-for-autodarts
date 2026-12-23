@@ -27,6 +27,8 @@ Teile dann das Board mit jedem gespeicherten Konto. Autodarts zeigt ein Board nu
 - **Der Knopf auf der Autodarts-Seite**, ein runder Knopf in einer Ecke mit dem Bild des Spielers. Ein Tipp darauf zeigt die Spieler über der Seite, in großen Kacheln für einen Touchscreen. Im Vollbild und im Kiosk-Modus ist er der Weg zum Wechseln. **Einstellungen** im Popup setzt ihn in die Ecke, in der er nichts verdeckt, was du auf Autodarts brauchst, oder blendet ihn aus.
 - **Die Tastatur:** <kbd>Alt</kbd>+<kbd>Umschalt</kbd>+<kbd>O</kbd> öffnet und schließt die Spieler auf der Seite, die Tasten <kbd>1</kbd> bis <kbd>9</kbd> wählen einen Spieler, und <kbd>Esc</kbd> schließt sie. **Tastenkürzel ändern** in den **Einstellungen** des Popups ändert das Tastenkürzel.
 
+Den Wechsel vergisst man leicht, und dann zählt das nächste Spiel für den, der zuletzt gespielt hat. Mit **Einstellungen** → **Die Spieler** → **Fragen, wer spielt, nach einer Pause von** öffnen sich die Spieler von selbst, sobald 5 bis 60 Minuten lang niemand die Seite benutzt hat: Ein Tipp auf eine Kachel bringt den Spieler auf die Seite, und wer schon spielt, tippt auf seine eigene und macht weiter. Während eines Matches fragt die Seite nie; die Hilfe sagt, [wann sie fragt](help.md#asks-who-plays).
+
 ## 3. Vollbild oder Kiosk-Modus {#fullscreen-or-kiosk}
 
 **Das Vollbild** blendet Symbolleiste und Tabs aus: <kbd>F11</kbd> unter Windows und Linux, <kbd>Control</kbd>+<kbd>Befehl</kbd>+<kbd>F</kbd> auf einem Mac, und dieselben Tasten beenden es wieder.
