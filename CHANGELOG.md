@@ -6,6 +6,13 @@ the next release, or lists the pull requests when there is none.
 
 ## Unreleased
 
+## [1.14.0](https://github.com/Dennis-Otto/player-switch-for-autodarts/compare/v1.13.0...v1.14.0) (2026-12-23)
+
+
+### Features
+
+* the page asks who's playing after a break, and a full lobby says so ([0934d34](https://github.com/Dennis-Otto/player-switch-for-autodarts/commit/0934d34534aa4d51de73497f73b074908afd6829))
+
 ## [1.13.0](https://github.com/Dennis-Otto/player-switch-for-autodarts/compare/v1.12.0...v1.13.0) (2026-12-23)
 
 ### Features
