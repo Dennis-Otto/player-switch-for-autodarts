@@ -117,8 +117,20 @@ h1 {
   }
 
   #profiles:has(> :nth-child(9)) {
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(clamp(200px, 22vmin, 340px), 1fr)
+      );
   }
+}
+
+/* "Manage accounts" has forms and long actions below the tiles, in every language and in
+   the wide font of a Linux: there, a card is as wide as they need, never two on a phone. */
+body.managing #profiles {
+  grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(clamp(250px, 25vmin, 340px), 100%), 1fr)
+    );
 }
 
 .profile {
@@ -305,6 +317,22 @@ input {
    plays, it would be a second frame inside theirs. */
 body.by-pointer .tile:focus-visible {
   outline: none;
+}
+
+/* A narrow screen, such as a phone upright: the title, "Manage accounts" and the button
+   that closes share one row, whose words are longest in English and in a wide font. */
+@media (max-width: 420px) {
+  h1 {
+    font-size: 20px;
+  }
+
+  .header-actions {
+    gap: 4px;
+  }
+
+  .header-actions .link {
+    padding-inline: 4px;
+  }
 }
 
 /* A low screen, such as a phone across: smaller tiles, so more of them fit. */
