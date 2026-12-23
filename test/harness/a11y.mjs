@@ -103,6 +103,10 @@ async function serve(route) {
   }
 }
 
+// Every text a tenth wider, as a letter of the interface is some 0.55 em wide: for a
+// computer whose font is wider than this one's, and a word that a translation makes longer.
+const WIDER = "* { letter-spacing: 0.055em; }";
+
 /** A fresh page of the extension, once it shows its players. */
 async function open({
   page = "popup",
@@ -123,6 +127,7 @@ async function open({
   pointer = false,
   zoom = 1,
   clock = false,
+  wider = false,
 } = {}) {
   const context = await browser.newContext({
     viewport: { width: page === "popup" ? 340 : 1024, height: 720 },
@@ -155,6 +160,9 @@ async function open({
     await tab.waitForSelector("#player-pins li", { state: "attached" });
   } else if (page !== "welcome") {
     await tab.waitForSelector("#profiles .tile");
+  }
+  if (wider) {
+    await tab.addStyleTag({ content: WIDER });
   }
   await settle(tab);
   tab.errors = errors;
@@ -1379,6 +1387,75 @@ suite("the texts of the tiles are whole", { skip: browser === null }, () => {
       await everyView(page, (view) => whole(page, `the popup, ${view}`));
       assert.deepEqual(page.errors, []);
       await page.context().close();
+    });
+  }
+});
+
+// In DejaVu Sans, the font of many a Linux, "Manage accounts" had next to no room beside the
+// title of the popup, and a runner with a slightly wider font turned the checks red.
+suite("the buttons hold a tenth more width", { skip: browser === null }, () => {
+  const SIZES = {
+    popup: [[340, 720]],
+    switcher: [
+      [390, 844],
+      [800, 480],
+      [1024, 720],
+      [1080, 1920],
+      [1920, 1080],
+    ],
+    options: [[400, 720]],
+    welcome: [[1024, 720]],
+  };
+  // The setup of each view, and what is tapped in it one after the other.
+  const PLAYERS = [
+    ["who is next", { accounts: 4, line: 2, on: 2 }, [".stay", "#line"]],
+    [
+      "a lobby",
+      { accounts: 4, lobby: true, group: true, pins: true },
+      ["#manage", control("miakeller", ".toggle-remember"), ".show-password"],
+    ],
+    [
+      "a player who signs in",
+      { accounts: 3, line: 2, lobby: true, trouble: true },
+      ["#play-next", "#stop-adding"],
+    ],
+    ["a venue", { manager: true, accounts: 2 }, []],
+    ["a venue with PINs", { manager: true, pins: true }, []],
+  ];
+  const VIEWS = {
+    popup: [...PLAYERS, ["the sign-in page", { signin: true }, []]],
+    switcher: [
+      ...PLAYERS,
+      ["a lobby of a club", { accounts: 8, lobby: true, line: 7 }, []],
+    ],
+    options: [["the settings", { manager: true, guests: true }, ["#unlock"]]],
+    welcome: [["the welcome", {}, []]],
+  };
+
+  for (const lang of LANGUAGES) {
+    test(`on every page, in ${lang}`, async () => {
+      for (const [page, sizes] of Object.entries(SIZES)) {
+        for (const [view, options, taps] of VIEWS[page]) {
+          const tab = await open({ page, lang, wider: true, ...options });
+          const look = async (what) => {
+            for (const [width, height] of sizes) {
+              await tab.setViewportSize({ width, height });
+              await settle(tab);
+              const where = `${what}, ${page}, ${lang}, ${width}x${height}, a tenth wider,`;
+              assert.deepEqual(await measure(tab), [], where);
+              await whole(tab, where);
+            }
+          };
+          await look(view);
+          for (const selector of taps) {
+            await tab.click(`${selector} >> visible=true >> nth=0`);
+            await settle(tab);
+            await look(`${view}, after ${selector}`);
+          }
+          assert.deepEqual(tab.errors, []);
+          await tab.context().close();
+        }
+      }
     });
   }
 });
