@@ -6,6 +6,18 @@ the next release, or lists the pull requests when there is none.
 
 ## Unreleased
 
+## [1.13.0](https://github.com/Dennis-Otto/player-switch-for-autodarts/compare/v1.12.0...v1.13.0) (2026-12-23)
+
+
+### Features
+
+* the winner stays on, the page names who is next, and the players close by themselves ([#428](https://github.com/Dennis-Otto/player-switch-for-autodarts/issues/428)) ([6cf406b](https://github.com/Dennis-Otto/player-switch-for-autodarts/commit/6cf406b33b4f8c249680a8e936d8ecdff0476677))
+
+
+### Bug fixes
+
+* every button keeps to one line, also in a wide font and in longer words ([#430](https://github.com/Dennis-Otto/player-switch-for-autodarts/issues/430)) ([fa23f3f](https://github.com/Dennis-Otto/player-switch-for-autodarts/commit/fa23f3f007ac2e9b9d75471be521c63010dac48d))
+
 ## [1.12.0](https://github.com/Dennis-Otto/player-switch-for-autodarts/compare/v1.11.0...v1.12.0) (2026-12-23)
 
 ### Features
