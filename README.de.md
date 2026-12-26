@@ -7,6 +7,7 @@
 **Ein gemeinsames Autodarts-Display, jeder im eigenen Konto, ein Tipp zum Wechseln.**
 
 [![Chrome Web Store](https://img.shields.io/chrome-web-store/v/gbijblgchbbbkjeibpjaodflfgbgefam?label=chrome%20web%20store&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/player-switch-for-autodar/gbijblgchbbbkjeibpjaodflfgbgefam?hl=de)
+[![Nutzer im Chrome Web Store](https://img.shields.io/chrome-web-store/users/gbijblgchbbbkjeibpjaodflfgbgefam?label=nutzer&color=2ea44f)](https://chromewebstore.google.com/detail/player-switch-for-autodar/gbijblgchbbbkjeibpjaodflfgbgefam)
 [![Neuestes Release](https://img.shields.io/github/v/release/Dennis-Otto/player-switch-for-autodarts?label=release)](https://github.com/Dennis-Otto/player-switch-for-autodarts/releases)
 [![Dokumentation](https://img.shields.io/badge/Doku-Website-526CFE.svg?logo=materialformkdocs&logoColor=white)](https://dennis-otto.github.io/player-switch-for-autodarts/de/)
 
