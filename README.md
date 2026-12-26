@@ -7,6 +7,7 @@
 **One shared Autodarts display, everyone on their own account, one tap to switch.**
 
 [![Chrome Web Store](https://img.shields.io/chrome-web-store/v/gbijblgchbbbkjeibpjaodflfgbgefam?label=chrome%20web%20store&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/player-switch-for-autodar/gbijblgchbbbkjeibpjaodflfgbgefam)
+[![Users in the Chrome Web Store](https://img.shields.io/chrome-web-store/users/gbijblgchbbbkjeibpjaodflfgbgefam?label=users&color=2ea44f)](https://chromewebstore.google.com/detail/player-switch-for-autodar/gbijblgchbbbkjeibpjaodflfgbgefam)
 [![Latest release](https://img.shields.io/github/v/release/Dennis-Otto/player-switch-for-autodarts?label=release)](https://github.com/Dennis-Otto/player-switch-for-autodarts/releases)
 [![Documentation](https://img.shields.io/badge/docs-website-526CFE.svg?logo=materialformkdocs&logoColor=white)](https://dennis-otto.github.io/player-switch-for-autodarts/)
 
