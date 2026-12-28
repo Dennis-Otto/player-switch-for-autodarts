@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import {
   AuthError,
@@ -240,7 +240,7 @@ test("every request carries exactly the token, username and password it is given
   );
 });
 
-test("readIdentity reads any token as an account or refuses it with an AuthError", () => {
+test("readIdentity reads any token as an account or refuses it with an AuthError", async () => {
   const claimName = fc.constantFrom(
     "sub",
     "preferred_username",
@@ -260,7 +260,7 @@ test("readIdentity reads any token as an account or refuses it with an AuthError
       .tuple(fc.dictionary(claimName, fc.jsonValue()), fc.boolean())
       .map(([claims, padded]) => accessToken(claims, padded)),
   );
-  fc.assert(
+  await fc.assert(
     fc.property(token, (value) => {
       let identity: Identity;
       try {
@@ -278,7 +278,7 @@ test("readIdentity reads any token as an account or refuses it with an AuthError
   );
 });
 
-test("readIdentity names the account of the token, in any language", () => {
+test("readIdentity names the account of the token, in any language", async () => {
   const nonBlank = text.filter((value) => value.trim() !== "");
   const picture = fc.oneof(
     text,
@@ -293,7 +293,7 @@ test("readIdentity names the account of the token, in any language", () => {
     },
     { requiredKeys: ["sub"] },
   );
-  fc.assert(
+  await fc.assert(
     fc.property(claims, fc.boolean(), (value, padded) => {
       const identity = readIdentity(accessToken(value, padded));
       assertReadable(identity);

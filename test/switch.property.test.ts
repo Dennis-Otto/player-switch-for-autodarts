@@ -17,7 +17,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import type { Fetch } from "../src/autodarts.ts";
 import { createQueue, type Queue } from "../src/queue.ts";
@@ -958,9 +958,12 @@ test("taps and the renewal that overlap, in any order, spend no token twice and 
 test("without the queue, the overlap test finds a token spent twice, as on the code before the queue", async () => {
   // Every operation runs at once, as before the queue came.
   const unqueued: Queue = (task) => task();
-  const details = await fc.check(
-    overlapsAreSafe(() => unqueued),
-    { seed: 28, numRuns: 100 },
+  await assert.rejects(
+    fc.assert(
+      overlapsAreSafe(() => unqueued),
+      { seed: 28, numRuns: 100 },
+    ),
+    /^Error: Property failed after /,
+    "no order of the overlapping taps broke a promise",
   );
-  assert.ok(details.failed, "no order of the overlapping taps broke a promise");
 });

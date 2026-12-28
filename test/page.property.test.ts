@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import {
   CORNERS,
@@ -28,8 +28,8 @@ import "./properties.ts";
 
 const corner = fc.constantFrom(...CORNERS);
 
-test("parseSettings always answers settings the button can use", () => {
-  fc.assert(
+test("parseSettings always answers settings the button can use", async () => {
+  await fc.assert(
     fc.property(fc.anything(), (stored) => {
       const settings = parseSettings(stored);
       assert.equal(typeof settings.showButton, "boolean");
@@ -49,8 +49,8 @@ test("parseSettings always answers settings the button can use", () => {
   );
 });
 
-test("parseSettings reads back what the options page stores", () => {
-  fc.assert(
+test("parseSettings reads back what the options page stores", async () => {
+  await fc.assert(
     fc.property(
       fc.boolean(),
       corner,
@@ -65,8 +65,8 @@ test("parseSettings reads back what the options page stores", () => {
   );
 });
 
-test("initialOf answers a letter of the name or the username, never nothing", () => {
-  fc.assert(
+test("initialOf answers a letter of the name or the username, never nothing", async () => {
+  await fc.assert(
     fc.property(
       fc.string({ unit: "binary" }),
       fc.string({ unit: "binary" }),
@@ -108,8 +108,8 @@ const lookalike = fc
       `${dress(new URL(origin).host)}/${route}/${id}`,
   );
 
-test("a page outside Autodarts Play is neither a play page, a match nor a lobby", () => {
-  fc.assert(
+test("a page outside Autodarts Play is neither a play page, a match nor a lobby", async () => {
+  await fc.assert(
     fc.property(
       fc.oneof(
         lookalike,
@@ -126,9 +126,9 @@ test("a page outside Autodarts Play is neither a play page, a match nor a lobby"
   );
 });
 
-test("every match of Autodarts Play is a play page that asks before a switch", () => {
+test("every match of Autodarts Play is a play page that asks before a switch", async () => {
   const segment = fc.stringMatching(/^[A-Za-z0-9-]{1,40}$/);
-  fc.assert(
+  await fc.assert(
     fc.property(
       fc.constantFrom(...PLAY_ORIGINS),
       segment,
@@ -143,8 +143,8 @@ test("every match of Autodarts Play is a play page that asks before a switch", (
   );
 });
 
-test("every lobby of Autodarts Play comes out of its address, and asks before no switch", () => {
-  fc.assert(
+test("every lobby of Autodarts Play comes out of its address, and asks before no switch", async () => {
+  await fc.assert(
     fc.property(
       fc.constantFrom(...PLAY_ORIGINS),
       fc.constantFrom("lobby", "lobbies"),
@@ -160,13 +160,13 @@ test("every lobby of Autodarts Play comes out of its address, and asks before no
   );
 });
 
-test("a key picks the tile of its number, and any other key or number none", () => {
+test("a key picks the tile of its number, and any other key or number none", async () => {
   // Mostly digits: a string of any shape is hardly ever a key that picks a tile.
   const key = fc.oneof(
     { weight: 3, arbitrary: fc.integer({ min: 0, max: 12 }).map(String) },
     { weight: 1, arbitrary: fc.string() },
   );
-  fc.assert(
+  await fc.assert(
     fc.property(key, fc.nat(20), (pressed, count) => {
       const picks = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
       const index = picks.indexOf(pressed);

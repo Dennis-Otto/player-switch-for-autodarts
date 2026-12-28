@@ -6,7 +6,7 @@
   "type": "module",
   "exports": "./index.mjs",
   "dependencies": {
-    "domhandler": "^5.0.3",
+    "domhandler": "^6.0.0",
     "domutils-4": "npm:domutils@^4.1.2"
   }
 }
