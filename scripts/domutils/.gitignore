@@ -1,0 +1,2 @@
+# npm keeps domhandler 6 here, beside the domhandler 5 of cheerio in the root.
+/node_modules/
