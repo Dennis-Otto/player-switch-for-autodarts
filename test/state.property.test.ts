@@ -11,7 +11,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import type { Identity } from "../src/autodarts.ts";
 import {
@@ -141,8 +141,8 @@ function history(steps: Change[]): State[] {
 
 const changes = fc.array(change, { maxLength: 40, size: "max" });
 
-test("every change keeps each account once, in the order of the popup, and the active one among them", () => {
-  fc.assert(
+test("every change keeps each account once, in the order of the popup, and the active one among them", async () => {
+  await fc.assert(
     fc.property(changes, (steps) => {
       for (const state of history(steps)) {
         const ids = state.profiles.map((profile) => profile.id);
@@ -191,8 +191,8 @@ test("every change keeps each account once, in the order of the popup, and the a
   );
 });
 
-test("a new account is waited for from its start until a player comes on or it is stopped", () => {
-  fc.assert(
+test("a new account is waited for from its start until a player comes on or it is stopped", async () => {
+  await fc.assert(
     fc.property(changes, now, (steps, until) => {
       let state = EMPTY;
       for (const step of steps) {
@@ -218,8 +218,8 @@ test("a new account is waited for from its start until a player comes on or it i
   );
 });
 
-test("a stored password changes only when a person keeps or drops it", () => {
-  fc.assert(
+test("a stored password changes only when a person keeps or drops it", async () => {
+  await fc.assert(
     fc.property(changes, (steps) => {
       let state = EMPTY;
       const kept = new Map<string, Credentials | null>();
@@ -242,8 +242,8 @@ test("a stored password changes only when a person keeps or drops it", () => {
   );
 });
 
-test("a session goes where the change puts it, whatever happened before", () => {
-  fc.assert(
+test("a session goes where the change puts it, whatever happened before", async () => {
+  await fc.assert(
     fc.property(changes, change, (steps, step) => {
       const before = history(steps).at(-1) as State;
       const after = apply(before, step);
@@ -334,8 +334,8 @@ test("a session goes where the change puts it, whatever happened before", () => 
   );
 });
 
-test("what the extension stores, it reads back the same", () => {
-  fc.assert(
+test("what the extension stores, it reads back the same", async () => {
+  await fc.assert(
     fc.property(changes, (steps) => {
       for (const state of history(steps)) {
         assert.deepEqual(parseState(JSON.parse(JSON.stringify(state))), state);
@@ -432,8 +432,8 @@ test("what the store saves, it loads back the same, with every session and passw
   );
 });
 
-test("a renewal fails for an account until a session of it works again", () => {
-  fc.assert(
+test("a renewal fails for an account until a session of it works again", async () => {
+  await fc.assert(
     fc.property(changes, (steps) => {
       let state = EMPTY;
       const since = new Map<string, number>();
@@ -473,7 +473,7 @@ test("a renewal fails for an account until a session of it works again", () => {
   );
 });
 
-test("a stored value of a version the extension doesn't know is never taken for accounts", () => {
+test("a stored value of a version the extension doesn't know is never taken for accounts", async () => {
   const other = fc.oneof(
     fc.integer(),
     fc.double(),
@@ -482,7 +482,7 @@ test("a stored value of a version the extension doesn't know is never taken for 
     fc.constant(null),
     fc.object(),
   );
-  fc.assert(
+  await fc.assert(
     fc.property(changes, other, (steps, version) => {
       fc.pre(version !== STATE_VERSION && version !== PLAIN_VERSION);
       const state = history(steps).at(-1) as State;
@@ -527,8 +527,8 @@ const almostState = fc.record(
   { requiredKeys: [] },
 );
 
-test("parseState reads stored data of any shape, keeping only what is an account", () => {
-  fc.assert(
+test("parseState reads stored data of any shape, keeping only what is an account", async () => {
+  await fc.assert(
     fc.property(
       fc.oneof(almostState, fc.anything(), fc.jsonValue()),
       (stored) => {
@@ -578,12 +578,12 @@ test("parseState reads stored data of any shape, keeping only what is an account
   );
 });
 
-test("the popup sees no session and no password of any account", () => {
+test("the popup sees no session and no password of any account", async () => {
   const stored = fc.oneof(
     almostState,
     changes.map((steps) => history(steps).at(-1)),
   );
-  fc.assert(
+  await fc.assert(
     fc.property(stored, fc.boolean(), now, (value, pageHasSession, at) => {
       const state = parseState(value);
       const view = toView(state, pageHasSession, at);

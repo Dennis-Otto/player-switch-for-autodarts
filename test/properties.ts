@@ -6,7 +6,7 @@
  * exactly the failing input; the seed alone replays the same runs from the start and
  * stops at the run count, so give it with the FAST_CHECK_RUNS of the failing run.
  */
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 function setting(name: string): number | undefined {
   const value = process.env[name];

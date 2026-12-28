@@ -7,7 +7,7 @@ import "./properties.ts";
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import {
   cameOn,
@@ -19,7 +19,7 @@ import {
   tookSeat,
 } from "../src/line.ts";
 
-test("whatever happens at the board, nobody stands in the line twice or gets lost", () => {
+test("whatever happens at the board, nobody stands in the line twice or gets lost", async () => {
   const people = ["a", "b", "c", "d", "e"];
   const person = fc.constantFrom(...people);
   const step = fc.oneof(
@@ -29,7 +29,7 @@ test("whatever happens at the board, nobody stands in the line twice or gets los
     fc.record({ kind: fc.constant("join" as const), id: person }),
     fc.record({ kind: fc.constant("stays" as const), id: person }),
   );
-  fc.assert(
+  await fc.assert(
     fc.property(fc.array(step, { maxLength: 40 }), (steps) => {
       let now: Line = NO_LINE;
       let playing: string | null = "a";
