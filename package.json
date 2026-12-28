@@ -34,7 +34,7 @@
     "axe-core": "^4.14.1",
     "domutils": "file:scripts/domutils",
     "fake-indexeddb": "^6.2.5",
-    "fast-check": "^4.10.2",
+    "fast-check": "^5.0.0",
     "happy-dom": "^21.0.4",
     "playwright-core": "1.66.1",
     "puppeteer-core": "26.1.0",
